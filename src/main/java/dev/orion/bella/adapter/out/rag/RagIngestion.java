@@ -17,6 +17,7 @@ package dev.orion.bella.adapter.out.rag;
 
 import dev.langchain4j.data.document.BlankDocumentException;
 import dev.langchain4j.data.document.Document;
+import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.document.loader.FileSystemDocumentLoader;
 import dev.langchain4j.data.segment.TextSegment;
@@ -47,6 +48,15 @@ import static dev.langchain4j.data.document.splitter.DocumentSplitters.recursive
  */
 @ApplicationScoped
 public class RagIngestion implements IngestPort {
+
+    /**
+     * Maximum chunk size in tokens. Keeps a section's explanation and a code
+     * example in the same chunk. text-embedding-3-small accepts up to 8191 tokens.
+     */
+    private static final int MAX_SEGMENT_SIZE_IN_TOKENS = 1000;
+
+    /** Overlap between consecutive chunks of the same section, about 15 percent. */
+    private static final int MAX_OVERLAP_SIZE_IN_TOKENS = 150;
 
     /** LangChain4j store that holds vectorised text segments. */
     private final EmbeddingStore<TextSegment> embeddingStore;
@@ -117,10 +127,10 @@ public class RagIngestion implements IngestPort {
             EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
                     .embeddingStore(embeddingStore)
                     .embeddingModel(embeddingModel)
-                    .documentSplitter(recursive(800, 300, new HuggingFaceTokenCountEstimator()))
+                    .documentSplitter(documentSplitter())
                     .build();
 
-            ingestor.ingest(documents);
+            ingestor.ingest(MarkdownSectionSplitter.splitAll(documents));
             Log.info("Ingestion completed successfully!");
 
         } catch (IOException e) {
@@ -144,10 +154,20 @@ public class RagIngestion implements IngestPort {
         EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
-                .documentSplitter(recursive(800, 300, new HuggingFaceTokenCountEstimator()))
+                .documentSplitter(documentSplitter())
                 .build();
-        ingestor.ingest(langChainDocs);
+        ingestor.ingest(MarkdownSectionSplitter.splitAll(langChainDocs));
         Log.info("✅ Ingestion of " + documents.size() + " document(s) completed successfully!");
+    }
+
+    /**
+     * Recursive splitter sized for the OpenAI embedding model used in dev and prod.
+     *
+     * @return the splitter applied after the Markdown section split
+     */
+    private static DocumentSplitter documentSplitter() {
+        return recursive(MAX_SEGMENT_SIZE_IN_TOKENS, MAX_OVERLAP_SIZE_IN_TOKENS,
+                new HuggingFaceTokenCountEstimator());
     }
 
     /**

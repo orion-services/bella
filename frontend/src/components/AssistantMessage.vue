@@ -23,7 +23,17 @@ import { marked } from 'marked';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
 
+const baseRenderer = new marked.Renderer();
+
 marked.use({
+  renderer: {
+    // Every link in an answer (including the "Fonte:" URL) opens in a new tab.
+    link(href, title, text) {
+      return baseRenderer
+        .link(href, title, text)
+        .replace(/^<a /, '<a target="_blank" rel="noopener noreferrer" ');
+    }
+  },
   breaks: true,
   gfm: true,
   highlight: function(code, lang) {

@@ -70,7 +70,10 @@ public class RagRetriever implements EmbeddingRepository {
 
         var matches = embeddingStore.search(searchRequest).matches();
         var contexts = matches.stream()
-                .map(match -> match.embedded().text())
+                .map(match -> SourceLabel.withSource(
+                        match.embedded().text(),
+                        match.embedded().metadata().getString("source"),
+                        match.embedded().metadata().getString(MarkdownSectionSplitter.SECTION_KEY)))
                 .toList();
 
         double score = matches.isEmpty() ? 0.0 : matches.get(0).score();

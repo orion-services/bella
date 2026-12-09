@@ -360,12 +360,12 @@ class ChatServiceTest {
         private final List<String> contexts = new ArrayList<>();
 
         /**
-         * Chunks emitted for the next call to {@link #answer(String, String, String)}.
+         * Chunks emitted for the next call to {@link #answer(String, String, String, String)}.
          */
         private List<String> chunks = List.of("resposta administrativa");
 
         @Override
-        public Multi<String> answer(String memoryId, String context, String prompt) {
+        public Multi<String> answer(String memoryId, String currentDate, String context, String prompt) {
             contexts.add(context);
             prompts.add(prompt);
             return Multi.createFrom().iterable(chunks);
@@ -393,7 +393,7 @@ class ChatServiceTest {
         private final List<String> contexts = new ArrayList<>();
 
         /**
-         * Chunks emitted for the next call to {@link #answer(String, String, String)}.
+         * Chunks emitted for the next call to {@link #answer(String, String, String, String)}.
          */
         private List<String> chunks = List.of("resposta");
 
@@ -427,7 +427,7 @@ class ChatServiceTest {
         }
 
         @Override
-        public Multi<String> answer(String memoryId, String context, String prompt) {
+        public Multi<String> answer(String memoryId, String currentDate, String context, String prompt) {
             memoryIds.add(memoryId);
             contexts.add(context);
             prompts.add(prompt);

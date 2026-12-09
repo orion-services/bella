@@ -43,16 +43,18 @@ public interface TeacherAgent {
      * Streams a teacher reply grounded in the conversation and optional RAG context.
      * {@link PromptInjectionGuard} runs before the model and its tools.
      *
-     * @param memoryId stable identifier of the conversation, used to isolate conversational memory.
-     *                 On WhatsApp this is the chat id (a new id after 30 minutes of inactivity);
-     *                 on the web it is the conversation id chosen by the user
-     * @param context  relevant passages retrieved from the vector store (may be empty)
-     * @param prompt   the student message
+     * @param memoryId    stable identifier of the conversation, used to isolate conversational memory.
+     *                    On WhatsApp this is the chat id (a new id after 30 minutes of inactivity);
+     *                    on the web it is the conversation id chosen by the user
+     * @param currentDate today's date (and weekday), in Brazil's timezone, so the model can
+     *                    resolve relative references like "próximo semestre" or "essa semana"
+     * @param context     relevant passages retrieved from the vector store (may be empty)
+     * @param prompt      the student message
      * @return a multi that emits the response chunks
      */
     @SystemMessage(fromResource = "/prompts/teacher.md")
-    @UserMessage("Contexto: {context}\n\nMensagem do estudante: {prompt}")
+    @UserMessage("Data atual: {currentDate}\n\nContexto: {context}\n\nMensagem do estudante: {prompt}")
     @InputGuardrails(PromptInjectionGuard.class)
-    Multi<String> answer(@MemoryId String memoryId, String context, String prompt);
+    Multi<String> answer(@MemoryId String memoryId, String currentDate, String context, String prompt);
 
 }

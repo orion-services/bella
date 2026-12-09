@@ -15,6 +15,10 @@
  */
 package dev.orion.bella.application;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.function.Supplier;
 
 import dev.langchain4j.guardrail.InputGuardrailException;
@@ -42,6 +46,11 @@ import dev.orion.bella.domain.port.out.QuestionRouter;
 public class AssistantRouter implements RouterUseCase {
 
     private static final String DEFAULT_CONTEXT = "";
+
+    private static final ZoneId BRAZIL_ZONE = ZoneId.of("America/Sao_Paulo");
+
+    private static final DateTimeFormatter CURRENT_DATE_FORMAT =
+            DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy", new Locale("pt", "BR"));
 
     /**
      * Reply returned when the input guardrail rejects the student message.
@@ -86,13 +95,24 @@ public class AssistantRouter implements RouterUseCase {
         RagResponse ragResponse = embeddingRepository.searchChunks(query);
         String context = ragResponse.getContexts().isEmpty()
                 ? DEFAULT_CONTEXT : String.join("\n\n", ragResponse.getContexts());
+        String currentDate = currentDate();
 
         if (intent == Intention.COURSE) {
             return new RoutedAnswer(AgentKind.ADMINISTRATIVE,
-                    guarded(() -> administrativeAgent.answer(memoryId, context, prompt)));
+                    guarded(() -> administrativeAgent.answer(memoryId, currentDate, context, prompt)));
         }
         return new RoutedAnswer(AgentKind.DISCIPLINE,
-                guarded(() -> teacherAgent.answer(memoryId, context, prompt)));
+                guarded(() -> teacherAgent.answer(memoryId, currentDate, context, prompt)));
+    }
+
+    /**
+     * Today's date in Brazil's timezone, formatted in Brazilian Portuguese (e.g.
+     * "quarta-feira, 09/12/2026"), so the agents can resolve relative time references.
+     *
+     * @return the formatted current date
+     */
+    private static String currentDate() {
+        return LocalDate.now(BRAZIL_ZONE).format(CURRENT_DATE_FORMAT);
     }
 
     /**
