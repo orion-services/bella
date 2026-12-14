@@ -118,7 +118,7 @@ public class ApplicationBeans {
 
     private RouterUseCase routerUseCase() {
         return new AssistantRouter(embeddingRepository, teacherAgent, administrativeAgent, questionRouter,
-                ragMaxResults, ragMinScore);
+                chatRepository, ragMaxResults, ragMinScore);
     }
 
     /**

@@ -18,7 +18,9 @@ package dev.orion.bella.application;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import dev.langchain4j.guardrail.InputGuardrailException;
@@ -27,19 +29,27 @@ import io.smallrye.mutiny.Multi;
 import dev.orion.bella.adapter.out.ai.AdministrativeAgent;
 import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.domain.model.AgentKind;
+import dev.orion.bella.domain.model.AgentMessage;
+import dev.orion.bella.domain.model.Chat;
+import dev.orion.bella.domain.model.Classification;
 import dev.orion.bella.domain.model.Intention;
+import dev.orion.bella.domain.model.Message;
 import dev.orion.bella.domain.model.RagQuery;
 import dev.orion.bella.domain.model.RagResponse;
+import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.domain.port.in.RoutedAnswer;
 import dev.orion.bella.domain.port.in.RouterUseCase;
 import dev.orion.bella.domain.port.out.EmbeddingRepository;
 import dev.orion.bella.domain.port.out.QuestionRouter;
+import dev.orion.bella.domain.port.out.Repository;
 
 /**
  * Picks the teacher or the administrative agent and retrieves context only from that corpus.
  *
  * <p>Both agents are called with the same memory id, so a follow-up stays in
- * the conversation the student already has.
+ * the conversation the student already has. Classification and retrieval see the
+ * previous turn, because a short follow-up such as "e monta uma tabela" is not
+ * a question on its own. The agent still receives the student's message as written.
  *
  * @author Rodrigo Prestes Machado
  */
@@ -52,6 +62,9 @@ public class AssistantRouter implements RouterUseCase {
     private static final DateTimeFormatter CURRENT_DATE_FORMAT =
             DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy", new Locale("pt", "BR"));
 
+    /** Maximum length of the previous reply included in the classifier input. */
+    private static final int REPLY_EXCERPT_LIMIT = 400;
+
     /**
      * Reply returned when the input guardrail rejects the student message.
      */
@@ -62,6 +75,7 @@ public class AssistantRouter implements RouterUseCase {
     private final TeacherAgent teacherAgent;
     private final AdministrativeAgent administrativeAgent;
     private final QuestionRouter questionRouter;
+    private final Repository repository;
     private final int maxResults;
     private final double minScore;
 
@@ -69,20 +83,33 @@ public class AssistantRouter implements RouterUseCase {
      * Creates the router with the retrieval and assistant collaborators.
      *
      * @param embeddingRepository port for vector-similarity search
-     * @param teacherAgent         assistant for programming questions
-     * @param administrativeAgent  assistant for administrative course questions
-     * @param questionRouter       classifier that chooses the assistant
-     * @param maxResults           number of context chunks retrieved per message
-     * @param minScore             minimum similarity score required for a chunk
+     * @param teacherAgent        assistant for programming questions
+     * @param administrativeAgent assistant for administrative course questions
+     * @param questionRouter      classifier that chooses the assistant and the search text
+     * @param repository          port used to read the previous turn of this conversation
+     * @param maxResults          number of context chunks retrieved per message
+     * @param minScore            minimum similarity score required for a chunk
      */
     public AssistantRouter(EmbeddingRepository embeddingRepository, TeacherAgent teacherAgent,
-            AdministrativeAgent administrativeAgent, QuestionRouter questionRouter, int maxResults, double minScore) {
+            AdministrativeAgent administrativeAgent, QuestionRouter questionRouter, Repository repository,
+            int maxResults, double minScore) {
         this.embeddingRepository = embeddingRepository;
         this.teacherAgent = teacherAgent;
         this.administrativeAgent = administrativeAgent;
         this.questionRouter = questionRouter;
+        this.repository = repository;
         this.maxResults = maxResults;
         this.minScore = minScore;
+    }
+
+    /**
+     * The previous student question and a short excerpt of the reply that followed it.
+     *
+     * @param studentMessage the previous student message
+     * @param replyExcerpt   a single-line excerpt of the previous reply, possibly empty
+     * @param agent          which assistant wrote that reply, or {@code null} when it was not recorded
+     */
+    record PreviousTurn(String studentMessage, String replyExcerpt, AgentKind agent) {
     }
 
     /**
@@ -90,19 +117,105 @@ public class AssistantRouter implements RouterUseCase {
      */
     @Override
     public RoutedAnswer answer(String memoryId, String prompt) {
-        Intention intent = questionRouter.classify(prompt);
-        RagQuery query = new RagQuery(prompt, maxResults, minScore, intent.corpus());
+        Classification classification = questionRouter.classify(classifierInput(loadPreviousTurn(memoryId), prompt));
+        if (classification == null) {
+            classification = new Classification(Intention.DISCIPLINE, "");
+        }
+        String searchText = classification.getSearchQuery().isBlank() ? prompt : classification.getSearchQuery();
+        RagQuery query = new RagQuery(searchText, maxResults, minScore, classification.getIntention().corpus());
         RagResponse ragResponse = embeddingRepository.searchChunks(query);
         String context = ragResponse.getContexts().isEmpty()
                 ? DEFAULT_CONTEXT : String.join("\n\n", ragResponse.getContexts());
         String currentDate = currentDate();
 
-        if (intent == Intention.COURSE) {
+        if (classification.getIntention() == Intention.COURSE) {
             return new RoutedAnswer(AgentKind.ADMINISTRATIVE,
                     guarded(() -> administrativeAgent.answer(memoryId, currentDate, context, prompt)));
         }
         return new RoutedAnswer(AgentKind.DISCIPLINE,
                 guarded(() -> teacherAgent.answer(memoryId, currentDate, context, prompt)));
+    }
+
+    /**
+     * Loads the turn that preceded the message just saved for this conversation.
+     *
+     * @param memoryId conversation id shared by both assistants
+     * @return the previous turn, or {@code null} when this is the first message
+     */
+    private PreviousTurn loadPreviousTurn(String memoryId) {
+        if (memoryId == null || memoryId.isBlank()) {
+            return null;
+        }
+        Optional<Chat> found = repository.findConversationById(memoryId);
+        if (found == null || found.isEmpty()) {
+            return null;
+        }
+        return previousTurn(found.get().getMessages());
+    }
+
+    /**
+     * Finds the student question before the current one. The current message is
+     * already the last user message in the list.
+     *
+     * @param messages the conversation, in chronological order, including the message being answered
+     * @return the previous turn, or {@code null} when there is no earlier student message
+     */
+    static PreviousTurn previousTurn(List<Message> messages) {
+        if (messages == null || messages.isEmpty()) {
+            return null;
+        }
+        int currentUser = -1;
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            if (messages.get(i) instanceof UserMessage) {
+                currentUser = i;
+                break;
+            }
+        }
+        if (currentUser <= 0) {
+            return null;
+        }
+        UserMessage previousUser = null;
+        AgentMessage previousAgent = null;
+        for (int i = currentUser - 1; i >= 0; i--) {
+            Message message = messages.get(i);
+            if (previousAgent == null && message instanceof AgentMessage agentMessage) {
+                previousAgent = agentMessage;
+            } else if (message instanceof UserMessage userMessage) {
+                previousUser = userMessage;
+                break;
+            }
+        }
+        if (previousUser == null || previousUser.getMessage() == null || previousUser.getMessage().isBlank()) {
+            return null;
+        }
+        String excerpt = previousAgent == null ? "" : excerpt(previousAgent.getMessage());
+        AgentKind agent = previousAgent == null ? null : previousAgent.getAgent();
+        return new PreviousTurn(oneLine(previousUser.getMessage()), excerpt, agent);
+    }
+
+    /**
+     * Builds the classifier input. Without a previous turn this is the student
+     * message unchanged, so a first question looks the same as it did before.
+     *
+     * @param turn   the previous turn, or {@code null}
+     * @param prompt the student message being answered
+     * @return the text sent to the classifier
+     */
+    static String classifierInput(PreviousTurn turn, String prompt) {
+        if (turn == null) {
+            return prompt;
+        }
+        StringBuilder builder = new StringBuilder();
+        builder.append("Turno anterior:\nEstudante: ").append(turn.studentMessage());
+        if (turn.replyExcerpt() != null && !turn.replyExcerpt().isBlank()) {
+            builder.append("\nAssistente");
+            if (turn.agent() != null) {
+                builder.append(" (").append(agentLabel(turn.agent())).append(")");
+            }
+            builder.append(": ").append(turn.replyExcerpt());
+        }
+        builder.append("\nMensagem atual: ").append(prompt == null ? "" : prompt);
+        return builder.toString();
     }
 
     /**
@@ -113,6 +226,34 @@ public class AssistantRouter implements RouterUseCase {
      */
     private static String currentDate() {
         return LocalDate.now(BRAZIL_ZONE).format(CURRENT_DATE_FORMAT);
+    }
+
+    /**
+     * Collapses a reply to one line and keeps only the opening excerpt.
+     *
+     * @param text the previous assistant reply
+     * @return the excerpt, or an empty string when the reply is blank
+     */
+    private static String excerpt(String text) {
+        String line = oneLine(text);
+        if (line.length() <= REPLY_EXCERPT_LIMIT) {
+            return line;
+        }
+        return line.substring(0, REPLY_EXCERPT_LIMIT).trim() + "...";
+    }
+
+    private static String oneLine(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text.replaceAll("\\s+", " ").trim();
+    }
+
+    private static String agentLabel(AgentKind agent) {
+        if (agent == AgentKind.ADMINISTRATIVE) {
+            return "administrativo";
+        }
+        return "disciplina";
     }
 
     /**

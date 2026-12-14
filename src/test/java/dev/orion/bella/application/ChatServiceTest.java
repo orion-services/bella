@@ -21,6 +21,7 @@ import dev.orion.bella.adapter.out.ai.InMemorySkillActivation;
 import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.Chat;
+import dev.orion.bella.domain.model.Classification;
 import dev.orion.bella.domain.model.Intention;
 import dev.orion.bella.domain.model.RagCorpus;
 import dev.orion.bella.domain.model.RagQuery;
@@ -89,7 +90,7 @@ class ChatServiceTest {
         administrativeAgent = new FakeAdministrativeAgent();
         questionRouter = new FakeQuestionRouter();
         AssistantRouter assistantRouter = new AssistantRouter(embeddingRepository, teacherAgent,
-                administrativeAgent, questionRouter, 3, 0.6);
+                administrativeAgent, questionRouter, chatRepository, 3, 0.6);
         chatService = new ChatService(chatRepository, assistantRouter, 30 * MINUTE_MS, skillActivation);
     }
 
@@ -161,6 +162,7 @@ class ChatServiceTest {
         assertSame(chat, chat.getAgentMessages().get(0).getChat());
         assertEquals(AgentKind.DISCIPLINE, chat.getAgentMessages().get(0).getAgent());
         assertFalse(chat.getAgentMessages().get(0).isCopied());
+        assertFalse(chat.getAgentMessages().get(0).isLiked());
         assertFalse(chat.getAgentMessages().get(0).isSkillActivated());
     }
 
@@ -257,6 +259,7 @@ class ChatServiceTest {
         Chat chat = chatRepository.findLastByPhone("5511999999999").orElseThrow();
         assertEquals(AgentKind.ADMINISTRATIVE, chat.getAgentMessages().get(0).getAgent());
         assertFalse(chat.getAgentMessages().get(0).isCopied());
+        assertFalse(chat.getAgentMessages().get(0).isLiked());
         assertFalse(chat.getAgentMessages().get(0).isSkillActivated());
     }
 
@@ -338,9 +341,14 @@ class ChatServiceTest {
          */
         private Intention intent = Intention.DISCIPLINE;
 
+        /**
+         * Standalone search query returned by {@link #classify(String)}. Blank keeps the student message.
+         */
+        private String searchQuery = "";
+
         @Override
-        public Intention classify(String question) {
-            return intent;
+        public Classification classify(String question) {
+            return new Classification(intent, searchQuery);
         }
     }
 

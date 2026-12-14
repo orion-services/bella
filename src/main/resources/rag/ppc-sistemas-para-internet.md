@@ -331,7 +331,153 @@ A matriz curricular apresentada na Tabela 1 apresenta a distribuição dos compo
 
 O curso Superior de Tecnologia em Sistemas para Internet oferecerá componentes curriculares nas modalidades presenciais e componentes curriculares semipresenciais. Desta forma, a Tabela 1 apresenta tanto os componentes curriculares que são ministrados na modalidade presencial quanto o conjunto de componentes curriculares que lançam mão da educação a distância (EaD).
 
-*Tabela 1: Matriz curricular*
+##### Disciplinas do 1º semestre
+
+Perguntas que esta seção responde: Quais as disciplinas do primeiro semestre? Quais componentes curriculares do 1º semestre? Monte uma tabela com as disciplinas do primeiro semestre. Qual a carga horária do primeiro semestre?
+
+Lista fechada dos componentes curriculares do 1º semestre do curso Superior de Tecnologia em Sistemas para Internet do IFRS, campus Porto Alegre, conforme a Tabela 1 da matriz curricular (seção 6.8.1). Nenhum componente deste semestre tem pré-requisito ou co-requisito.
+
+- Construção de Páginas Web I: 66 horas-relógio (53 presenciais e 13 a distância), 80 horas-aula, 4 períodos semanais. Sem pré-requisito.
+- Fundamentos da Computação: 66 horas-relógio (50 presenciais e 16 a distância), 80 horas-aula, 4 períodos semanais. Sem pré-requisito.
+- Inglês Técnico: 33 horas-relógio (23 presenciais e 10 a distância), 40 horas-aula, 2 períodos semanais. Sem pré-requisito.
+- Interação Humano-Computador: 33 horas-relógio (26 presenciais e 7 a distância), 40 horas-aula, 2 períodos semanais. Sem pré-requisito.
+- Lógica e Linguagem de Programação: 133 horas-relógio (106 presenciais e 27 a distância), 160 horas-aula, 8 períodos semanais. Sem pré-requisito.
+- Total do 1º semestre: 331 horas-relógio (258 presenciais e 73 a distância), 400 horas-aula, 20 períodos semanais.
+
+| Componente curricular | CH total (hora-relógio) | Presencial | EaD | CH (hora-aula) | Períodos semanais | Pré-requisitos |
+| --- | --- | --- | --- | --- | --- | --- |
+| Construção de Páginas Web I | 66 | 53 | 13 | 80 | 4 | - |
+| Fundamentos da Computação | 66 | 50 | 16 | 80 | 4 | - |
+| Inglês Técnico | 33 | 23 | 10 | 40 | 2 | - |
+| Interação Humano-Computador | 33 | 26 | 7 | 40 | 2 | - |
+| Lógica e Linguagem de Programação | 133 | 106 | 27 | 160 | 8 | - |
+| Total do 1º semestre | 331 | 258 | 73 | 400 | 20 | |
+
+##### Disciplinas do 2º semestre
+
+Perguntas que esta seção responde: Quais as disciplinas do segundo semestre? Quais componentes curriculares do 2º semestre? Monte uma tabela com as disciplinas do segundo semestre. Quais os pré-requisitos do segundo semestre?
+
+Lista fechada dos componentes curriculares do 2º semestre do curso Superior de Tecnologia em Sistemas para Internet do IFRS, campus Porto Alegre, conforme a Tabela 1 da matriz curricular (seção 6.8.1).
+
+- Banco de Dados I: 66 horas-relógio (66 presenciais), 80 horas-aula, 4 períodos semanais. Pré-requisito: Lógica e Linguagem de Programação.
+- Construção de Páginas Web II: 66 horas-relógio (53 presenciais e 13 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisitos: Lógica e Linguagem de Programação; Construção de Páginas Web I.
+- Engenharia de Software I: 66 horas-relógio (66 presenciais), 80 horas-aula, 4 períodos semanais. Pré-requisito: Lógica e Linguagem de Programação.
+- Estrutura de Dados I: 50 horas-relógio (33 presenciais e 17 a distância), 60 horas-aula, 3 períodos semanais. Pré-requisito: Lógica e Linguagem de Programação.
+- Linguagem de Programação Orientada a Objetos: 66 horas-relógio (50 presenciais e 16 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisito: Lógica e Linguagem de Programação.
+- Web Design: 33 horas-relógio (23 presenciais e 10 a distância), 40 horas-aula, 2 períodos semanais. Pré-requisitos: Interação Humano-Computador; Construção de Páginas Web I.
+- Total do 2º semestre: 347 horas-relógio (291 presenciais e 56 a distância), 420 horas-aula, 21 períodos semanais.
+
+| Componente curricular | CH total (hora-relógio) | Presencial | EaD | CH (hora-aula) | Períodos semanais | Pré-requisitos |
+| --- | --- | --- | --- | --- | --- | --- |
+| Banco de Dados I | 66 | 66 | 0 | 80 | 4 | Lógica e Linguagem de Programação |
+| Construção de Páginas Web II | 66 | 53 | 13 | 80 | 4 | Lógica e Linguagem de Programação; Construção de Páginas Web I |
+| Engenharia de Software I | 66 | 66 | 0 | 80 | 4 | Lógica e Linguagem de Programação |
+| Estrutura de Dados I | 50 | 33 | 17 | 60 | 3 | Lógica e Linguagem de Programação |
+| Linguagem de Programação Orientada a Objetos | 66 | 50 | 16 | 80 | 4 | Lógica e Linguagem de Programação |
+| Web Design | 33 | 23 | 10 | 40 | 2 | Interação Humano-Computador; Construção de Páginas Web I |
+| Total do 2º semestre | 347 | 291 | 56 | 420 | 21 | |
+
+##### Disciplinas do 3º semestre
+
+Perguntas que esta seção responde: Quais as disciplinas do terceiro semestre? Quais componentes curriculares do 3º semestre? Monte uma tabela com as disciplinas do terceiro semestre. Quais os pré-requisitos do terceiro semestre?
+
+Lista fechada dos componentes curriculares do 3º semestre do curso Superior de Tecnologia em Sistemas para Internet do IFRS, campus Porto Alegre, conforme a Tabela 1 da matriz curricular (seção 6.8.1).
+
+- Banco de Dados II: 66 horas-relógio (53 presenciais e 13 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisito: Banco de Dados I.
+- Engenharia de Software II: 66 horas-relógio (49 presenciais e 17 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisitos: Engenharia de Software I; Linguagem de Programação Orientada a Objetos.
+- Estrutura de Dados II: 66 horas-relógio (33 presenciais e 33 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisito: Estrutura de Dados I.
+- Introdução a Extensão: 66 horas-relógio, todas de extensão, 80 horas-aula, 4 períodos semanais. Sem pré-requisito.
+- Programação para Web I: 66 horas-relógio (50 presenciais e 16 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisito: Linguagem de Programação Orientada a Objetos.
+- Total do 3º semestre: 330 horas-relógio (185 presenciais, 79 a distância e 66 de extensão), 400 horas-aula, 20 períodos semanais.
+
+| Componente curricular | CH total (hora-relógio) | Presencial | EaD | Extensão | CH (hora-aula) | Períodos semanais | Pré-requisitos |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Banco de Dados II | 66 | 53 | 13 | 0 | 80 | 4 | Banco de Dados I |
+| Engenharia de Software II | 66 | 49 | 17 | 0 | 80 | 4 | Engenharia de Software I; Linguagem de Programação Orientada a Objetos |
+| Estrutura de Dados II | 66 | 33 | 33 | 0 | 80 | 4 | Estrutura de Dados I |
+| Introdução a Extensão | 66 | 0 | 0 | 66 | 80 | 4 | - |
+| Programação para Web I | 66 | 50 | 16 | 0 | 80 | 4 | Linguagem de Programação Orientada a Objetos |
+| Total do 3º semestre | 330 | 185 | 79 | 66 | 400 | 20 | |
+
+##### Disciplinas do 4º semestre
+
+Perguntas que esta seção responde: Quais as disciplinas do quarto semestre? Quais componentes curriculares do 4º semestre? Monte uma tabela com as disciplinas do quarto semestre. Quais os pré-requisitos do quarto semestre?
+
+Lista fechada dos componentes curriculares do 4º semestre do curso Superior de Tecnologia em Sistemas para Internet do IFRS, campus Porto Alegre, conforme a Tabela 1 da matriz curricular (seção 6.8.1).
+
+- Computação e Práticas Extensionistas: 133 horas-relógio, todas de extensão, 160 horas-aula, 8 períodos semanais. Pré-requisito: Lógica e Linguagem de Programação.
+- Programação para Web II: 66 horas-relógio (53 presenciais e 13 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisito: Programação para Web I.
+- Redes de Computadores: 66 horas-relógio (33 presenciais e 33 a distância), 80 horas-aula, 4 períodos semanais. Sem pré-requisito.
+- Sistemas Operacionais: 66 horas-relógio (39 presenciais e 27 a distância), 80 horas-aula, 4 períodos semanais. Sem pré-requisito.
+- Total do 4º semestre: 331 horas-relógio (125 presenciais, 73 a distância e 133 de extensão), 400 horas-aula, 20 períodos semanais.
+
+| Componente curricular | CH total (hora-relógio) | Presencial | EaD | Extensão | CH (hora-aula) | Períodos semanais | Pré-requisitos |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Computação e Práticas Extensionistas | 133 | 0 | 0 | 133 | 160 | 8 | Lógica e Linguagem de Programação |
+| Programação para Web II | 66 | 53 | 13 | 0 | 80 | 4 | Programação para Web I |
+| Redes de Computadores | 66 | 33 | 33 | 0 | 80 | 4 | - |
+| Sistemas Operacionais | 66 | 39 | 27 | 0 | 80 | 4 | - |
+| Total do 4º semestre | 331 | 125 | 73 | 133 | 400 | 20 | |
+
+##### Disciplinas do 5º semestre
+
+Perguntas que esta seção responde: Quais as disciplinas do quinto semestre? Quais componentes curriculares do 5º semestre? Monte uma tabela com as disciplinas do quinto semestre. Quais os pré-requisitos do quinto semestre?
+
+Lista fechada dos componentes curriculares do 5º semestre do curso Superior de Tecnologia em Sistemas para Internet do IFRS, campus Porto Alegre, conforme a Tabela 1 da matriz curricular (seção 6.8.1). O Componente Curricular Optativo I é definido pelo colegiado do curso.
+
+- Desenvolvimento de Projetos: 66 horas-relógio, todas de extensão, 80 horas-aula, 4 períodos semanais. Pré-requisitos: Programação para Web I; Engenharia de Software II.
+- Gestão de Projetos: 33 horas-relógio (16 presenciais e 17 a distância), 40 horas-aula, 2 períodos semanais. Pré-requisito: Engenharia de Software II.
+- Leitura e Produção Textual: 33 horas-relógio (33 presenciais), 40 horas-aula, 2 períodos semanais. Sem pré-requisito.
+- Metodologia da Pesquisa: 83 horas-relógio (50 presenciais e 33 a distância), 100 horas-aula, 5 períodos semanais. Sem pré-requisito.
+- Componente Curricular Optativo I: 66 horas-relógio (33 presenciais e 33 a distância), 80 horas-aula, 4 períodos semanais. Sem pré-requisito.
+- Programação para Dispositivos Móveis: 66 horas-relógio (50 presenciais e 16 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisito: Programação para Web II.
+- Trabalho de Conclusão de Curso I: 66 horas-relógio (66 presenciais), 80 horas-aula, 4 períodos semanais. Pré-requisitos: Engenharia de Software II; Programação para Web II. Componente curricular misto, conforme a Instrução Normativa nº 6/2025.
+- Total do 5º semestre: 413 horas-relógio (248 presenciais, 99 a distância e 66 de extensão), 500 horas-aula, 25 períodos semanais.
+
+| Componente curricular | CH total (hora-relógio) | Presencial | EaD | Extensão | CH (hora-aula) | Períodos semanais | Pré-requisitos |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Desenvolvimento de Projetos | 66 | 0 | 0 | 66 | 80 | 4 | Programação para Web I; Engenharia de Software II |
+| Gestão de Projetos | 33 | 16 | 17 | 0 | 40 | 2 | Engenharia de Software II |
+| Leitura e Produção Textual | 33 | 33 | 0 | 0 | 40 | 2 | - |
+| Metodologia da Pesquisa | 83 | 50 | 33 | 0 | 100 | 5 | - |
+| Componente Curricular Optativo I | 66 | 33 | 33 | 0 | 80 | 4 | - |
+| Programação para Dispositivos Móveis | 66 | 50 | 16 | 0 | 80 | 4 | Programação para Web II |
+| Trabalho de Conclusão de Curso I | 66 | 66 | 0 | 0 | 80 | 4 | Engenharia de Software II; Programação para Web II |
+| Total do 5º semestre | 413 | 248 | 99 | 66 | 500 | 25 | |
+
+##### Disciplinas do 6º semestre
+
+Perguntas que esta seção responde: Quais as disciplinas do sexto semestre? Quais componentes curriculares do 6º semestre? Monte uma tabela com as disciplinas do sexto semestre. Quais os pré-requisitos do sexto semestre?
+
+Lista fechada dos componentes curriculares do 6º semestre do curso Superior de Tecnologia em Sistemas para Internet do IFRS, campus Porto Alegre, conforme a Tabela 1 da matriz curricular (seção 6.8.1). O Componente Curricular Optativo II é definido pelo colegiado do curso. O ENADE é componente curricular obrigatório e não tem carga horária nesta tabela.
+
+- Empreendedorismo: 33 horas-relógio (33 presenciais), 40 horas-aula, 2 períodos semanais. Sem pré-requisito.
+- Governança de Tecnologia da Informação: 33 horas-relógio (16 presenciais e 17 a distância), 40 horas-aula, 2 períodos semanais. Sem pré-requisito.
+- Informática e Sociedade: 33 horas-relógio (33 presenciais), 40 horas-aula, 2 períodos semanais. Sem pré-requisito.
+- Componente Curricular Optativo II: 66 horas-relógio (33 presenciais e 33 a distância), 80 horas-aula, 4 períodos semanais. Sem pré-requisito.
+- Probabilidade e Estatística: 33 horas-relógio (23 presenciais e 10 a distância), 40 horas-aula, 2 períodos semanais. Sem pré-requisito.
+- Segurança e Auditoria de Sistemas: 66 horas-relógio (50 presenciais e 16 a distância), 80 horas-aula, 4 períodos semanais. Sem pré-requisito.
+- Validação e verificação de Sistemas: 66 horas-relógio (53 presenciais e 13 a distância), 80 horas-aula, 4 períodos semanais. Pré-requisito: Programação para Web I.
+- Trabalho de Conclusão de Curso II: 66 horas-relógio (66 presenciais), 80 horas-aula, 4 períodos semanais. Pré-requisitos: Trabalho de Conclusão de Curso I; Metodologia da Pesquisa. Componente curricular misto, conforme a Instrução Normativa nº 6/2025.
+- Exame Nacional de Desempenho dos Estudantes (ENADE): componente curricular obrigatório, sem carga horária nesta tabela.
+- Atividades Complementares: 70 horas-relógio (70 presenciais), 84 horas-aula. Sem pré-requisito.
+- Total do 6º semestre: 466 horas-relógio (377 presenciais e 89 a distância), 564 horas-aula, 24 períodos semanais.
+
+| Componente curricular | CH total (hora-relógio) | Presencial | EaD | CH (hora-aula) | Períodos semanais | Pré-requisitos |
+| --- | --- | --- | --- | --- | --- | --- |
+| Empreendedorismo | 33 | 33 | 0 | 40 | 2 | - |
+| Governança de Tecnologia da Informação | 33 | 16 | 17 | 40 | 2 | - |
+| Informática e Sociedade | 33 | 33 | 0 | 40 | 2 | - |
+| Componente Curricular Optativo II | 66 | 33 | 33 | 80 | 4 | - |
+| Probabilidade e Estatística | 33 | 23 | 10 | 40 | 2 | - |
+| Segurança e Auditoria de Sistemas | 66 | 50 | 16 | 80 | 4 | - |
+| Validação e verificação de Sistemas | 66 | 53 | 13 | 80 | 4 | Programação para Web I |
+| Trabalho de Conclusão de Curso II | 66 | 66 | 0 | 80 | 4 | Trabalho de Conclusão de Curso I; Metodologia da Pesquisa |
+| ENADE | - | - | - | - | - | - |
+| Atividades Complementares | 70 | 70 | 0 | 84 | - | - |
+| Total do 6º semestre | 466 | 377 | 89 | 564 | 24 | |
+
+##### Tabela 1: Matriz curricular
 
 | Semestre | Componente curricular | CH total (hora-relógio) | Ensino presencial | EaD | Extensão | CH (hora-aula) | Períodos semanais | Pré-requisitos | Co-requisitos |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

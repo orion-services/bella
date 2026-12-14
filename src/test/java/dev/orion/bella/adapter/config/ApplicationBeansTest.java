@@ -18,6 +18,7 @@ import dev.orion.bella.adapter.out.ai.AdministrativeAgent;
 import dev.orion.bella.adapter.out.ai.InMemorySkillActivation;
 import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.application.ChatService;
+import dev.orion.bella.domain.model.Classification;
 import dev.orion.bella.domain.model.Intention;
 import dev.orion.bella.domain.model.RagQuery;
 import dev.orion.bella.domain.model.RagResponse;
@@ -93,7 +94,7 @@ class ApplicationBeansTest {
      */
     @Test
     void chatUseCase_producesChatServiceWiredWithInjectedPorts() {
-        when(questionRouter.classify("oi")).thenReturn(Intention.DISCIPLINE);
+        when(questionRouter.classify("oi")).thenReturn(new Classification(Intention.DISCIPLINE, ""));
         when(chatRepository.findLastByPhone("5511999999999")).thenReturn(Optional.empty());
         when(embeddingRepository.searchChunks(org.mockito.ArgumentMatchers.any(RagQuery.class)))
                 .thenReturn(new RagResponse("oi", List.of(), 0.0));

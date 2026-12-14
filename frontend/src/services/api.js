@@ -105,6 +105,10 @@ export const apiService = {
     await api.patch(`/bella/conversations/${conversationId}/messages/${sequence}/copied`);
   },
 
+  async markMessageLiked(conversationId, sequence) {
+    await api.patch(`/bella/conversations/${conversationId}/messages/${sequence}/liked`);
+  },
+
   // Memória
   async getMemory(userId, conversationId) {
     try {

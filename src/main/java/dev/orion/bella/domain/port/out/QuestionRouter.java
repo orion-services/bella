@@ -15,21 +15,26 @@
  */
 package dev.orion.bella.domain.port.out;
 
-import dev.orion.bella.domain.model.Intention;
+import dev.orion.bella.domain.model.Classification;
 
 /**
  * Driven port that decides whether a student message is about programming
- * or about the course as an institution.
+ * or about the course as an institution, and which text should be searched.
+ *
+ * <p>The argument stays a single string. When the message continues a previous
+ * turn, the caller folds that turn into the string before calling.</p>
  *
  * @author Rodrigo Prestes Machado
  */
 public interface QuestionRouter {
 
     /**
-     * Classifies the student message.
+     * Classifies the student message and, when needed, rewrites it into a
+     * standalone search query.
      *
-     * @param question the raw student message
-     * @return the intent used to pick the assistant and the RAG corpus
+     * @param question the student message, possibly prefixed with the previous turn
+     * @return the assistant to call and the text to embed; a blank query means
+     *         the caller searches with the student message as written
      */
-    Intention classify(String question);
+    Classification classify(String question);
 }

@@ -35,7 +35,7 @@
             class="user-message-bubble pa-3"
             style="max-width: 80%;"
           >
-            <div class="text-body-1">
+            <div class="user-message-content">
               {{ message.content }}
             </div>
           </v-card>
@@ -43,8 +43,10 @@
             v-else
             :content="message.content"
             :copied="!!message.copied"
+            :liked="!!message.liked"
             :show-copy="canCopyMessage(message, index)"
             @copy="copyMessage(message)"
+            @like="likeMessage(message)"
           />
         </div>
         <div v-if="isTyping" class="message-container assistant-message">
@@ -176,6 +178,25 @@ export default {
         console.error('Error saving copied flag:', error);
         message.copied = false;
         this.error = this.$t('chat.copyError');
+      }
+    },
+
+    async likeMessage(message) {
+      if (message.liked) {
+        return;
+      }
+
+      message.liked = true;
+      if (message.sequence == null || !this.conversationId) {
+        return;
+      }
+
+      try {
+        await apiService.markMessageLiked(this.conversationId, message.sequence);
+      } catch (error) {
+        console.error('Error saving liked flag:', error);
+        message.liked = false;
+        this.error = this.$t('chat.likeError');
       }
     },
 
@@ -329,6 +350,7 @@ export default {
         content: userMessage,
         isNew: true,
         copied: false,
+        liked: false,
         sequence: userMsgIndex
       });
 
@@ -351,6 +373,7 @@ export default {
         content: '',
         isNew: true,
         copied: false,
+        liked: false,
         agent: null,
         sequence: botMessageIndex
       });
@@ -474,8 +497,17 @@ export default {
 .user-message-bubble {
   background-color: rgba(var(--v-theme-on-surface), 0.08) !important;
   border-radius: 18px !important;
-  color: rgb(var(--v-theme-on-surface)) !important;
+  color: rgba(var(--v-theme-on-surface), 0.87) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.user-message-content {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .typing-indicator {

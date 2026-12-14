@@ -99,6 +99,7 @@ public class ChatService implements ChatUseCase {
                     agentMessage.setTimestamp(new Date());
                     agentMessage.setAgent(routed.getAgent());
                     agentMessage.setCopied(false);
+                    agentMessage.setLiked(false);
                     agentMessage.setSkillActivated(skillActivation.consume(chat.getId()));
                     chat.addMessage(agentMessage);
                     chatRepository.save(chat);

@@ -127,6 +127,7 @@ public class ConversationService implements ConversationUseCase {
                     agentMessage.setTimestamp(new Date());
                     agentMessage.setAgent(routed.getAgent());
                     agentMessage.setCopied(false);
+                    agentMessage.setLiked(false);
                     agentMessage.setSkillActivated(skillActivation.consume(conversationId));
                     chat.addMessage(agentMessage);
                     repository.save(chat);
@@ -145,6 +146,21 @@ public class ConversationService implements ConversationUseCase {
             throw new IllegalArgumentException("Somente respostas do agente podem ser marcadas como copiadas");
         }
         agentMessage.setCopied(true);
+        repository.save(chat);
+    }
+
+    @Override
+    public void markAgentMessageLiked(String conversationId, String orionUserHash, int sequence) {
+        Chat chat = ownedConversation(conversationId, orionUserHash);
+        List<Message> messages = chat.getMessages();
+        if (sequence < 0 || sequence >= messages.size()) {
+            throw new NoSuchElementException("Mensagem não encontrada: " + sequence);
+        }
+        Message message = messages.get(sequence);
+        if (!(message instanceof AgentMessage agentMessage)) {
+            throw new IllegalArgumentException("Somente respostas do agente podem ser curtidas");
+        }
+        agentMessage.setLiked(true);
         repository.save(chat);
     }
 

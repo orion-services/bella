@@ -57,6 +57,7 @@ export function normalizePersistedMessages(messages) {
         content: String(text),
         isNew: false,
         copied: message?.copied === true,
+        liked: message?.liked === true,
         agent: message?.agent ?? null,
         sequence: index,
         _timestamp: parseMessageTime(message),

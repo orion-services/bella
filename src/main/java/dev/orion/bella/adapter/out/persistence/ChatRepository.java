@@ -153,6 +153,7 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
         AgentMessage agentMessage = (AgentMessage) message;
         AgentMessageEntity entity = new AgentMessageEntity();
         entity.setCopied(agentMessage.isCopied());
+        entity.setLiked(agentMessage.isLiked());
         entity.setSkillActivated(agentMessage.isSkillActivated());
         entity.setAgent(agentMessage.getAgent());
         return entity;
@@ -204,6 +205,7 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
         AgentMessageEntity agentEntity = (AgentMessageEntity) messageEntity;
         AgentMessage agentMessage = new AgentMessage();
         agentMessage.setCopied(agentEntity.isCopied());
+        agentMessage.setLiked(agentEntity.isLiked());
         agentMessage.setSkillActivated(agentEntity.isSkillActivated());
         agentMessage.setAgent(agentEntity.getAgent());
         return agentMessage;
