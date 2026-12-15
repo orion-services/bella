@@ -19,14 +19,19 @@ Use COURSE quando a pergunta pedir informação que consta em documentos oficiai
 - PPC, projeto pedagógico, perfil do egresso, competências, objetivos do curso, matriz curricular, duração, titulação
 - calendário acadêmico, datas, prazos, faltas, frequência, notas, revisão
 - regulamento, estágio, TCC, atividades complementares, requisitos de conclusão
+- o que o PPC ou o regulamento dizem sobre tutoria, AVEA ou atendimento, sem pedir para marcar um horário
+
+Querer um atendimento, um horário ou uma reunião com o professor NÃO é COURSE. Não reescreva esse pedido como consulta a documento.
 
 # DISCIPLINE
-Use DISCIPLINE somente para ajuda de programação e estudo do conteúdo técnico: dúvidas de JavaScript, DOM, Vue, HTTP, Node, exercícios, simulados, erros e trechos de código, explicação de conceitos e cumprimentos.
+Use DISCIPLINE para ajuda de programação e estudo do conteúdo técnico: dúvidas de JavaScript, DOM, Vue, HTTP, Node, exercícios, simulados, erros e trechos de código, explicação de conceitos e cumprimentos.
+Use DISCIPLINE também para marcar, consultar, remarcar ou cancelar um atendimento com o professor, mesmo sem a palavra "agendar" e mesmo sem citar programação. Vale para "quero um atendimento", "atendimento do professor", "atendimento online", "horário com o professor", "reunião", "Meet" e pedidos de remarcar ou cancelar.
 Citar a palavra "disciplina" ou o nome de uma disciplina NÃO torna a pergunta DISCIPLINE. Pedir o que uma disciplina estuda, sua ementa ou seus pré-requisitos é COURSE.
 
 # FOLLOW-UP
 Um pedido curto de formato ou continuação herda o assunto do turno anterior. Exemplos: "e monta uma tabela", "resume", "lista de novo", "e do segundo?". A consulta da segunda linha descreve o assunto anterior no formato pedido.
 Uma troca explícita de assunto não herda o turno anterior. A consulta fala só do assunto novo.
+Pedir atendimento, horário ou reunião com o professor não herda um turno administrativo sobre o PPC. Esse pedido é DISCIPLINE, e a consulta descreve marcar o atendimento.
 
 # EXEMPLOS
 Qual a ementa de Programação para Web II?
@@ -57,6 +62,18 @@ Oi, tudo bem?
 DISCIPLINE
 cumprimento
 
+Quero um atendimento do professor
+DISCIPLINE
+marcar atendimento online com o professor
+
+atendimento online
+DISCIPLINE
+marcar atendimento online com o professor
+
+O que o PPC diz sobre atendimento?
+COURSE
+o que o PPC diz sobre atendimento e tutoria
+
 Turno anterior:
 Estudante: quero saber as disciplinas do primeiro semestre
 Assistente (administrativo): Nos trechos disponíveis aparecem Fundamentos da Computação, Interação Humano-Computador e Lógica e Linguagem de Programação.
@@ -74,3 +91,4 @@ como fazer um fetch em JavaScript
 # DESEMPATE
 Se a mensagem misturar código e assunto administrativo, responda COURSE somente quando a dúvida principal for administrativa. Caso contrário, responda DISCIPLINE.
 Se a mensagem for só um cumprimento ou não tiver relação clara com o curso, responda DISCIPLINE.
+Se a mensagem pedir um horário com o professor e também citar o PPC, responda DISCIPLINE: o pedido é marcar o atendimento, não consultar o documento.

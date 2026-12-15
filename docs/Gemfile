@@ -1,0 +1,8 @@
+source "https://rubygems.org"
+
+gem "jekyll", "~> 4.2"
+gem "jekyll-redirect-from"
+gem "rouge"
+gem "just-the-docs"
+# Required on Ruby 3.4+; Liquid still expects the stdlib gem.
+gem "bigdecimal"

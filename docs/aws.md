@@ -1,3 +1,10 @@
+---
+layout: default
+title: AWS deploy
+nav_exclude: true
+render_with_liquid: false
+---
+
 # Deploy do bella na AWS (infra de baixo custo, EC2 única)
 
 Este guia cobre o deploy do bella em uma única instância EC2, rodando o app,
