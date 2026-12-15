@@ -41,6 +41,27 @@ The website is a Vue 3 app with Vuetify. Sign in uses [Orion Users](https://gith
   <img src="docs/screenshots/chat.png" width="220" alt="Chat" />
 </p>
 
+## Documentation
+
+The documentation site lives in [`docs/`](docs/index.md). It presents the project and its [features](docs/features/features.md):
+
+- [Programming tutor](docs/features/programming-tutor.md)
+- [Administrative assistant](docs/features/administrative-assistant.md)
+- [Web chat](docs/features/web-chat.md)
+- [WhatsApp](docs/features/whatsapp.md)
+- [Authentication](docs/features/authentication.md)
+- [Scheduling](docs/features/scheduling.md)
+
+Production deploy is described in [docs/aws.md](docs/aws.md).
+
+To read the site locally you need Ruby 3 or newer. The Ruby that ships with macOS is 2.6 and cannot install these gems. Homebrew Ruby is enough; `ruby -v` should not say 2.6.
+
+```shell
+cd docs && bundle install && bundle exec jekyll serve
+```
+
+Open <http://127.0.0.1:4000>.
+
 ## Documents
 
 Bella accepts three kinds of documents: plain text (for example Markdown), PDF files, and URLs. Text files and PDFs are read from the folder in `rag.location`. URLs are listed in `rag.scrape.urls` and converted to Markdown. On startup, Bella indexes all of them and stores the chunks in two separate corpora. Each message is searched in one corpus only. Programming questions use the discipline pages. Questions about the program use the institutional documents.
@@ -49,7 +70,7 @@ Both lists live in [application.properties](src/main/resources/application.prope
 
 ### Program corpus
 
-The program corpus currently holds one local file, [ppc-sistemas-para-internet.md](src/main/resources/rag/ppc-sistemas-para-internet.md). It is the pedagogical project of the Sistemas para Internet technology program at IFRS, Porto Alegre campus, dated December 2025. The folder does not yet include an academic calendar or any other institutional document.
+The program corpus holds two local files. [ppc-sistemas-para-internet.md](src/main/resources/rag/ppc-sistemas-para-internet.md) is the pedagogical project of the Sistemas para Internet technology program at IFRS, Porto Alegre campus, dated December 2025. [calendario.md](src/main/resources/rag/calendario.md) is the 2027 academic calendar for subsequent and higher-education courses at the same campus, approved by CONCAMP on 8 December 2026.
 
 ### Discipline corpus
 

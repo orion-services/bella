@@ -1,0 +1,58 @@
+---
+layout: default
+title: Home
+nav_order: 1
+---
+
+# Orion Bellatrix
+
+Orion Bellatrix (Bella) is a virtual assistant for programming classes. She is not tied to one course. This version is configured for Construção de Páginas Web II, in the Sistemas para Internet program at IFRS, Porto Alegre campus.
+
+Students talk to her on the website or on WhatsApp. A classifier reads each message and routes it to the right assistant: a programming tutor, or a document assistant that answers only from official program documents.
+
+## Purpose
+
+Bella is a study chatbot that helps students learn programming and find their way through the program. She helps them understand the material, not skip it, and she gives reliable answers about how the program works.
+
+**Learning without shortcuts.** While studying, students can ask Bella to explain a concept, find the cause of an error, or suggest practice. For graded work, she guides the reasoning but never hands over a finished solution, so the learning stays with the student.
+
+**Answers they can trust.** In the same conversation, students can ask about dates, workload, and rules. These answers come only from official program documents, so students don't have to guess or rely on word of mouth.
+
+## How it works
+
+```mermaid
+flowchart LR
+  student[Student]
+  web[Website]
+  whatsapp[WhatsApp]
+  router[Classifier]
+  teacher[Programming tutor]
+  admin[Course assistant]
+  student --> web
+  student --> whatsapp
+  web --> router
+  whatsapp --> router
+  router --> teacher
+  router --> admin
+```
+
+The website is a Vue 3 app with Vuetify. Sign-in uses [Orion Users](https://github.com/orion-services/users), with email and password, Google, and two-factor authentication. The server is Quarkus. Bella checks the Orion Users JWT; she does not issue tokens.
+
+<p align="center">
+  <img src="{{ '/screenshots/login.png' | relative_url }}" width="220" alt="Sign in" />
+  <img src="{{ '/screenshots/conversations.png' | relative_url }}" width="220" alt="Conversations" />
+  <img src="{{ '/screenshots/chat.png' | relative_url }}" width="220" alt="Chat" />
+</p>
+
+## Technology stack
+
+- **Java 25** and **Quarkus**, with an optional GraalVM native image
+- **Vue 3**, Vuetify, and Vite for the student app
+- **PostgreSQL** with pgvector for retrieval, and **Redis** for the recent conversation window
+- OpenAI for chat (`gpt-6-luna`) and embeddings (`text-embedding-3-small`)
+- WhatsApp Cloud API, with Whisper for voice notes
+- Google Calendar, through an MCP server, for office hours
+
+## Features
+
+The [Features]({% link features/features.md %}) section describes each capability: the programming tutor, the administrative assistant, the web chat, WhatsApp, authentication, and scheduling.

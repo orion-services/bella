@@ -1,0 +1,13 @@
+title: Orion Bellatrix
+theme: just-the-docs
+
+logo: "/assets/images/logo.png"
+favicon_ico: "/assets/images/favicon.png"
+
+aux_links:
+  "Orion Services":
+    - "https://orion-services.dev"
+  "Github":
+    - "https://github.com/orion-services/bella"
+
+footer_content: "Copyright &copy; 2026 <a href='https://orion-services.dev'>Orion Services</a>. Distributed by Apache 2.0 license."
