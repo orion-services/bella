@@ -71,7 +71,11 @@ class SchedulingServicesTest {
         String offered = new SuggestMeetingSlotsService(calendar, rules, clock).suggest("2026-12-18", "2026-12-18",
                 null);
 
-        assertTrue(offered.contains("aguarde a escolha"));
+        assertTrue(offered.contains("Aguarde a escolha"));
+        assertTrue(offered.contains("Qual opção você escolhe?"));
+        assertTrue(offered.contains("| Data | Horário | Dia |"));
+        assertTrue(offered.contains("| 18/12/2026 | 15:00 às 16:00 | Sexta-feira |"));
+        assertTrue(offered.contains("| 18/12/2026 | 16:00 às 17:00 | Sexta-feira |"));
         assertTrue(offered.contains("2026-12-18T15:00"));
         assertTrue(offered.contains("2026-12-18T16:00"));
         assertFalse(offered.contains("2026-12-17"));

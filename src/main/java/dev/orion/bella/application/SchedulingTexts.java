@@ -63,6 +63,11 @@ final class SchedulingTexts {
     private static final DateTimeFormatter DISPLAY = DateTimeFormatter.ofPattern(
             "EEEE, dd/MM/yyyy 'às' HH:mm", Locale.of("pt", "BR"));
 
+    private static final DateTimeFormatter STUDENT_WEEKDAY = DateTimeFormatter.ofPattern(
+            "EEEE", Locale.of("pt", "BR"));
+
+    private static final DateTimeFormatter STUDENT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     private static final DateTimeFormatter CLOCK_TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private static final DateTimeFormatter MACHINE = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
@@ -223,6 +228,11 @@ final class SchedulingTexts {
         return text.toString();
     }
 
+    static String studentWeekday(Instant start, ZoneId zone) {
+        String day = STUDENT_WEEKDAY.format(start.atZone(zone));
+        return day.substring(0, 1).toUpperCase(Locale.of("pt", "BR")) + day.substring(1);
+    }
+
     static String suggestions(List<TimeSlot> slots, SchedulingRules rules) {
         ZoneId zone = rules.getTimezone();
         if (!rules.isPresentOptionsToUser()) {
@@ -232,11 +242,23 @@ final class SchedulingTexts {
                     + slotLine(slot, zone) + "\nUse o início " + machineStart(slot.getStart(), zone)
                     + " na ferramenta de agendamento.";
         }
-        StringBuilder text = new StringBuilder("Opções de horário em ").append(zone.getId())
-                .append(". Apresente estas opções ao estudante e aguarde a escolha antes de marcar:");
-        int index = 1;
+        StringBuilder text = new StringBuilder(
+                "Copie para o estudante a tabela e a pergunta abaixo, sem alterar. "
+                        + "Não pergunte qual horário. Não acrescente duração nem fuso horário. "
+                        + "Aguarde a escolha antes de marcar.\n\n"
+                        + "| Data | Horário | Dia |\n| --- | --- | --- |");
         for (TimeSlot slot : slots) {
-            text.append("\n").append(index++).append(". ").append(slotLine(slot, zone));
+            ZonedDateTime start = slot.getStart().atZone(zone);
+            text.append("\n| ").append(STUDENT_DATE.format(start))
+                    .append(" | ").append(CLOCK_TIME.format(start))
+                    .append(" às ").append(CLOCK_TIME.format(slot.getEnd().atZone(zone)))
+                    .append(" | ").append(studentWeekday(slot.getStart(), zone))
+                    .append(" |");
+        }
+        text.append("\n\nQual opção você escolhe?");
+        text.append("\n\nInícios para a ferramenta de agendamento. Não mostre esta lista ao estudante:");
+        for (TimeSlot slot : slots) {
+            text.append("\n- ").append(machineStart(slot.getStart(), zone));
         }
         text.append("\nEstas são as primeiras opções da janela de ").append(rules.getSearchWindowDays())
                 .append(" dias, não a agenda inteira. Se o estudante pedir outro dia dentro dessa janela, ")

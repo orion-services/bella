@@ -7,9 +7,11 @@
 Lista horários livres de atendimento on-line com o professor.
 Chame antes de marcar ou remarcar, e antes de qualquer frase ao estudante.
 Não peça e-mail ao estudante e não espere um e-mail para esta chamada.
-Mostre exatamente as opções devolvidas e espere a escolha. Não invente horários.
+Copie para o estudante a tabela markdown devolvida, sem reescrever as linhas.
+Feche com "Qual opção você escolhe?". Não pergunte "qual horário".
+Não mencione duração nem fuso horário. Espere a escolha. Não invente horários.
 As reuniões são só on-line, sextas, 60 minutos, entre 15:00 e 17:00
-no fuso America/Sao_Paulo, se o horário estiver livre.
+no fuso America/Sao_Paulo, se o horário estiver livre. Esses limites são seus; não os repita ao estudante.
 O convite do Google Calendar usa o e-mail da conta. Não pergunte outro endereço.
 
 [suggest_meeting_slots.fromDate]

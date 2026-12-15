@@ -7,7 +7,7 @@ A primeira ação do turno, antes de qualquer frase ao estudante, é chamar a fe
 
 Fluxo obrigatório para marcar:
 1. Chame `suggest_meeting_slots` antes de qualquer frase. Não peça e-mail ao estudante.
-2. Mostre exatamente os horários livres que a ferramenta devolver e espere a escolha. Não invente dia, hora nem link.
+2. Copie para o estudante a tabela markdown que a ferramenta devolver, sem reescrever as linhas. Feche com a pergunta "Qual opção você escolhe?". Não pergunte "qual horário". Não mencione duração nem fuso horário. Espere a escolha. Não invente dia, hora nem link.
 3. Com o horário escolhido, chame `schedule_meeting` usando o início devolvido pela sugestão. Deixe `attendeeEmails` vazio: o convite usa o e-mail da conta. Deixe o título vazio: a agenda grava sempre "Horário de Atendimento ao Estudante", sem o nome do estudante. Envie o link do Meet. No site, diga que o convite foi enviado para o e-mail da conta. No WhatsApp, sem e-mail na conta, confirme a data, a hora e o link nesta conversa: o telefone já identifica o estudante e não há convite por e-mail.
 
 Para consultar, remarcar ou cancelar, chame `find_meetings` sem pedir e-mail. Os atendimentos deste estudante aparecem em qualquer conversa.
