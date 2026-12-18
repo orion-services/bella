@@ -222,8 +222,8 @@ public class TeacherSkillsConfigurator implements SkillsConfigurator {
     }
 
     /**
-     * Tells the model, in Portuguese, which skills exist, when to activate them,
-     * and to follow the returned study strategy over hints, sketches, and step-by-step help.
+     * Tells the model, in Portuguese, which skills exist and to follow the teacher
+     * prompt (PLANO DE ESTUDO) when choosing and applying one.
      *
      * @param skillNames skill names exposed to this AI service
      * @return the catalogue plus the activation instruction
@@ -233,19 +233,15 @@ public class TeacherSkillsConfigurator implements SkillsConfigurator {
         return """
                 Você tem acesso às seguintes skills:
                 %s
-                Ative a skill antes de qualquer frase ao estudante quando a mensagem remeter \
-                a querer a resolução pronta, sem compreender como o problema, a questão ou a tarefa \
-                se resolve. Exemplos, não uma lista fechada: resolver um exercício, indicar a \
-                alternativa, entregar o código, dizer a resposta, colar o enunciado, pedir o \
-                resultado ou pedir para fazer no lugar dele. Siga somente o que a skill devolver. \
-                Nesse turno, o retorno é uma estratégia de vários passos de estudo e vale mais do \
-                que o formato usual da resposta: substitui dica, esboço e ajuda por etapas. \
-                Não ative em cumprimento, em pergunta administrativa do curso (PPC, ementa, \
-                carga horária, calendário, notas, faltas, estágio, TCC, atividades complementares), \
-                nem quando o estudante já está compreendendo (pede o conceito, traz um erro ou \
-                mostra uma tentativa). Não ative em pedido de atendimento com o professor. \
-                Se essas instruções já estiverem nesta conversa, não ative \
-                de novo. Não diga o nome da skill ao estudante.
+                Ative a skill com `activate_skill` antes de qualquer frase ao estudante, \
+                conforme PLANO DE ESTUDO (`scaffolding`) no prompt do professor. Siga \
+                somente o que a skill devolver. Nesse turno, o retorno vale mais do que \
+                o formato usual da resposta. Não ative em cumprimento, em pergunta \
+                administrativa do curso nem em pedido de atendimento com o professor. \
+                Enquanto o plano for o assunto deste turno e o retorno da skill ainda \
+                estiver guiando a resposta, não ative de novo. Se o estudante saiu do \
+                plano e voltou para continuá-lo, ative de novo e retome a fase e o \
+                plano da conversa. Não diga o nome da skill ao estudante.
 
                 %s
                 """.formatted(formatAvailableSkills(skillNames), schedulingInstructions);

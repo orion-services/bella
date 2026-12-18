@@ -36,7 +36,7 @@ import jakarta.enterprise.context.ApplicationScoped;
  */
 @RegisterAiService(toolProviderSupplier = RegisterAiService.BeanIfExistsToolProviderSupplier.class)
 @ApplicationScoped
-@Skills("chiu")
+@Skills("scaffolding")
 public interface TeacherAgent {
 
     /**

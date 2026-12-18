@@ -31,32 +31,10 @@
 </template>
 
 <script>
-import { marked } from 'marked';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
-
-const baseRenderer = new marked.Renderer();
-
-marked.use({
-  renderer: {
-    // Every link in an answer (including the "Fonte:" URL) opens in a new tab.
-    link(href, title, text) {
-      return baseRenderer
-        .link(href, title, text)
-        .replace(/^<a /, '<a target="_blank" rel="noopener noreferrer" ');
-    }
-  },
-  breaks: true,
-  gfm: true,
-  highlight: function(code, lang) {
-    const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-    try {
-      return hljs.highlight(code, { language }).value;
-    } catch (err) {
-      return hljs.highlight(code, { language: 'plaintext' }).value;
-    }
-  }
-});
+import 'katex/dist/katex.min.css';
+import { renderMarkdown } from '../services/renderMarkdown.js';
 
 export default {
   name: 'AssistantMessage',
@@ -81,62 +59,26 @@ export default {
   emits: ['copy', 'like'],
   computed: {
     renderedHtml() {
-      return this.renderMarkdown(this.content);
+      return renderMarkdown(this.content);
     }
   },
+  mounted() {
+    this.highlightCode();
+  },
+  updated() {
+    this.highlightCode();
+  },
   methods: {
-    cleanContent(text) {
-      if (!text) return '';
-      return text.replace(/^data:\s*/gm, '');
-    },
-
-    renderMarkdown(text) {
-      try {
-        if (!text) return '';
-
-        const cleaned = this.cleanContent(text);
-        if (!cleaned) return '';
-
-        const normalized = this.normalizeIncompleteMarkdown(cleaned);
-        const processed = this.processLineBreaks(normalized);
-        const html = marked.parse(processed);
-
-        this.$nextTick(() => {
-          const root = this.$el;
-          if (!root) return;
-          root.querySelectorAll('pre code').forEach((block) => {
-            if (!block.classList.contains('hljs')) {
-              hljs.highlightElement(block);
-            }
-          });
+    highlightCode() {
+      this.$nextTick(() => {
+        const root = this.$el;
+        if (!root) return;
+        root.querySelectorAll('pre code').forEach((block) => {
+          if (!block.classList.contains('hljs')) {
+            hljs.highlightElement(block);
+          }
         });
-
-        return html;
-      } catch (error) {
-        console.error('Error rendering markdown:', error);
-        return this.escapeHtml(text);
-      }
-    },
-
-    processLineBreaks(text) {
-      return text
-        .replace(/\r\n/g, '\n')
-        .replace(/\r/g, '\n');
-    },
-
-    normalizeIncompleteMarkdown(text) {
-      let normalized = text;
-      const codeBlockMatches = normalized.match(/```/g);
-      if (codeBlockMatches && codeBlockMatches.length % 2 !== 0) {
-        normalized += '\n```';
-      }
-      return normalized;
-    },
-
-    escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+      });
     }
   }
 };
@@ -378,5 +320,11 @@ export default {
 .markdown-content :deep(s) {
   text-decoration: line-through;
   opacity: 0.7;
+}
+
+.markdown-content :deep(.katex-display) {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 </style>
