@@ -49,7 +49,7 @@ The website is a Vue 3 app with Vuetify. Sign-in uses [Orion Users](https://gith
 - **Java 25** and **Quarkus**, with an optional GraalVM native image
 - **Vue 3**, Vuetify, and Vite for the student app
 - **PostgreSQL** with pgvector for retrieval, and **Redis** for the recent conversation window
-- OpenAI for chat (`gpt-6.3-astra`) and embeddings (`text-embedding-3-small`)
+- OpenAI for chat (`gpt-6.3-astra` for the teacher, `gpt-6-luna` for the other services) and embeddings (`text-embedding-3-small`)
 - WhatsApp Cloud API, with Whisper for voice notes
 - Google Calendar, through an MCP server, for office hours
 

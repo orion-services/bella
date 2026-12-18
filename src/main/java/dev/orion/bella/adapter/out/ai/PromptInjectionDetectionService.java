@@ -28,7 +28,8 @@ import jakarta.enterprise.context.ApplicationScoped;
  *
  * @author Rodrigo Prestes Machado
  */
-@RegisterAiService(chatMemoryProviderSupplier = RegisterAiService.NoChatMemoryProviderSupplier.class)
+@RegisterAiService(modelName = "simple",
+        chatMemoryProviderSupplier = RegisterAiService.NoChatMemoryProviderSupplier.class)
 @ApplicationScoped
 public interface PromptInjectionDetectionService {
 

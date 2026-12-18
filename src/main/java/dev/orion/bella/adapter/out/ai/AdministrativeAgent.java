@@ -29,7 +29,7 @@ import jakarta.enterprise.context.ApplicationScoped;
  *
  * @author Rodrigo Prestes Machado
  */
-@RegisterAiService
+@RegisterAiService(modelName = "simple")
 @ApplicationScoped
 public interface AdministrativeAgent {
 
