@@ -34,7 +34,8 @@ public interface IngestDocumentsPort {
     /**
      * Scrapes the given URLs and ingests the resulting documents into the embedding store.
      *
-     * @param urls URLs to scrape and ingest
+     * @param urls   URLs to scrape and ingest
+     * @param corpus corpus name stored on each scraped chunk, such as {@code discipline} or {@code course}
      */
-    void executeUrls(List<String> urls);
+    void executeUrls(List<String> urls, String corpus);
 }

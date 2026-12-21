@@ -156,7 +156,7 @@ public class RagIngestion implements IngestPort {
                 .embeddingModel(embeddingModel)
                 .documentSplitter(documentSplitter())
                 .build();
-        ingestor.ingest(MarkdownSectionSplitter.splitAll(langChainDocs));
+        ingestor.ingest(ProfessorPageHints.apply(MarkdownSectionSplitter.splitAll(langChainDocs)));
         Log.info("✅ Ingestion of " + documents.size() + " document(s) completed successfully!");
     }
 

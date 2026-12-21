@@ -25,10 +25,10 @@ package dev.orion.bella.domain.model;
  */
 public final class RagCorpus {
 
-    /** Lesson pages and other programming material of the discipline. */
+    /** Lesson pages and other programming material of the disciplines covered by Bella. */
     public static final String DISCIPLINE = "discipline";
 
-    /** Institutional documents: PPC, academic calendar and course rules. */
+    /** Institutional documents: PPC, academic calendar, course rules and the professor's public pages. */
     public static final String COURSE = "course";
 
     private RagCorpus() {

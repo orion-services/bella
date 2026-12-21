@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.orion.bella.domain.model.Document;
+import dev.orion.bella.domain.model.RagCorpus;
 import dev.orion.bella.domain.port.in.IngestDocumentsPort;
 import dev.orion.bella.domain.port.out.IngestPort;
 import dev.orion.bella.domain.port.out.WebScraperPort;
@@ -69,21 +70,23 @@ public class IngestService implements IngestDocumentsPort {
      * {@inheritDoc}
      */
     @Override
-    public void executeUrls(List<String> urls) {
+    public void executeUrls(List<String> urls, String corpus) {
         if (urls == null || urls.isEmpty()) {
             return;
         }
+        String targetCorpus = (corpus == null || corpus.isBlank()) ? RagCorpus.DISCIPLINE : corpus;
         webScraperPort.clearMarkdownOutputDirIfEnabled();
 
         List<Document> documents = new ArrayList<>();
         for (String url : urls) {
-            webScraperPort.scrapeToDocument(url).ifPresent(documents::add);
+            webScraperPort.scrapeToDocument(url).ifPresent(scraped ->
+                    documents.add(new Document(scraped.getText(), scraped.getSource(), targetCorpus)));
         }
 
         try {
             ingestPort.ingestDocuments(documents);
             Log.info("🌐 Scraped documents from " + documents.size() + "/" + urls.size()
-                    + " URL(s) ingested successfully");
+                    + " URL(s) ingested successfully (" + targetCorpus + ")");
         } catch (Exception e) {
             Log.error("Error ingesting scraped URLs", e);
         }

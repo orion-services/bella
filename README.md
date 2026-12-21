@@ -1,6 +1,6 @@
 # Bella
 
-Bella supports programming classes. She is the virtual tutor for Construção de Páginas Web II, in the Sistemas para Internet program at IFRS, Porto Alegre campus.
+Bella is the virtual assistant of professor Rodrigo Prestes Machado, in the Sistemas para Internet program at IFRS, Porto Alegre campus. She currently covers Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas.
 
 ## Purpose
 
@@ -14,8 +14,10 @@ Bella is a study chatbot that helps students learn programming and find their wa
 
 Students talk to Bella on the website or on WhatsApp. A classifier reads each message and routes it to the right assistant:
 
-- **Tutor:** programming questions on JavaScript, the DOM, Vue, HTTP, Node, and exercises. She explains the idea and helps the student reason through it, but does not complete assignments.
-- **Document assistant:** questions about the pedagogical project, the curriculum, the academic calendar, and the rules. It answers only from official documents.
+- **Tutor:** programming questions on the three courses she currently covers, including JavaScript, Vue, Quarkus, JWT, JUnit, and exercises. She explains the idea and helps the student reason through it, but does not complete assignments.
+- **Document assistant:** questions about the pedagogical project, the curriculum, the academic calendar, the rules, and the professor. It answers only from official documents and the professor's public pages.
+
+In the same chat, students can also book, look up, move, or cancel an online meeting with the professor.
 
 ```mermaid
 flowchart LR
@@ -64,20 +66,28 @@ Open <http://127.0.0.1:4000>.
 
 ## Documents
 
-Bella accepts three kinds of documents: plain text (for example Markdown), PDF files, and URLs. Text files and PDFs are read from the folder in `rag.location`. URLs are listed in `rag.scrape.urls` and converted to Markdown. On startup, Bella indexes all of them and stores the chunks in two separate corpora. Each message is searched in one corpus only. Programming questions use the discipline pages. Questions about the program use the institutional documents.
+Bella accepts three kinds of documents: plain text (for example Markdown), PDF files, and URLs. Text files and PDFs are read from the folder in `rag.location`. Discipline URLs are listed in `rag.scrape.urls` and converted to Markdown. Professor URLs are listed in `rag.scrape.course.urls`. On startup, Bella indexes all of them and stores the chunks in two separate corpora. Each message is searched in one corpus only. Programming questions use the discipline pages. Questions about the program and the professor use the course corpus.
 
 Both lists live in [application.properties](src/main/resources/application.properties).
 
 ### Program corpus
 
-The program corpus holds two local files. [ppc-sistemas-para-internet.md](src/main/resources/rag/ppc-sistemas-para-internet.md) is the pedagogical project of the Sistemas para Internet technology program at IFRS, Porto Alegre campus, dated December 2025. [calendario.md](src/main/resources/rag/calendario.md) is the 2027 academic calendar for subsequent and higher-education courses at the same campus, approved by CONCAMP on 8 December 2026.
+The program corpus holds two local files and four public pages of the professor. [ppc-sistemas-para-internet.md](src/main/resources/rag/ppc-sistemas-para-internet.md) is the pedagogical project of the Sistemas para Internet technology program at IFRS, Porto Alegre campus, dated December 2025. [calendario.md](src/main/resources/rag/calendario.md) is the 2027 academic calendar for subsequent and higher-education courses at the same campus, approved by CONCAMP on 8 December 2026.
+
+Professor pages:
+
+- [About](https://rpmhub.dev/)
+- [Courses](https://rpmhub.dev/disciplinas.html)
+- [Projects](https://rpmhub.dev/projetos.html)
+- [Publications](https://rpmhub.dev/publicacoes.html)
 
 ### Discipline corpus
 
-The discipline corpus is scraped from [cpw2.rpmhub.dev](https://cpw2.rpmhub.dev) and stored as Markdown. The list follows the course menu.
+The discipline corpus is scraped from the course sites and stored as Markdown.
 
-JavaScript básico:
+#### Construção de Páginas Web II
 
+- [Home](https://cpw2.rpmhub.dev/)
 - [Introdução](https://cpw2.rpmhub.dev/introducao/introducao.html)
 - [Variáveis](https://cpw2.rpmhub.dev/variaveis/variaveis.html)
 - [Tipos](https://cpw2.rpmhub.dev/tipos/tipos.html)
@@ -86,30 +96,101 @@ JavaScript básico:
 - [Funções](https://cpw2.rpmhub.dev/funcoes/funcoes.html)
 - [DOM](https://cpw2.rpmhub.dev/dom/dom.html)
 - [AJAX](https://cpw2.rpmhub.dev/ajax/ajax.html)
-
-Frameworks:
-
 - [Promise](https://cpw2.rpmhub.dev/promise/promise.html)
 - [Vue](https://cpw2.rpmhub.dev/vuejs/vuejs.html)
 - [Componentes](https://cpw2.rpmhub.dev/vuejs/components.html)
+- [Slots](https://cpw2.rpmhub.dev/vuejs/slots.html)
+- [Nuxt](https://cpw2.rpmhub.dev/vuejs/nuxt.html)
 - [Exercícios de Vue](https://cpw2.rpmhub.dev/exercicios/vue.html)
-
-Conceitos transversais:
-
 - [Orientação a objetos](https://cpw2.rpmhub.dev/objetos/objeto.html)
 - [Web Storage](https://cpw2.rpmhub.dev/web-storage/web-storage.html)
-
-Simulados:
-
+- [Node e npm](https://cpw2.rpmhub.dev/node/node.html)
+- [HTTP](https://cpw2.rpmhub.dev/http/http.html)
+- [Simulador de HTTP](https://cpw2.rpmhub.dev/http/)
 - [Simulado da 1ª parte](https://cpw2.rpmhub.dev/exercicios/simulados.html)
 - [Exercícios da 1ª avaliação](https://cpw2.rpmhub.dev/exercicios/indice-1a-avaliacao.html)
 - [Simulado da 2ª parte](https://cpw2.rpmhub.dev/exercicios/simulados2.html)
 - [Exercícios da 2ª avaliação](https://cpw2.rpmhub.dev/exercicios/indice-2a-avaliacao.html)
-
-Estudo por projeto:
-
 - [Enunciado do projeto](https://cpw2.rpmhub.dev/projeto/enunciado.html)
 - [Rubrica de avaliação](https://cpw2.rpmhub.dev/projeto/rubrica.html)
+
+#### Programação para Web II
+
+- [Home](https://pw2.rpmhub.dev/)
+- [Ambiente](https://pw2.rpmhub.dev/topicos/ambiente/ambiente.html)
+- [Conteúdos de terceiros](https://pw2.rpmhub.dev/topicos/terceiros/terceiros.html)
+- [CRUD com Web Services](https://pw2.rpmhub.dev/tutorials/crudws.html)
+- [Instalação do Quarkus](https://pw2.rpmhub.dev/topicos/quarkus-install/install.html)
+- [Questões: instalação do Quarkus](https://pw2.rpmhub.dev/topicos/quarkus-install/questions.html)
+- [Microsserviços](https://pw2.rpmhub.dev/topicos/microservices/introduction.html)
+- [Questões: microsserviços](https://pw2.rpmhub.dev/topicos/microservices/questions.html)
+- [Web Services](https://pw2.rpmhub.dev/topicos/webservices/webservices.html)
+- [Questões: Web Services](https://pw2.rpmhub.dev/topicos/webservices/questions.html)
+- [Rest Client](https://pw2.rpmhub.dev/topicos/rest-client/rest-client.html)
+- [Questões: Rest Client](https://pw2.rpmhub.dev/topicos/rest-client/questions.html)
+- [JSON Web Token](https://pw2.rpmhub.dev/topicos/jwt/jwt.html)
+- [Questões: JWT](https://pw2.rpmhub.dev/topicos/jwt/questions.html)
+- [Configuration](https://pw2.rpmhub.dev/topicos/configuration/configuration.html)
+- [Questões: configuration](https://pw2.rpmhub.dev/topicos/configuration/questions.html)
+- [Health](https://pw2.rpmhub.dev/topicos/health/health.html)
+- [Questões: health](https://pw2.rpmhub.dev/topicos/health/questions.html)
+- [Metrics](https://pw2.rpmhub.dev/topicos/metrics/metrics.html)
+- [Questões: metrics](https://pw2.rpmhub.dev/topicos/metrics/questions.html)
+- [Fault Tolerance](https://pw2.rpmhub.dev/topicos/fault/fault.html)
+- [Questões: Fault Tolerance](https://pw2.rpmhub.dev/topicos/fault/questions.html)
+- [Simulador: Bulkhead](https://pw2.rpmhub.dev/topicos/fault/bulkhead/)
+- [Simulador: Circuit Breaker](https://pw2.rpmhub.dev/topicos/fault/circuit/)
+- [Trace e Log](https://pw2.rpmhub.dev/topicos/logging/logging.html)
+- [Questões: Trace e Log](https://pw2.rpmhub.dev/topicos/logging/questions.html)
+- [Hibernate e Panache](https://pw2.rpmhub.dev/topicos/jpa/hibernate.html)
+- [Programação reativa](https://pw2.rpmhub.dev/topicos/reactive/reactive.html)
+- [Simulados](https://pw2.rpmhub.dev/simulados.html)
+- [Simulado da 1ª avaliação](https://pw2.rpmhub.dev/topicos/exercicios/simulado.html)
+- [Exercícios de WS, Rest e JWT](https://pw2.rpmhub.dev/topicos/exercicios/exercicios-ws-rest-jwt.html)
+- [Simulado da 2ª avaliação](https://pw2.rpmhub.dev/topicos/exercicios/simulado2.html)
+- [Exercícios de configuração, observabilidade e JPA](https://pw2.rpmhub.dev/topicos/exercicios/exercicios-config-observabilidade-jpa.html)
+- [Estudo por projeto](https://pw2.rpmhub.dev/estudo-por-projeto.html)
+- [Enunciado do projeto](https://pw2.rpmhub.dev/topicos/projeto/enunciado.html)
+- [Rubrica de avaliação](https://pw2.rpmhub.dev/topicos/projeto/rubrica.html)
+
+#### Validação e Verificação de Sistemas
+
+- [Home](https://vvs.rpmhub.dev/)
+- [Ambiente](https://vvs.rpmhub.dev/ambiente/ambiente.html)
+- [Introdução](https://vvs.rpmhub.dev/introducao/introducao.html)
+- [Análise estática](https://vvs.rpmhub.dev/estatica/estatica.html)
+- [Maven](https://vvs.rpmhub.dev/maven/maven.html)
+- [Questões: Maven](https://vvs.rpmhub.dev/maven/questions.html)
+- [PMD e Checkstyle](https://vvs.rpmhub.dev/pmd/pmd.html)
+- [Sonar](https://vvs.rpmhub.dev/sonar/sonar.html)
+- [Teste de desenvolvimento](https://vvs.rpmhub.dev/desenvolvimento/teste.html)
+- [Teste unitário](https://vvs.rpmhub.dev/unitario/junit.html)
+- [Mock](https://vvs.rpmhub.dev/unitario/mock.html)
+- [Teste de componente](https://vvs.rpmhub.dev/componente/componente.html)
+- [Questões: componente](https://vvs.rpmhub.dev/componente/questions.html)
+- [Rest Assured](https://vvs.rpmhub.dev/componente/restassured.html)
+- [Teste de estresse com K6](https://vvs.rpmhub.dev/carga/carga.html)
+- [JaCoCo](https://vvs.rpmhub.dev/jacoco/jacoco.html)
+- [Teste de sistema](https://vvs.rpmhub.dev/sistema/sistema.html)
+- [Cypress](https://vvs.rpmhub.dev/cypress/cypress.html)
+- [Selenium](https://vvs.rpmhub.dev/selenium/selenium.html)
+- [Playwright](https://vvs.rpmhub.dev/playwirght/playwright.html)
+- [Questões: Playwright](https://vvs.rpmhub.dev/playwirght/questions.html)
+- [Arquitetura hexagonal](https://vvs.rpmhub.dev/hexagonal/hexagonal.html)
+- [Simulador: arquitetura hexagonal](https://vvs.rpmhub.dev/hexagonal/simulador.html)
+- [Simulador v1: arquitetura hexagonal](https://vvs.rpmhub.dev/hexagonal/simulador-v1.html)
+- [Exercícios de teste](https://vvs.rpmhub.dev/exercicios/exerciciosTeste.html)
+- [Teste de lançamento e integração contínua](https://vvs.rpmhub.dev/lancamento/lancamento.html)
+- [Teste de lançamento](https://vvs.rpmhub.dev/usuario/usuario.html)
+- [Temas relacionados](https://vvs.rpmhub.dev/perifericos/perifericos.html)
+- [Simulados](https://vvs.rpmhub.dev/exercicios/simulados.html)
+- [Simulado 1](https://vvs.rpmhub.dev/exercicios/simulado1.html)
+- [Exercícios do simulado 1](https://vvs.rpmhub.dev/exercicios/simulado1-exercicios.html)
+- [Simulado 2](https://vvs.rpmhub.dev/exercicios/simulado2.html)
+- [Exercícios do simulado 2](https://vvs.rpmhub.dev/exercicios/simulado2-exercicios.html)
+- [Estudo por projeto](https://vvs.rpmhub.dev/projeto/projeto.html)
+- [Enunciado do projeto](https://vvs.rpmhub.dev/projeto/enunciado.html)
+- [Rubrica de avaliação](https://vvs.rpmhub.dev/projeto/rubrica.html)
 
 ## Running locally
 

@@ -15,6 +15,7 @@
  */
 package dev.orion.bella.adapter.config;
 
+import dev.orion.bella.domain.model.RagCorpus;
 import dev.orion.bella.domain.port.in.IngestDocumentsPort;
 import io.quarkus.logging.Log;
 import io.quarkus.runtime.StartupEvent;
@@ -29,7 +30,8 @@ import java.util.Optional;
 
 /**
  * Runs local-directory document ingestion (using the configured {@code rag.location}) and,
- * when configured, URL scraping ingestion (using {@code rag.scrape.urls}) at startup.
+ * when configured, URL scraping ingestion at startup. Discipline pages come from
+ * {@code rag.scrape.urls}; professor pages come from {@code rag.scrape.course.urls}.
  *
  * @author Rodrigo Prestes Machado
  */
@@ -43,9 +45,13 @@ public class IngestDocumentsStartup {
     @ConfigProperty(name = "rag.location")
     Path documentsPath;
 
-    /** URLs to scrape and ingest at startup, if configured. */
+    /** Discipline URLs to scrape and ingest at startup, if configured. */
     @ConfigProperty(name = "rag.scrape.urls")
     Optional<List<String>> scrapeUrls;
+
+    /** Professor and other course URLs to scrape into the course corpus, if configured. */
+    @ConfigProperty(name = "rag.scrape.course.urls")
+    Optional<List<String>> courseScrapeUrls;
 
     /**
      * Constructs the observer with the required ingestion port.
@@ -70,13 +76,24 @@ public class IngestDocumentsStartup {
             Log.error("Error ingesting documents at startup", e);
         }
 
-        List<String> urls = scrapeUrls.orElse(List.of());
-        if (!urls.isEmpty()) {
-            try {
-                ingestDocumentsPort.executeUrls(urls);
-            } catch (Exception e) {
-                Log.error("Error scraping and ingesting URLs at startup", e);
-            }
+        scrape(scrapeUrls.orElse(List.of()), RagCorpus.DISCIPLINE);
+        scrape(courseScrapeUrls.orElse(List.of()), RagCorpus.COURSE);
+    }
+
+    /**
+     * Scrapes the given URLs into the requested corpus, if the list is not empty.
+     *
+     * @param urls   URLs to scrape
+     * @param corpus corpus name stored on each scraped chunk
+     */
+    private void scrape(List<String> urls, String corpus) {
+        if (urls.isEmpty()) {
+            return;
+        }
+        try {
+            ingestDocumentsPort.executeUrls(urls, corpus);
+        } catch (Exception e) {
+            Log.error("Error scraping and ingesting URLs at startup", e);
         }
     }
 }

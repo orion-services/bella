@@ -25,7 +25,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 /**
  * LangChain4j AI service that answers administrative questions about the course
- * (PPC, academic calendar, rules) and shares conversational memory with the teacher agent.
+ * (PPC, academic calendar, rules) and questions about professor Rodrigo Prestes
+ * Machado from his public pages, sharing conversational memory with the teacher agent.
  *
  * @author Rodrigo Prestes Machado
  */

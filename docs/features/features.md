@@ -11,8 +11,8 @@ Bella is one conversation with two assistants behind it, plus the channels stude
 
 | Feature | What it does |
 | --- | --- |
-| [Programming tutor]({% link features/programming-tutor.md %}) | Explains the configured course and helps students reason through errors, without finishing graded work. |
-| [Administrative assistant]({% link features/administrative-assistant.md %}) | Answers questions about the program from the pedagogical project and the academic calendar. |
+| [Programming tutor]({% link features/programming-tutor.md %}) | Explains the three courses currently covered and helps students reason through errors, without finishing graded work. |
+| [Administrative assistant]({% link features/administrative-assistant.md %}) | Answers questions about the program and the professor from official documents and public pages. |
 | [Web chat]({% link features/web-chat.md %}) | Vue app with streamed replies and saved conversations. |
 | [WhatsApp]({% link features/whatsapp.md %}) | Same tutors on WhatsApp, including voice notes. |
 | [Authentication]({% link features/authentication.md %}) | Sign-in through Orion Users. Bella only checks the JWT. |

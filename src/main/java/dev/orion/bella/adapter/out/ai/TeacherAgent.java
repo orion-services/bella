@@ -25,8 +25,9 @@ import io.smallrye.mutiny.Multi;
 import jakarta.enterprise.context.ApplicationScoped;
 
 /**
- * LangChain4j AI service for the teacher agent: Bella's programming tutor for the
- * Construção de Páginas Web II course.
+ * LangChain4j AI service for the teacher agent: Bella, virtual assistant of
+ * professor Rodrigo Prestes Machado, covering Construção de Páginas Web II,
+ * Programação para Web II and Validação e Verificação de Sistemas.
  *
  * <p>{@code toolProviderSupplier} is set so streaming tool calls, including
  * {@code activate_skill}, run on a worker thread. The Redis chat memory blocks, and

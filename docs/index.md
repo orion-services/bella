@@ -6,9 +6,11 @@ nav_order: 1
 
 # Orion Bellatrix
 
-Orion Bellatrix (Bella) is a virtual assistant for programming classes. She is not tied to one course. This version is configured for Construção de Páginas Web II, in the Sistemas para Internet program at IFRS, Porto Alegre campus.
+Orion Bellatrix (Bella) is the virtual assistant of professor Rodrigo Prestes Machado, in the Sistemas para Internet program at IFRS, Porto Alegre campus. She currently covers Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas.
 
-Students talk to her on the website or on WhatsApp. A classifier reads each message and routes it to the right assistant: a programming tutor, or a document assistant that answers only from official program documents.
+Students talk to her on the website or on WhatsApp. A classifier reads each message and routes it to the right assistant: a programming tutor, or a document assistant that answers from official program documents and the professor's public pages.
+
+In the same chat, students can study the three courses, ask about the program and the professor, and book an online meeting with the professor.
 
 ## Purpose
 
