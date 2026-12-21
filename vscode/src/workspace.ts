@@ -1,7 +1,7 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 
-const INCLUDE = '**/*.{js,ts,jsx,tsx,vue,html,css,scss,java,xml,properties,json,md,sql,yml,yaml,txt}';
+const INCLUDE = '**/*.{js,ts,jsx,tsx,vue,html,css,scss,java,xml,properties,json,md,sql,yml,yaml,txt,tex}';
 const EXCLUDE = '**/{.git,node_modules,target,dist,build,coverage,.idea,.vscode}/**';
 const SECRET_NAMES = new Set([
   '.env',

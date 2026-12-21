@@ -25,7 +25,7 @@ The student types in the chat box and sends the message. Bella's reply streams i
 
 When Bella needs to see the code, she asks the student to send `\project`. **Bella: Attach project** puts `\project` in the chat box. Sending that message reads the open folder and attaches the snapshot on that turn only. The stored conversation keeps the typed prompt, not the project files.
 
-The snapshot includes text files from the three courses, unsaved editor buffers, and the active file path. It skips `.git`, `node_modules`, `target`, `dist`, `build`, binaries, and secret files. Large projects are truncated.
+The snapshot includes text files from the three courses, including `.tex`, unsaved editor buffers, and the active file path. It skips `.git`, `node_modules`, `target`, `dist`, `build`, binaries, and secret files. Large projects are truncated.
 
 ## Development
 
