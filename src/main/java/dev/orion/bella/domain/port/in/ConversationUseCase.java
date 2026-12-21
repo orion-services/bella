@@ -98,6 +98,23 @@ public interface ConversationUseCase {
     Multi<String> chat(User user, String conversationId, String prompt);
 
     /**
+     * Accepts a prompt and an optional editor-project snapshot, then streams the
+     * assistant reply. The snapshot is forwarded to the teacher for this turn
+     * only and is not stored as the student message.
+     *
+     * @param user              the authenticated user
+     * @param conversationId    the target conversation, which must belong to the user
+     * @param prompt            the student's message
+     * @param workspaceContext  optional project snapshot from the VS Code extension
+     * @param activeFile        optional path of the file the student is editing
+     * @return a multi that emits the assistant response as plain text chunks
+     */
+    default Multi<String> chat(User user, String conversationId, String prompt,
+            String workspaceContext, String activeFile) {
+        return chat(user, conversationId, prompt);
+    }
+
+    /**
      * Marks an agent reply as copied to the clipboard.
      *
      * <p>The sequence is the position of the message in the conversation, the

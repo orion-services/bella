@@ -32,4 +32,18 @@ public interface RouterUseCase {
      * @return the chosen agent and a multi that emits the response as plain text chunks
      */
     RoutedAnswer answer(String memoryId, String prompt);
+
+    /**
+     * Classifies the prompt, retrieves context and streams the reply. When a
+     * project snapshot is present, it is given only to the teacher agent.
+     *
+     * @param memoryId          conversation id shared by both assistants
+     * @param prompt            the student message
+     * @param workspaceContext  optional project snapshot from the editor
+     * @param activeFile        optional path of the file the student is editing
+     * @return the chosen agent and a multi that emits the response as plain text chunks
+     */
+    default RoutedAnswer answer(String memoryId, String prompt, String workspaceContext, String activeFile) {
+        return answer(memoryId, prompt);
+    }
 }

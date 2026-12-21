@@ -24,6 +24,9 @@ nb-configuration.xml
 # Visual Studio Code
 .vscode
 .factorypath
+vscode/node_modules/
+vscode/out/
+vscode/*.vsix
 
 # OSX
 .DS_Store

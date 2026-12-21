@@ -51,11 +51,14 @@ public interface TeacherAgent {
      *                    resolve relative references like "próximo semestre" or "essa semana"
      * @param context     relevant passages retrieved from the vector store (may be empty)
      * @param prompt      the student message
+     * @param workspace   optional snapshot of the open editor project, empty when the
+     *                    student did not attach it with {@code \project}
      * @return a multi that emits the response chunks
      */
     @SystemMessage(fromResource = "/prompts/teacher.md")
-    @UserMessage("Data atual: {currentDate}\n\nContexto: {context}\n\nMensagem do estudante: {prompt}")
+    @UserMessage("Data atual: {currentDate}\n\nContexto: {context}\n\nCódigo do projeto aberto no editor (vazio se o estudante não anexou com \\project):\n{workspace}\n\nMensagem do estudante: {prompt}")
     @InputGuardrails(PromptInjectionGuard.class)
-    Multi<String> answer(@MemoryId String memoryId, String currentDate, String context, String prompt);
+    Multi<String> answer(@MemoryId String memoryId, String currentDate, String context, String prompt,
+            String workspace);
 
 }

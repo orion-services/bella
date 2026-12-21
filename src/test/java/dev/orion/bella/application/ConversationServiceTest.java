@@ -183,6 +183,27 @@ class ConversationServiceTest {
         assertFalse(skillActivation.consume(chat.getId()));
     }
 
+    /**
+     * Ensures the stored student message stays the typed prompt when a project snapshot is attached.
+     */
+    @Test
+    void chat_persistsOnlyPrompt_whenWorkspaceIsAttached() {
+        RecordingRouter router = new RecordingRouter();
+        service = new ConversationService(repository, router, skillActivation);
+        User user = new User();
+        user.setOrionUserHash("hash");
+        Chat chat = service.createConversation(user, "titulo");
+
+        service.chat(user, chat.getId(), "o fetch está certo?", "arquivo: app.js\nfetch('/x')", "app.js")
+                .collect().asList().await().indefinitely();
+
+        Chat stored = repository.findConversationById(chat.getId()).orElseThrow();
+        assertEquals("o fetch está certo?", stored.getUserMessages().get(0).getMessage());
+        assertEquals("o fetch está certo?", router.lastPrompt);
+        assertEquals("arquivo: app.js\nfetch('/x')", router.lastWorkspace);
+        assertEquals("app.js", router.lastActiveFile);
+    }
+
     private Chat ownedChat() {
         User user = new User();
         user.setOrionUserHash("hash");
@@ -208,6 +229,26 @@ class ConversationServiceTest {
 
         @Override
         public RoutedAnswer answer(String memoryId, String prompt) {
+            return new RoutedAnswer(AgentKind.DISCIPLINE, Multi.createFrom().item("resposta"));
+        }
+    }
+
+    private static final class RecordingRouter implements RouterUseCase {
+
+        private String lastPrompt;
+        private String lastWorkspace;
+        private String lastActiveFile;
+
+        @Override
+        public RoutedAnswer answer(String memoryId, String prompt) {
+            return answer(memoryId, prompt, null, null);
+        }
+
+        @Override
+        public RoutedAnswer answer(String memoryId, String prompt, String workspaceContext, String activeFile) {
+            lastPrompt = prompt;
+            lastWorkspace = workspaceContext;
+            lastActiveFile = activeFile;
             return new RoutedAnswer(AgentKind.DISCIPLINE, Multi.createFrom().item("resposta"));
         }
     }

@@ -98,7 +98,7 @@ class ApplicationBeansTest {
         when(chatRepository.findLastByPhone("5511999999999")).thenReturn(Optional.empty());
         when(embeddingRepository.searchChunks(org.mockito.ArgumentMatchers.any(RagQuery.class)))
                 .thenReturn(new RagResponse("oi", List.of(), 0.0));
-        when(teacherAgent.answer(anyString(), anyString(), anyString(), anyString()))
+        when(teacherAgent.answer(anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Multi.createFrom().items("resposta"));
 
         ChatUseCase chatUseCase = applicationBeans.chatUseCase();

@@ -8,7 +8,7 @@ nav_order: 1
 
 Orion Bellatrix (Bella) is the virtual assistant of professor Rodrigo Prestes Machado, in the Sistemas para Internet program at IFRS, Porto Alegre campus. She currently covers Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas.
 
-Students talk to her on the website or on WhatsApp. A classifier reads each message and routes it to the right assistant: a programming tutor, or a document assistant that answers from official program documents and the professor's public pages.
+Students talk to her on the website, on WhatsApp, or in Visual Studio Code. A classifier reads each message and routes it to the right assistant: a programming tutor, or a document assistant that answers from official program documents and the professor's public pages.
 
 In the same chat, students can study the three courses, ask about the program and the professor, and book an online meeting with the professor.
 
@@ -27,13 +27,16 @@ flowchart LR
   student[Student]
   web[Website]
   whatsapp[WhatsApp]
+  vscode[VS Code]
   router[Classifier]
   teacher[Programming tutor]
   admin[Course assistant]
   student --> web
   student --> whatsapp
+  student --> vscode
   web --> router
   whatsapp --> router
+  vscode --> router
   router --> teacher
   router --> admin
 ```
@@ -50,6 +53,7 @@ The website is a Vue 3 app with Vuetify. Sign-in uses [Orion Users](https://gith
 
 - **Java 25** and **Quarkus**, with an optional GraalVM native image
 - **Vue 3**, Vuetify, and Vite for the student app
+- A Visual Studio Code extension with a chat in the editor sidebar
 - **PostgreSQL** with pgvector for retrieval, and **Redis** for the recent conversation window
 - OpenAI for chat (`gpt-6.3-astra` for the teacher, `gpt-6-luna` for the other services) and embeddings (`text-embedding-3-small`)
 - WhatsApp Cloud API, with Whisper for voice notes
@@ -57,4 +61,4 @@ The website is a Vue 3 app with Vuetify. Sign-in uses [Orion Users](https://gith
 
 ## Features
 
-The [Features]({% link features/features.md %}) section describes each capability: the programming tutor, the administrative assistant, the web chat, WhatsApp, authentication, and scheduling.
+The [Features]({% link features/features.md %}) section describes each capability: the programming tutor, the administrative assistant, the web chat, VS Code, WhatsApp, authentication, and scheduling.

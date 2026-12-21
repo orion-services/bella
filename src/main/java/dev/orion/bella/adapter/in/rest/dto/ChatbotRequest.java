@@ -32,4 +32,13 @@ public class ChatbotRequest {
     @NotBlank
     public String prompt;
 
+    /**
+     * Optional snapshot of the open editor project, sent only when the student
+     * attaches it with {@code \project}. Absent on the website.
+     */
+    public String workspaceContext;
+
+    /** Optional path of the file the student is editing when the project is attached. */
+    public String activeFile;
+
 }

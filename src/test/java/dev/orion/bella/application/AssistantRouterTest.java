@@ -149,6 +149,45 @@ class AssistantRouterTest {
         assertEquals("como fazer um fetch em JavaScript", embeddings.lastQuery.getQuery());
         assertEquals(RagCorpus.DISCIPLINE, embeddings.lastQuery.getCorpus());
         assertEquals(List.of("agora me explica o fetch"), teacher.prompts);
+        assertEquals(List.of(""), teacher.workspaces);
+    }
+
+    /**
+     * Ensures a project snapshot reaches the teacher and stays out of the classifier input.
+     */
+    @Test
+    void answer_forwardsWorkspace_toTeacherOnly() {
+        RecordingRouter router = new RecordingRouter(new Classification(Intention.DISCIPLINE, "fetch"));
+        RecordingTeacher teacher = new RecordingTeacher();
+        RecordingAdministrative administrative = new RecordingAdministrative();
+
+        new AssistantRouter(new RecordingEmbeddings(), teacher, administrative, router,
+                new RecordingRepository(), 4, 0.6)
+                .answer("conversa", "o fetch está certo?", "arquivo: app.js\nfetch('/x')", "app.js");
+
+        assertEquals("o fetch está certo?", router.lastQuestion);
+        assertEquals(List.of("o fetch está certo?"), teacher.prompts);
+        assertEquals(1, teacher.workspaces.size());
+        assertTrue(teacher.workspaces.get(0).contains("Arquivo ativo: app.js"));
+        assertTrue(teacher.workspaces.get(0).contains("fetch('/x')"));
+        assertTrue(administrative.prompts.isEmpty());
+    }
+
+    /**
+     * Ensures an administrative turn ignores the project snapshot.
+     */
+    @Test
+    void answer_doesNotForwardWorkspace_toAdministrativeAgent() {
+        RecordingRouter router = new RecordingRouter(new Classification(Intention.COURSE, "ementa"));
+        RecordingTeacher teacher = new RecordingTeacher();
+        RecordingAdministrative administrative = new RecordingAdministrative();
+
+        new AssistantRouter(new RecordingEmbeddings(), teacher, administrative, router,
+                new RecordingRepository(), 4, 0.6)
+                .answer("conversa", "qual a ementa?", "arquivo: app.js", "app.js");
+
+        assertEquals(List.of("qual a ementa?"), administrative.prompts);
+        assertTrue(teacher.prompts.isEmpty());
     }
 
     private static Chat followUpChat(String reply) {
@@ -259,15 +298,18 @@ class AssistantRouterTest {
     }
 
     /**
-     * Teacher agent that records the student message it receives.
+     * Teacher agent that records the student message and the project snapshot.
      */
     private static final class RecordingTeacher implements TeacherAgent {
 
         private final List<String> prompts = new ArrayList<>();
+        private final List<String> workspaces = new ArrayList<>();
 
         @Override
-        public Multi<String> answer(String memoryId, String currentDate, String context, String prompt) {
+        public Multi<String> answer(String memoryId, String currentDate, String context, String prompt,
+                String workspace) {
             prompts.add(prompt);
+            workspaces.add(workspace);
             return Multi.createFrom().item("ok");
         }
     }

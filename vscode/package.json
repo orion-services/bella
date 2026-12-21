@@ -1,0 +1,115 @@
+{
+  "name": "bella-vscode",
+  "displayName": "Bella",
+  "description": "Converse com a Bella no VS Code, com login Orion Users e anexo do projeto aberto.",
+  "version": "0.1.0",
+  "publisher": "orion-services",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "categories": [
+    "Education",
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:bella.chat",
+    "onCommand:bella.login",
+    "onCommand:bella.ask"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "bella",
+          "title": "Bella",
+          "icon": "media/bella.svg"
+        }
+      ]
+    },
+    "views": {
+      "bella": [
+        {
+          "type": "webview",
+          "id": "bella.chat",
+          "name": "Conversa"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "bella.login",
+        "title": "Bella: Entrar"
+      },
+      {
+        "command": "bella.logout",
+        "title": "Bella: Sair"
+      },
+      {
+        "command": "bella.ask",
+        "title": "Bella: Perguntar"
+      },
+      {
+        "command": "bella.newConversation",
+        "title": "Bella: Nova conversa"
+      },
+      {
+        "command": "bella.attachProject",
+        "title": "Bella: Anexar projeto"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "bella.login",
+          "when": "view == bella.chat && !bella.loggedIn",
+          "group": "navigation"
+        },
+        {
+          "command": "bella.attachProject",
+          "when": "view == bella.chat && bella.loggedIn",
+          "group": "navigation"
+        },
+        {
+          "command": "bella.newConversation",
+          "when": "view == bella.chat && bella.loggedIn",
+          "group": "navigation"
+        },
+        {
+          "command": "bella.logout",
+          "when": "view == bella.chat && bella.loggedIn",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Bella",
+      "properties": {
+        "bella.apiUrl": {
+          "type": "string",
+          "default": "http://localhost:8080",
+          "description": "URL da API da Bella."
+        },
+        "bella.orionUsersUrl": {
+          "type": "string",
+          "default": "http://localhost:8082",
+          "description": "URL do Orion Users."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && node ./scripts/copy-katex.js",
+    "watch": "tsc -watch -p ./"
+  },
+  "dependencies": {
+    "katex": "^0.19.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.106.0",
+    "typescript": "^5.7.2"
+  }
+}

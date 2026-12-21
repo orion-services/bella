@@ -435,7 +435,8 @@ class ChatServiceTest {
         }
 
         @Override
-        public Multi<String> answer(String memoryId, String currentDate, String context, String prompt) {
+        public Multi<String> answer(String memoryId, String currentDate, String context, String prompt,
+                String workspace) {
             memoryIds.add(memoryId);
             contexts.add(context);
             prompts.add(prompt);

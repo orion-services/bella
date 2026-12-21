@@ -19,6 +19,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
@@ -31,6 +33,7 @@ import dev.orion.bella.domain.port.in.RouterUseCase;
 import dev.orion.bella.domain.port.out.Repository;
 import dev.orion.bella.domain.port.out.SkillActivation;
 import io.smallrye.mutiny.Multi;
+import io.smallrye.mutiny.infrastructure.Infrastructure;
 
 /**
  * Application service that orchestrates the authenticated web conversation flow:
@@ -53,6 +56,8 @@ public class ConversationService implements ConversationUseCase {
 
     /** Remembers whether the turn activated a skill, until the reply is saved. */
     private final SkillActivation skillActivation;
+
+    private static final Logger LOG = Logger.getLogger(ConversationService.class.getName());
 
     /**
      * Creates the conversation service with its driven ports.
@@ -106,6 +111,12 @@ public class ConversationService implements ConversationUseCase {
 
     @Override
     public Multi<String> chat(User user, String conversationId, String prompt) {
+        return chat(user, conversationId, prompt, null, null);
+    }
+
+    @Override
+    public Multi<String> chat(User user, String conversationId, String prompt,
+            String workspaceContext, String activeFile) {
         Chat chat = ownedConversation(conversationId, user.getOrionUserHash());
 
         UserMessage userMessage = new UserMessage();
@@ -116,22 +127,13 @@ public class ConversationService implements ConversationUseCase {
         repository.save(chat);
 
         StringBuilder buffer = new StringBuilder();
-        RoutedAnswer routed = routerUseCase.answer(conversationId, prompt);
+        RoutedAnswer routed = routerUseCase.answer(conversationId, prompt, workspaceContext, activeFile);
 
         return routed.getChunks()
                 .invoke(buffer::append)
                 .onFailure().invoke(error -> skillActivation.consume(conversationId))
-                .onCompletion().invoke(() -> {
-                    AgentMessage agentMessage = new AgentMessage();
-                    agentMessage.setMessage(buffer.toString());
-                    agentMessage.setTimestamp(new Date());
-                    agentMessage.setAgent(routed.getAgent());
-                    agentMessage.setCopied(false);
-                    agentMessage.setLiked(false);
-                    agentMessage.setSkillActivated(skillActivation.consume(conversationId));
-                    chat.addMessage(agentMessage);
-                    repository.save(chat);
-                });
+                .emitOn(Infrastructure.getDefaultWorkerPool())
+                .onCompletion().invoke(() -> saveReply(chat, buffer, routed, conversationId));
     }
 
     @Override
@@ -162,6 +164,32 @@ public class ConversationService implements ConversationUseCase {
         }
         agentMessage.setLiked(true);
         repository.save(chat);
+    }
+
+    /**
+     * Stores the assistant reply after the stream finishes. Persistence runs on a
+     * worker thread because Hibernate transactions cannot start on the reactive
+     * pipeline. A save failure is logged and does not replace the reply already sent.
+     *
+     * @param chat           conversation that already contains the student message
+     * @param buffer         assistant text collected from the stream
+     * @param routed         assistant that produced the reply
+     * @param conversationId conversation id used to read the skill flag
+     */
+    private void saveReply(Chat chat, StringBuilder buffer, RoutedAnswer routed, String conversationId) {
+        AgentMessage agentMessage = new AgentMessage();
+        agentMessage.setMessage(buffer.toString());
+        agentMessage.setTimestamp(new Date());
+        agentMessage.setAgent(routed.getAgent());
+        agentMessage.setCopied(false);
+        agentMessage.setLiked(false);
+        agentMessage.setSkillActivated(skillActivation.consume(conversationId));
+        chat.addMessage(agentMessage);
+        try {
+            repository.save(chat);
+        } catch (RuntimeException exception) {
+            LOG.log(Level.WARNING, "Could not save the assistant reply", exception);
+        }
     }
 
     /**

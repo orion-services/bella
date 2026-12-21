@@ -16,6 +16,8 @@
 package dev.orion.bella.application;
 
 import java.util.Date;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
@@ -27,6 +29,7 @@ import dev.orion.bella.domain.port.in.RouterUseCase;
 import dev.orion.bella.domain.port.out.Repository;
 import dev.orion.bella.domain.port.out.SkillActivation;
 import io.smallrye.mutiny.Multi;
+import io.smallrye.mutiny.infrastructure.Infrastructure;
 
 /**
  * Application service that orchestrates chat acceptance and RAG-grounded
@@ -53,6 +56,8 @@ public class ChatService implements ChatUseCase {
 
     /** Remembers whether the turn activated a skill, until the reply is saved. */
     private final SkillActivation skillActivation;
+
+    private static final Logger LOG = Logger.getLogger(ChatService.class.getName());
 
     /**
      * Creates the chat service with its driven ports.
@@ -93,17 +98,33 @@ public class ChatService implements ChatUseCase {
         return routed.getChunks()
                 .invoke(buffer::append)
                 .onFailure().invoke(error -> skillActivation.consume(chat.getId()))
-                .onCompletion().invoke(() -> {
-                    AgentMessage agentMessage = new AgentMessage();
-                    agentMessage.setMessage(buffer.toString());
-                    agentMessage.setTimestamp(new Date());
-                    agentMessage.setAgent(routed.getAgent());
-                    agentMessage.setCopied(false);
-                    agentMessage.setLiked(false);
-                    agentMessage.setSkillActivated(skillActivation.consume(chat.getId()));
-                    chat.addMessage(agentMessage);
-                    chatRepository.save(chat);
-                });
+                .emitOn(Infrastructure.getDefaultWorkerPool())
+                .onCompletion().invoke(() -> saveReply(chat, buffer, routed));
+    }
+
+    /**
+     * Stores the assistant reply after the stream finishes. Persistence runs on a
+     * worker thread because Hibernate transactions cannot start on the reactive
+     * pipeline. A save failure is logged and does not replace the reply already sent.
+     *
+     * @param chat   conversation that already contains the student message
+     * @param buffer assistant text collected from the stream
+     * @param routed assistant that produced the reply
+     */
+    private void saveReply(Chat chat, StringBuilder buffer, RoutedAnswer routed) {
+        AgentMessage agentMessage = new AgentMessage();
+        agentMessage.setMessage(buffer.toString());
+        agentMessage.setTimestamp(new Date());
+        agentMessage.setAgent(routed.getAgent());
+        agentMessage.setCopied(false);
+        agentMessage.setLiked(false);
+        agentMessage.setSkillActivated(skillActivation.consume(chat.getId()));
+        chat.addMessage(agentMessage);
+        try {
+            chatRepository.save(chat);
+        } catch (RuntimeException exception) {
+            LOG.log(Level.WARNING, "Could not save the assistant reply", exception);
+        }
     }
 
 }

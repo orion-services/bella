@@ -117,6 +117,14 @@ public class AssistantRouter implements RouterUseCase {
      */
     @Override
     public RoutedAnswer answer(String memoryId, String prompt) {
+        return answer(memoryId, prompt, null, null);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public RoutedAnswer answer(String memoryId, String prompt, String workspaceContext, String activeFile) {
         Classification classification = questionRouter.classify(classifierInput(loadPreviousTurn(memoryId), prompt));
         if (classification == null) {
             classification = new Classification(Intention.DISCIPLINE, "");
@@ -127,13 +135,14 @@ public class AssistantRouter implements RouterUseCase {
         String context = ragResponse.getContexts().isEmpty()
                 ? DEFAULT_CONTEXT : String.join("\n\n", ragResponse.getContexts());
         String currentDate = currentDate();
+        String workspace = WorkspaceContext.format(workspaceContext, activeFile);
 
         if (classification.getIntention() == Intention.COURSE) {
             return new RoutedAnswer(AgentKind.ADMINISTRATIVE,
                     guarded(() -> administrativeAgent.answer(memoryId, currentDate, context, prompt)));
         }
         return new RoutedAnswer(AgentKind.DISCIPLINE,
-                guarded(() -> teacherAgent.answer(memoryId, currentDate, context, prompt)));
+                guarded(() -> teacherAgent.answer(memoryId, currentDate, context, prompt, workspace)));
     }
 
     /**

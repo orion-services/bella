@@ -235,7 +235,8 @@ public class ConversationResource {
     /**
      * Streams a chatbot response for an authenticated user within a conversation.
      *
-     * @param request the chatbot request containing the conversation ID and prompt
+     * @param request the chatbot request containing the conversation ID, the prompt
+     *                and, optionally, a project snapshot from the VS Code extension
      * @return server-sent event stream of response tokens
      */
     @POST
@@ -249,20 +250,22 @@ public class ConversationResource {
         try {
             user = authenticatedUser();
         } catch (WebApplicationException e) {
-            return Multi.createFrom().item("data: Erro: Token de autenticação não encontrado\n\n");
+            return Multi.createFrom().item("Token de autenticação não encontrado");
         }
         Log.info("Chatbot POST - Conversation: " + request.conversationId);
         try {
-            return conversationUseCase.chat(user, request.conversationId, request.prompt)
+            return conversationUseCase.chat(user, request.conversationId, request.prompt,
+                    request.workspaceContext, request.activeFile)
                     .onFailure().recoverWithMulti(e -> {
+                        Log.error("Chatbot stream failed", e);
                         String msg = e instanceof SecurityException
-                                ? "Erro: Acesso negado à conversa"
-                                : "Erro: " + (e.getMessage() != null ? e.getMessage() : "Erro desconhecido");
-                        return Multi.createFrom().item("data: " + msg + "\n\n");
+                                ? "Acesso negado à conversa"
+                                : "Não consegui responder agora. Tente de novo em instantes.";
+                        return Multi.createFrom().item(msg);
                     });
         } catch (SecurityException | NoSuchElementException e) {
-            String msg = e instanceof SecurityException ? "Acesso negado à conversa" : e.getMessage();
-            return Multi.createFrom().item("data: Erro: " + msg + "\n\n");
+            String msg = e instanceof SecurityException ? "Acesso negado à conversa" : "Conversa não encontrada";
+            return Multi.createFrom().item(msg);
         }
     }
 
