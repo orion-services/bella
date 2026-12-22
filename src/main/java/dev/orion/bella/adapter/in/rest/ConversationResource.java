@@ -22,6 +22,7 @@ import dev.orion.bella.adapter.in.rest.dto.ChatbotRequest;
 import dev.orion.bella.adapter.in.rest.dto.ConversationRequest;
 import dev.orion.bella.adapter.in.rest.dto.MemoryResponse;
 import dev.orion.bella.domain.model.Chat;
+import dev.orion.bella.domain.model.MessageSource;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.port.in.ConversationUseCase;
 import dev.orion.bella.domain.port.out.AuthPort;
@@ -235,9 +236,12 @@ public class ConversationResource {
     /**
      * Streams a chatbot response for an authenticated user within a conversation.
      *
-     * @param request the chatbot request containing the conversation ID, the prompt
-     *                and, optionally, a project snapshot from the VS Code extension
+     * @param request the chatbot request containing the conversation ID, the prompt,
+     *                the optional channel and, optionally, a project snapshot from
+     *                the VS Code extension
      * @return server-sent event stream of response tokens
+     * @throws WebApplicationException with 400 when {@code source} is present and is
+     *         neither {@code WEB} nor {@code VSCODE}
      */
     @POST
     @Path("/chatbot")
@@ -252,10 +256,11 @@ public class ConversationResource {
         } catch (WebApplicationException e) {
             return Multi.createFrom().item("Token de autenticação não encontrado");
         }
+        MessageSource source = chatbotSource(request.source);
         Log.info("Chatbot POST - Conversation: " + request.conversationId);
         try {
             return conversationUseCase.chat(user, request.conversationId, request.prompt,
-                    request.workspaceContext, request.activeFile)
+                    request.workspaceContext, request.activeFile, source)
                     .onFailure().recoverWithMulti(e -> {
                         Log.error("Chatbot stream failed", e);
                         String msg = e instanceof SecurityException
@@ -343,6 +348,32 @@ public class ConversationResource {
         } catch (SecurityException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.FORBIDDEN);
         }
+    }
+
+    /**
+     * Resolves the channel of a website or VS Code chatbot request.
+     *
+     * <p>An empty value is treated as {@link MessageSource#WEB} so older clients
+     * keep working. {@link MessageSource#WHATSAPP} is rejected because that
+     * channel uses {@code POST /bella/chat}.</p>
+     *
+     * @param source the raw {@code source} field from the request body
+     * @return {@link MessageSource#WEB} or {@link MessageSource#VSCODE}
+     * @throws WebApplicationException with 400 when the value is present and is
+     *         neither {@code WEB} nor {@code VSCODE}
+     */
+    static MessageSource chatbotSource(String source) {
+        if (source == null || source.isBlank()) {
+            return MessageSource.WEB;
+        }
+        String normalized = source.trim().toUpperCase();
+        if (MessageSource.WEB.name().equals(normalized)) {
+            return MessageSource.WEB;
+        }
+        if (MessageSource.VSCODE.name().equals(normalized)) {
+            return MessageSource.VSCODE;
+        }
+        throw new WebApplicationException("Origem da mensagem inválida", Response.Status.BAD_REQUEST);
     }
 
 }

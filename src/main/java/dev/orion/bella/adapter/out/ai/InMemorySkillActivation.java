@@ -15,25 +15,26 @@
  */
 package dev.orion.bella.adapter.out.ai;
 
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import dev.orion.bella.domain.port.out.SkillActivation;
-import jakarta.enterprise.context.ApplicationScoped;
 
 /**
- * In-memory {@link SkillActivation} shared by the tool worker thread and the
- * thread that saves the agent reply.
+ * In-memory {@link SkillActivation} used by unit tests.
  *
- * <p>Request scope does not cross that worker thread, so the mark lives in an
- * application-scoped map keyed by conversation id.</p>
+ * <p>A mark records both the current turn and that the skill stays in context
+ * for later replies of the same conversation, matching a skill that remains in
+ * chat memory after {@code activate_skill}.</p>
  *
  * @author Rodrigo Prestes Machado
  */
-@ApplicationScoped
 public class InMemorySkillActivation implements SkillActivation {
 
     private final ConcurrentMap<String, Boolean> activated = new ConcurrentHashMap<>();
+
+    private final Set<String> inContext = ConcurrentHashMap.newKeySet();
 
     /**
      * {@inheritDoc}
@@ -42,6 +43,7 @@ public class InMemorySkillActivation implements SkillActivation {
     public void mark(String conversationId) {
         if (conversationId != null) {
             activated.put(conversationId, Boolean.TRUE);
+            inContext.add(conversationId);
         }
     }
 
@@ -51,5 +53,13 @@ public class InMemorySkillActivation implements SkillActivation {
     @Override
     public boolean consume(String conversationId) {
         return activated.remove(conversationId) != null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean remainsInContext(String conversationId) {
+        return conversationId != null && inContext.contains(conversationId);
     }
 }

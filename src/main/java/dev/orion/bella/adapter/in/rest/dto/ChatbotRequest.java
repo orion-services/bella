@@ -41,4 +41,10 @@ public class ChatbotRequest {
     /** Optional path of the file the student is editing when the project is attached. */
     public String activeFile;
 
+    /**
+     * Channel that produced the prompt. {@code WEB} or {@code VSCODE}. Empty
+     * values are treated as {@code WEB} so older clients keep working.
+     */
+    public String source;
+
 }

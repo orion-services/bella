@@ -22,9 +22,11 @@ import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
 import dev.orion.bella.domain.model.Message;
+import dev.orion.bella.domain.model.MessageSource;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.domain.port.in.ConversationUseCase;
@@ -54,7 +56,7 @@ public class ConversationService implements ConversationUseCase {
     /** Chooses the teacher or the administrative agent and retrieves the matching corpus. */
     private final RouterUseCase routerUseCase;
 
-    /** Remembers whether the turn activated a skill, until the reply is saved. */
+    /** Remembers whether the skill took part in the reply, until it is saved. */
     private final SkillActivation skillActivation;
 
     private static final Logger LOG = Logger.getLogger(ConversationService.class.getName());
@@ -64,7 +66,7 @@ public class ConversationService implements ConversationUseCase {
      *
      * @param repository      port used to persist conversations
      * @param routerUseCase   routes the message and retrieves the matching corpus
-     * @param skillActivation port that reports whether this turn activated a skill
+     * @param skillActivation port that reports whether the skill took part in this reply
      */
     public ConversationService(Repository repository, RouterUseCase routerUseCase, SkillActivation skillActivation) {
         this.repository = repository;
@@ -111,18 +113,25 @@ public class ConversationService implements ConversationUseCase {
 
     @Override
     public Multi<String> chat(User user, String conversationId, String prompt) {
-        return chat(user, conversationId, prompt, null, null);
+        return chat(user, conversationId, prompt, null, null, MessageSource.WEB);
     }
 
     @Override
     public Multi<String> chat(User user, String conversationId, String prompt,
             String workspaceContext, String activeFile) {
+        return chat(user, conversationId, prompt, workspaceContext, activeFile, MessageSource.WEB);
+    }
+
+    @Override
+    public Multi<String> chat(User user, String conversationId, String prompt,
+            String workspaceContext, String activeFile, MessageSource source) {
         Chat chat = ownedConversation(conversationId, user.getOrionUserHash());
 
         UserMessage userMessage = new UserMessage();
         userMessage.setUser(user);
         userMessage.setMessage(prompt);
         userMessage.setTimestamp(new Date());
+        userMessage.setSource(source == null ? MessageSource.WEB : source);
         chat.addMessage(userMessage);
         repository.save(chat);
 
@@ -183,13 +192,28 @@ public class ConversationService implements ConversationUseCase {
         agentMessage.setAgent(routed.getAgent());
         agentMessage.setCopied(false);
         agentMessage.setLiked(false);
-        agentMessage.setSkillActivated(skillActivation.consume(conversationId));
+        agentMessage.setSkillActivated(skillUsed(conversationId, routed.getAgent()));
         chat.addMessage(agentMessage);
         try {
             repository.save(chat);
         } catch (RuntimeException exception) {
             LOG.log(Level.WARNING, "Could not save the assistant reply", exception);
         }
+    }
+
+    /**
+     * Returns whether this reply activated a skill or continued under one still
+     * in the teacher conversation memory.
+     *
+     * @param conversationId conversation id used to read the skill flag
+     * @param agent          assistant that produced the reply
+     * @return {@code true} when the skill took part in this reply
+     */
+    private boolean skillUsed(String conversationId, AgentKind agent) {
+        boolean activatedThisTurn = skillActivation.consume(conversationId);
+        boolean skillInContext = agent == AgentKind.DISCIPLINE
+                && skillActivation.remainsInContext(conversationId);
+        return activatedThisTurn || skillInContext;
     }
 
     /**

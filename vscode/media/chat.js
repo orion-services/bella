@@ -7,12 +7,41 @@ const loginButton = document.getElementById('login');
 const toolbar = document.getElementById('toolbar');
 const conversationList = document.getElementById('conversation-list');
 const conversationTitle = document.getElementById('conversation-title');
+const actions = document.getElementById('actions');
 const showConversationsButton = document.getElementById('show-conversations');
+const attachProjectButton = document.getElementById('attach-project');
+const newConversationButton = document.getElementById('new-conversation');
+const logoutButton = document.getElementById('logout');
 
 let busy = false;
+let locale = 'pt-BR';
+let strings = {
+  attachProject: 'Anexar projeto',
+  conversations: 'Conversas',
+  newConversation: 'Nova conversa',
+  logout: 'Sair',
+  login: 'Entrar',
+  placeholder: 'Pergunte à Bella. \\project anexa o projeto.',
+  send: 'Enviar',
+  yourConversations: 'Suas conversas',
+  conversation: 'Conversa',
+  noConversations: 'Nenhuma conversa ainda. Use Nova conversa para começar.',
+  untitled: 'Sem título',
+  emptyLoggedIn: 'Escreva uma pergunta. Use \\project para anexar o projeto aberto.',
+  emptyLoggedOut: 'Entre para conversar com a Bella.',
+  you: 'Você',
+  processing: 'Bella está processando',
+  like: 'Curtir resposta',
+  liked: 'Resposta curtida',
+  copy: 'Copiar resposta',
+  copied: 'Resposta copiada'
+};
 
 loginButton.addEventListener('click', () => vscode.postMessage({ type: 'login' }));
 showConversationsButton.addEventListener('click', () => vscode.postMessage({ type: 'showConversations' }));
+attachProjectButton.addEventListener('click', () => vscode.postMessage({ type: 'attachProject' }));
+newConversationButton.addEventListener('click', () => vscode.postMessage({ type: 'newConversation' }));
+logoutButton.addEventListener('click', () => vscode.postMessage({ type: 'logout' }));
 sendButton.addEventListener('click', send);
 input.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.shiftKey) {
@@ -48,18 +77,23 @@ function send() {
 
 function render(state) {
   busy = Boolean(state.busy);
+  applyLocale(state);
   const loggedIn = Boolean(state.loggedIn);
   const showingList = loggedIn && state.viewMode === 'list';
   loginButton.hidden = loggedIn;
   toolbar.hidden = !loggedIn;
   conversationList.hidden = !showingList;
   messagesEl.hidden = showingList;
+  actions.hidden = !loggedIn;
   composer.hidden = !loggedIn || showingList;
   sendButton.disabled = busy;
   input.disabled = busy;
   showConversationsButton.disabled = busy;
+  attachProjectButton.disabled = busy;
+  newConversationButton.disabled = busy;
+  logoutButton.disabled = busy;
   conversationTitle.textContent = showingList
-    ? 'Suas conversas'
+    ? strings.yourConversations
     : conversationLabel(state);
 
   if (!loggedIn) {
@@ -76,9 +110,26 @@ function render(state) {
   renderMessages(state);
 }
 
+function applyLocale(state) {
+  if (state.locale) {
+    locale = state.locale;
+    document.documentElement.lang = locale;
+  }
+  if (state.strings) {
+    strings = { ...strings, ...state.strings };
+  }
+  attachProjectButton.textContent = strings.attachProject;
+  showConversationsButton.textContent = strings.conversations;
+  newConversationButton.textContent = strings.newConversation;
+  logoutButton.textContent = strings.logout;
+  loginButton.textContent = strings.login;
+  sendButton.textContent = strings.send;
+  input.placeholder = strings.placeholder;
+}
+
 function conversationLabel(state) {
   const current = (state.conversations || []).find((item) => item.id === state.activeConversationId);
-  return current?.title || 'Conversa';
+  return current?.title || strings.conversation;
 }
 
 function renderConversations(state) {
@@ -87,7 +138,7 @@ function renderConversations(state) {
   if (conversations.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.textContent = 'Nenhuma conversa ainda. Use Nova conversa para começar.';
+    empty.textContent = strings.noConversations;
     conversationList.appendChild(empty);
     return;
   }
@@ -101,7 +152,7 @@ function renderConversations(state) {
     }
     const title = document.createElement('span');
     title.className = 'conversation-item-title';
-    title.textContent = conversation.title || 'Sem título';
+    title.textContent = conversation.title || strings.untitled;
     const date = document.createElement('span');
     date.className = 'conversation-item-date';
     date.textContent = formatDate(conversation.startedAt);
@@ -120,8 +171,8 @@ function renderMessages(state) {
     const empty = document.createElement('div');
     empty.className = 'empty';
     empty.textContent = state.loggedIn
-      ? 'Escreva uma pergunta. Use \\project para anexar o projeto aberto.'
-      : 'Entre para conversar com a Bella.';
+      ? strings.emptyLoggedIn
+      : strings.emptyLoggedOut;
     messagesEl.appendChild(empty);
     return;
   }
@@ -132,20 +183,94 @@ function renderMessages(state) {
     bubble.className = `bubble ${item.role}`;
     const who = document.createElement('span');
     who.className = 'who';
-    who.textContent = item.role === 'user' ? 'Você' : 'Bella';
+    who.textContent = item.role === 'user' ? strings.you : 'Bella';
     const body = document.createElement('div');
     const waiting = busy && index === lastIndex && item.role === 'assistant' && !item.text;
     if (waiting) {
       body.className = 'typing-indicator';
-      body.setAttribute('aria-label', 'Bella está processando');
+      body.setAttribute('aria-label', strings.processing);
       body.append(dot(), dot(), dot());
     } else {
       body.innerHTML = item.role === 'assistant' ? renderMarkdown(item.text) : escapeHtml(item.text).replace(/\n/g, '<br>');
     }
     bubble.append(who, body);
+    if (canShowActions(item, index, lastIndex)) {
+      bubble.appendChild(actionBar(item));
+    }
     messagesEl.appendChild(bubble);
   }
   messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function canShowActions(item, index, lastIndex) {
+  if (item.role !== 'assistant' || !item.text) {
+    return false;
+  }
+  return !(busy && index === lastIndex);
+}
+
+function actionBar(item) {
+  const actions = document.createElement('div');
+  actions.className = 'message-actions';
+  const sequence = item.sequence;
+  actions.append(
+    actionButton({
+      label: item.liked ? strings.liked : strings.like,
+      pressed: Boolean(item.liked),
+      disabled: Boolean(item.liked),
+      icon: item.liked ? likedIcon() : likeIcon(),
+      onClick: () => vscode.postMessage({ type: 'like', sequence })
+    }),
+    actionButton({
+      label: item.copied ? strings.copied : strings.copy,
+      pressed: Boolean(item.copied),
+      disabled: false,
+      icon: item.copied ? copiedIcon() : copyIcon(),
+      onClick: () => vscode.postMessage({ type: 'copy', sequence })
+    })
+  );
+  return actions;
+}
+
+function actionButton({ label, pressed, disabled, icon, onClick }) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon-button';
+  button.setAttribute('aria-label', label);
+  button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+  button.disabled = disabled;
+  button.appendChild(icon);
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function likeIcon() {
+  return svgIcon('M2 21h4V9H2v12zm20-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L13.17 1 6.59 7.59C6.22 7.95 6 8.45 6 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z');
+}
+
+function likedIcon() {
+  return svgIcon('M2 21h4V9H2v12zm20-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L13.17 1 6.59 7.59C6.22 7.95 6 8.45 6 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z', true);
+}
+
+function copyIcon() {
+  return svgIcon('M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z');
+}
+
+function copiedIcon() {
+  return svgIcon('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z');
+}
+
+function svgIcon(path, filled) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('aria-hidden', 'true');
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  shape.setAttribute('d', path);
+  shape.setAttribute('fill', filled ? 'currentColor' : 'currentColor');
+  svg.appendChild(shape);
+  return svg;
 }
 
 function renderMarkdown(source) {
@@ -391,7 +516,7 @@ function formatDate(value) {
   if (Number.isNaN(date.getTime())) {
     return '';
   }
-  return date.toLocaleString('pt-BR', {
+  return date.toLocaleString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

@@ -19,8 +19,10 @@ import java.util.Date;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
+import dev.orion.bella.domain.model.MessageSource;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.domain.port.in.ChatUseCase;
@@ -54,7 +56,7 @@ public class ChatService implements ChatUseCase {
     /** Maximum idle time, in milliseconds, before a new chat session starts ({@code chat.inactivity-threshold-minutes}). */
     private final long inactivityThresholdMs;
 
-    /** Remembers whether the turn activated a skill, until the reply is saved. */
+    /** Remembers whether the skill took part in the reply, until it is saved. */
     private final SkillActivation skillActivation;
 
     private static final Logger LOG = Logger.getLogger(ChatService.class.getName());
@@ -65,7 +67,7 @@ public class ChatService implements ChatUseCase {
      * @param chatRepository        port used to persist chats
      * @param routerUseCase         routes the message and retrieves the matching corpus
      * @param inactivityThresholdMs maximum idle time, in milliseconds, before a new chat session starts
-     * @param skillActivation       port that reports whether this turn activated a skill
+     * @param skillActivation       port that reports whether the skill took part in this reply
      */
     public ChatService(Repository chatRepository, RouterUseCase routerUseCase, long inactivityThresholdMs,
             SkillActivation skillActivation) {
@@ -87,6 +89,7 @@ public class ChatService implements ChatUseCase {
         userMessage.setUser(user);
         userMessage.setMessage(message);
         userMessage.setTimestamp(new Date());
+        userMessage.setSource(MessageSource.WHATSAPP);
 
         Chat lastChat = chatRepository.findLastByPhone(phoneNumber).orElse(null);
         Chat chat = Chat.accept(lastChat, userMessage, inactivityThresholdMs);
@@ -118,13 +121,28 @@ public class ChatService implements ChatUseCase {
         agentMessage.setAgent(routed.getAgent());
         agentMessage.setCopied(false);
         agentMessage.setLiked(false);
-        agentMessage.setSkillActivated(skillActivation.consume(chat.getId()));
+        agentMessage.setSkillActivated(skillUsed(chat.getId(), routed.getAgent()));
         chat.addMessage(agentMessage);
         try {
             chatRepository.save(chat);
         } catch (RuntimeException exception) {
             LOG.log(Level.WARNING, "Could not save the assistant reply", exception);
         }
+    }
+
+    /**
+     * Returns whether this reply activated a skill or continued under one still
+     * in the teacher conversation memory.
+     *
+     * @param conversationId chat id used to read the skill flag
+     * @param agent          assistant that produced the reply
+     * @return {@code true} when the skill took part in this reply
+     */
+    private boolean skillUsed(String conversationId, AgentKind agent) {
+        boolean activatedThisTurn = skillActivation.consume(conversationId);
+        boolean skillInContext = agent == AgentKind.DISCIPLINE
+                && skillActivation.remainsInContext(conversationId);
+        return activatedThisTurn || skillInContext;
     }
 
 }

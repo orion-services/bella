@@ -3,10 +3,12 @@ import { BellaApi, isUserMessage, messageText } from './api';
 import { loginWithDialogs, logout } from './auth';
 import { ChatViewProvider } from './chatView';
 import { UnauthorizedError } from './errors';
+import { initI18n, t } from './i18n';
 import { SessionStore } from './session';
 import { collectProjectSnapshot, parseAsk } from './workspace';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
+  initI18n(context.extensionPath);
   const session = new SessionStore(context);
   const api = new BellaApi(() => session.getToken());
   const chat = new ChatViewProvider(context.extensionUri);
@@ -27,6 +29,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
       return;
     }
+    if (message.type === 'logout') {
+      await logout(session);
+      chat.setLoggedIn(false);
+      return;
+    }
+    if (message.type === 'attachProject') {
+      if (await ensureLoggedIn(session, api, chat)) {
+        chat.prefill('\\project ');
+      }
+      return;
+    }
+    if (message.type === 'newConversation') {
+      if (await ensureLoggedIn(session, api, chat)) {
+        try {
+          await startConversation(session, api, chat, true);
+        } catch (error) {
+          await handleError(error, session, api, chat);
+        }
+      }
+      return;
+    }
     if (message.type === 'send' && message.text) {
       await ask(session, api, chat, message.text);
     }
@@ -35,6 +58,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     if (message.type === 'openConversation' && message.id) {
       await openConversation(session, api, chat, message.id);
+    }
+    if (message.type === 'copy' && message.sequence != null) {
+      await copyReply(session, api, chat, message.sequence);
+    }
+    if (message.type === 'like' && message.sequence != null) {
+      await likeReply(session, api, chat, message.sequence);
     }
   };
 
@@ -113,8 +142,21 @@ async function ask(
       activeFile = snapshot.activeFile;
     }
 
-    chat.addMessage({ role: 'user', text: parsed.attachProject ? `\\project ${parsed.prompt}` : parsed.prompt });
-    chat.addMessage({ role: 'assistant', text: '' });
+    const userSequence = chat.messageCount();
+    chat.addMessage({
+      role: 'user',
+      text: parsed.attachProject ? `\\project ${parsed.prompt}` : parsed.prompt,
+      sequence: userSequence,
+      copied: false,
+      liked: false
+    });
+    chat.addMessage({
+      role: 'assistant',
+      text: '',
+      sequence: userSequence + 1,
+      copied: false,
+      liked: false
+    });
 
     let reply = '';
     await api.streamChat(conversationId, parsed.prompt, workspaceContext, activeFile, (chunk) => {
@@ -122,7 +164,7 @@ async function ask(
       chat.updateLast(reply);
     });
     if (!reply) {
-      chat.updateLast('(sem resposta)');
+      chat.updateLast(t('chat.noReply'));
     }
     await refreshConversations(session, api, chat);
   } catch (error) {
@@ -221,7 +263,7 @@ async function startConversation(
 ): Promise<string> {
   const user = await session.getUser();
   if (!user?.id) {
-    throw new UnauthorizedError('Entre para conversar com a Bella.');
+    throw new UnauthorizedError(t('error.loginRequired'));
   }
 
   await refreshConversations(session, api, chat);
@@ -256,15 +298,67 @@ async function loadConversation(
 ): Promise<void> {
   const user = await session.getUser();
   if (!user?.id) {
-    throw new UnauthorizedError('Entre para conversar com a Bella.');
+    throw new UnauthorizedError(t('error.loginRequired'));
   }
   const memory = await api.getMemory(user.id, conversationId);
   await session.setConversationId(conversationId);
   chat.setActiveConversation(conversationId);
-  chat.setMessages((memory?.messages || []).map((message) => ({
+  chat.setMessages((memory?.messages || []).map((message, index) => ({
     role: isUserMessage(message) ? 'user' as const : 'assistant' as const,
-    text: messageText(message)
+    text: messageText(message),
+    sequence: index,
+    copied: message.copied === true,
+    liked: message.liked === true
   })));
+}
+
+async function copyReply(
+  session: SessionStore,
+  api: BellaApi,
+  chat: ChatViewProvider,
+  sequence: number
+): Promise<void> {
+  const conversationId = session.getConversationId();
+  const item = chat.messageAt(sequence);
+  if (!conversationId || !item || item.role !== 'assistant' || !item.text) {
+    return;
+  }
+
+  try {
+    await vscode.env.clipboard.writeText(item.text);
+  } catch (error) {
+    await handleError(error, session, api, chat);
+    return;
+  }
+
+  chat.updateMessage(sequence, { copied: true });
+  try {
+    await api.markMessageCopied(conversationId, sequence);
+  } catch (error) {
+    chat.updateMessage(sequence, { copied: false });
+    await handleError(error, session, api, chat);
+  }
+}
+
+async function likeReply(
+  session: SessionStore,
+  api: BellaApi,
+  chat: ChatViewProvider,
+  sequence: number
+): Promise<void> {
+  const conversationId = session.getConversationId();
+  const item = chat.messageAt(sequence);
+  if (!conversationId || !item || item.role !== 'assistant' || item.liked) {
+    return;
+  }
+
+  chat.updateMessage(sequence, { liked: true });
+  try {
+    await api.markMessageLiked(conversationId, sequence);
+  } catch (error) {
+    chat.updateMessage(sequence, { liked: false });
+    await handleError(error, session, api, chat);
+  }
 }
 
 async function handleError(
@@ -276,7 +370,7 @@ async function handleError(
   if (error instanceof UnauthorizedError) {
     await logout(session);
     chat.setLoggedIn(false);
-    vscode.window.showWarningMessage('Bella: a sessão expirou. Entre de novo.');
+    vscode.window.showWarningMessage(t('error.sessionExpired'));
     const ok = await loginWithDialogs(session);
     chat.setLoggedIn(ok);
     if (ok) {
@@ -284,6 +378,6 @@ async function handleError(
     }
     return;
   }
-  const message = error instanceof Error ? error.message : 'Erro inesperado.';
+  const message = error instanceof Error ? error.message : t('error.unexpected');
   vscode.window.showErrorMessage(`Bella: ${message}`);
 }

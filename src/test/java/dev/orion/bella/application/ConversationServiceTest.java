@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
+import dev.orion.bella.domain.model.MessageSource;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.adapter.out.ai.InMemorySkillActivation;
@@ -184,6 +185,44 @@ class ConversationServiceTest {
     }
 
     /**
+     * Ensures a later teacher reply stays marked while the skill is still in context.
+     */
+    @Test
+    void chat_persistsSkillActivated_whenTheSkillRemainsInContext() {
+        User user = new User();
+        user.setOrionUserHash("hash");
+        Chat chat = service.createConversation(user, "titulo");
+        skillActivation.mark(chat.getId());
+
+        service.chat(user, chat.getId(), "qual a resposta?").collect().asList().await().indefinitely();
+        service.chat(user, chat.getId(), "e o próximo passo?").collect().asList().await().indefinitely();
+
+        List<AgentMessage> replies = repository.findConversationById(chat.getId()).orElseThrow().getAgentMessages();
+        assertTrue(replies.get(0).isSkillActivated());
+        assertTrue(replies.get(1).isSkillActivated());
+    }
+
+    /**
+     * Ensures an administrative reply stays unmarked even when the skill is still in memory.
+     */
+    @Test
+    void chat_leavesSkillActivatedFalse_whenAdministrativeReplyFollowsSkillContext() {
+        User user = new User();
+        user.setOrionUserHash("hash");
+        Chat chat = service.createConversation(user, "titulo");
+        skillActivation.mark(chat.getId());
+        service.chat(user, chat.getId(), "qual a resposta?").collect().asList().await().indefinitely();
+
+        service = new ConversationService(repository, new AdministrativeRouter(), skillActivation);
+        service.chat(user, chat.getId(), "quando é a prova?").collect().asList().await().indefinitely();
+
+        List<AgentMessage> replies = repository.findConversationById(chat.getId()).orElseThrow().getAgentMessages();
+        assertTrue(replies.get(0).isSkillActivated());
+        assertFalse(replies.get(1).isSkillActivated());
+        assertEquals(AgentKind.ADMINISTRATIVE, replies.get(1).getAgent());
+    }
+
+    /**
      * Ensures the stored student message stays the typed prompt when a project snapshot is attached.
      */
     @Test
@@ -199,9 +238,43 @@ class ConversationServiceTest {
 
         Chat stored = repository.findConversationById(chat.getId()).orElseThrow();
         assertEquals("o fetch está certo?", stored.getUserMessages().get(0).getMessage());
+        assertEquals(MessageSource.WEB, stored.getUserMessages().get(0).getSource());
         assertEquals("o fetch está certo?", router.lastPrompt);
         assertEquals("arquivo: app.js\nfetch('/x')", router.lastWorkspace);
         assertEquals("app.js", router.lastActiveFile);
+    }
+
+    /**
+     * Ensures a website prompt is stored with the {@code WEB} source.
+     */
+    @Test
+    void chat_persistsWebSource_whenTheWebsiteSendsThePrompt() {
+        User user = new User();
+        user.setOrionUserHash("hash");
+        Chat chat = service.createConversation(user, "titulo");
+
+        service.chat(user, chat.getId(), "explica o fetch").collect().asList().await().indefinitely();
+
+        Chat stored = repository.findConversationById(chat.getId()).orElseThrow();
+        assertEquals(MessageSource.WEB, stored.getUserMessages().get(0).getSource());
+    }
+
+    /**
+     * Ensures a VS Code prompt is stored with the {@code VSCODE} source, even
+     * when the student does not attach the open project.
+     */
+    @Test
+    void chat_persistsVscodeSource_whenTheExtensionSendsThePrompt() {
+        User user = new User();
+        user.setOrionUserHash("hash");
+        Chat chat = service.createConversation(user, "titulo");
+
+        service.chat(user, chat.getId(), "o fetch está certo?", null, null, MessageSource.VSCODE)
+                .collect().asList().await().indefinitely();
+
+        Chat stored = repository.findConversationById(chat.getId()).orElseThrow();
+        assertEquals(MessageSource.VSCODE, stored.getUserMessages().get(0).getSource());
+        assertEquals("o fetch está certo?", stored.getUserMessages().get(0).getMessage());
     }
 
     private Chat ownedChat() {
@@ -230,6 +303,14 @@ class ConversationServiceTest {
         @Override
         public RoutedAnswer answer(String memoryId, String prompt) {
             return new RoutedAnswer(AgentKind.DISCIPLINE, Multi.createFrom().item("resposta"));
+        }
+    }
+
+    private static final class AdministrativeRouter implements RouterUseCase {
+
+        @Override
+        public RoutedAnswer answer(String memoryId, String prompt) {
+            return new RoutedAnswer(AgentKind.ADMINISTRATIVE, Multi.createFrom().item("resposta"));
         }
     }
 

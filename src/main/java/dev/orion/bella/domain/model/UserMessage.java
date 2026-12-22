@@ -28,6 +28,12 @@ public class UserMessage extends Message {
     private User user;
 
     /**
+     * Channel that produced this message. Absent on messages stored before the
+     * source was recorded.
+     */
+    private MessageSource source;
+
+    /**
      * Returns the message author.
      *
      * @return the user who sent the message
@@ -43,6 +49,24 @@ public class UserMessage extends Message {
      */
     public void setUser(User user) {
         this.user = user;
+    }
+
+    /**
+     * Returns the channel that produced this message.
+     *
+     * @return the source, or {@code null} when it was not recorded
+     */
+    public MessageSource getSource() {
+        return source;
+    }
+
+    /**
+     * Sets the channel that produced this message.
+     *
+     * @param source the source to set
+     */
+    public void setSource(MessageSource source) {
+        this.source = source;
     }
 
     /**

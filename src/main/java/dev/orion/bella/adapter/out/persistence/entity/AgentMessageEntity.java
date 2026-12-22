@@ -49,7 +49,7 @@ public class AgentMessageEntity extends MessageEntity {
     private boolean liked;
 
     /**
-     * Whether the reply activated a skill during the turn.
+     * Whether a skill took part in the reply, by activation or by remaining in context.
      */
     @Column(name = "skill_activated", nullable = false, columnDefinition = "boolean not null default false")
     private boolean skillActivated;
@@ -98,18 +98,18 @@ public class AgentMessageEntity extends MessageEntity {
     }
 
     /**
-     * Returns whether the reply activated a skill during the turn.
+     * Returns whether a skill took part in the reply.
      *
-     * @return {@code true} when a skill was activated
+     * @return {@code true} when a skill was activated or still in context
      */
     public boolean isSkillActivated() {
         return skillActivated;
     }
 
     /**
-     * Sets whether the reply activated a skill during the turn.
+     * Sets whether a skill took part in the reply.
      *
-     * @param skillActivated {@code true} when a skill was activated
+     * @param skillActivated {@code true} when a skill was activated or still in context
      */
     public void setSkillActivated(boolean skillActivated) {
         this.skillActivated = skillActivated;

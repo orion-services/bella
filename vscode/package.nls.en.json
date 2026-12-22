@@ -1,0 +1,11 @@
+{
+  "extension.description": "Chat with Bella in VS Code, with Orion Users login and attachment of the open project.",
+  "view.chat.name": "Conversation",
+  "command.login.title": "Bella: Sign in",
+  "command.logout.title": "Bella: Sign out",
+  "command.ask.title": "Bella: Ask",
+  "command.newConversation.title": "Bella: New conversation",
+  "command.attachProject.title": "Bella: Attach project",
+  "config.apiUrl": "Bella API URL.",
+  "config.orionUsersUrl": "Orion Users URL."
+}

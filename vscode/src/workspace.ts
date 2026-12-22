@@ -1,5 +1,6 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { t } from './i18n';
 
 const INCLUDE = '**/*.{js,ts,jsx,tsx,vue,html,css,scss,java,xml,properties,json,md,sql,yml,yaml,txt,tex}';
 const EXCLUDE = '**/{.git,node_modules,target,dist,build,coverage,.idea,.vscode}/**';
@@ -23,7 +24,7 @@ export interface ProjectSnapshot {
 export async function collectProjectSnapshot(): Promise<ProjectSnapshot> {
   const folder = vscode.workspace.workspaceFolders?.[0];
   if (!folder) {
-    throw new Error('Abra a pasta do projeto antes de usar \\project.');
+    throw new Error(t('error.openFolder'));
   }
 
   const files = await vscode.workspace.findFiles(INCLUDE, EXCLUDE, MAX_FILES + 20);
@@ -62,12 +63,12 @@ export async function collectProjectSnapshot(): Promise<ProjectSnapshot> {
   }
 
   if (parts.length === 0) {
-    throw new Error('Não encontrei arquivos de texto no projeto aberto.');
+    throw new Error(t('error.noTextFiles'));
   }
 
   let workspaceContext = parts.join('\n\n');
   if (truncated) {
-    workspaceContext += '\n\n[snapshot truncado: nem todos os arquivos ou o conteúdo completo foram enviados]';
+    workspaceContext += `\n\n${t('workspace.truncatedSnapshot')}`;
   }
 
   return {
@@ -82,7 +83,7 @@ export function parseAsk(input: string): { prompt: string; attachProject: boolea
     const rest = trimmed.slice('\\project'.length).trim();
     return {
       attachProject: true,
-      prompt: rest || 'O aluno anexou o projeto aberto.'
+      prompt: rest || t('workspace.defaultPrompt')
     };
   }
   return { attachProject: false, prompt: trimmed };
@@ -133,5 +134,5 @@ function clip(text: string, max: number): { text: string; truncated: boolean } {
   if (text.length <= max) {
     return { text, truncated: false };
   }
-  return { text: `${text.slice(0, max)}\n[arquivo truncado]`, truncated: true };
+  return { text: `${text.slice(0, max)}\n${t('workspace.truncatedFile')}`, truncated: true };
 }

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 import dev.orion.bella.domain.model.Chat;
+import dev.orion.bella.domain.model.MessageSource;
 import dev.orion.bella.domain.model.User;
 import io.smallrye.mutiny.Multi;
 
@@ -112,6 +113,23 @@ public interface ConversationUseCase {
     default Multi<String> chat(User user, String conversationId, String prompt,
             String workspaceContext, String activeFile) {
         return chat(user, conversationId, prompt);
+    }
+
+    /**
+     * Accepts a prompt, an optional editor-project snapshot and the channel that
+     * produced the student message, then streams the assistant reply.
+     *
+     * @param user              the authenticated user
+     * @param conversationId    the target conversation, which must belong to the user
+     * @param prompt            the student's message
+     * @param workspaceContext  optional project snapshot from the VS Code extension
+     * @param activeFile        optional path of the file the student is editing
+     * @param source            channel that produced the prompt ({@code WEB} or {@code VSCODE})
+     * @return a multi that emits the assistant response as plain text chunks
+     */
+    default Multi<String> chat(User user, String conversationId, String prompt,
+            String workspaceContext, String activeFile, MessageSource source) {
+        return chat(user, conversationId, prompt, workspaceContext, activeFile);
     }
 
     /**

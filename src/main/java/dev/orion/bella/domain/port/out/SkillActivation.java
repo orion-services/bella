@@ -16,11 +16,13 @@
 package dev.orion.bella.domain.port.out;
 
 /**
- * Driven port that remembers, for one conversation turn, that a skill was activated.
+ * Driven port that reports whether a skill took part in an agent reply.
  *
  * <p>The AI adapter marks the conversation when {@code activate_skill} runs. The
- * application consumes that mark when the agent reply is saved, so the flag does
- * not leak into the next reply of the same conversation.</p>
+ * application consumes that mark when the agent reply is saved, so the turn flag
+ * does not leak into the next reply of the same conversation. The same port also
+ * reports whether the skill return is still in the conversation memory, so a later
+ * teacher reply that continues under that skill can be marked as well.</p>
  *
  * @author Rodrigo Prestes Machado
  */
@@ -40,4 +42,14 @@ public interface SkillActivation {
      * @return {@code true} when a skill was marked and had not been consumed yet
      */
     boolean consume(String conversationId);
+
+    /**
+     * Returns whether the skill return is still in the conversation memory that
+     * the model sees.
+     *
+     * @param conversationId chat id used as the assistant memory id
+     * @return {@code true} when a successful {@code activate_skill} result is still
+     *         in that memory
+     */
+    boolean remainsInContext(String conversationId);
 }

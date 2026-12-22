@@ -40,4 +40,30 @@ class ChatbotRequestTest {
         assertEquals("--- app.js ---\nfetch('/x')", request.workspaceContext);
         assertEquals("app.js", request.activeFile);
     }
+
+    /**
+     * Ensures the website can declare that the prompt came from the browser.
+     */
+    @Test
+    void websiteRequest_keepsWebSource() {
+        ChatbotRequest request = new ChatbotRequest();
+        request.conversationId = "conversa";
+        request.prompt = "explica o fetch";
+        request.source = "WEB";
+
+        assertEquals("WEB", request.source);
+    }
+
+    /**
+     * Ensures the VS Code extension can declare that the prompt came from the editor.
+     */
+    @Test
+    void vscodeRequest_keepsVscodeSource() {
+        ChatbotRequest request = new ChatbotRequest();
+        request.conversationId = "conversa";
+        request.prompt = "o fetch está certo?";
+        request.source = "VSCODE";
+
+        assertEquals("VSCODE", request.source);
+    }
 }

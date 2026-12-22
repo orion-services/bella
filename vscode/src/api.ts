@@ -1,11 +1,14 @@
 import { apiUrl } from './config';
 import { HttpError, UnauthorizedError } from './errors';
+import { t } from './i18n';
 import { readSse } from './sse';
 
 export interface ChatMessage {
   type?: string | { name?: string };
   message?: string;
   content?: string;
+  copied?: boolean;
+  liked?: boolean;
 }
 
 export interface MemoryResponse {
@@ -33,7 +36,7 @@ export class BellaApi {
       body: JSON.stringify({ title })
     });
     if (!data?.id) {
-      throw new Error('A Bella não devolveu o identificador da conversa.');
+      throw new Error(t('error.noConversationId'));
     }
     return data as Conversation;
   }
@@ -59,7 +62,7 @@ export class BellaApi {
     onMessage: (chunk: string) => void
   ): Promise<void> {
     const token = await this.requireToken();
-    const body: Record<string, string> = { conversationId, prompt };
+    const body: Record<string, string> = { conversationId, prompt, source: 'VSCODE' };
     if (workspaceContext) {
       body.workspaceContext = workspaceContext;
     }
@@ -77,6 +80,20 @@ export class BellaApi {
     });
     await this.ensureOk(response);
     await readSse(response, onMessage);
+  }
+
+  async markMessageCopied(conversationId: string, sequence: number): Promise<void> {
+    await this.json(
+      `/bella/conversations/${encodeURIComponent(conversationId)}/messages/${sequence}/copied`,
+      { method: 'PATCH' }
+    );
+  }
+
+  async markMessageLiked(conversationId: string, sequence: number): Promise<void> {
+    await this.json(
+      `/bella/conversations/${encodeURIComponent(conversationId)}/messages/${sequence}/liked`,
+      { method: 'PATCH' }
+    );
   }
 
   private async json(path: string, init: RequestInit = {}): Promise<any> {
@@ -100,7 +117,7 @@ export class BellaApi {
   private async requireToken(): Promise<string> {
     const token = await this.getToken();
     if (!token) {
-      throw new UnauthorizedError('Entre para conversar com a Bella.');
+      throw new UnauthorizedError(t('error.loginRequired'));
     }
     return token;
   }
@@ -112,7 +129,7 @@ export class BellaApi {
     if (response.ok) {
       return;
     }
-    let message = `Erro HTTP ${response.status}`;
+    let message = t('error.http', response.status);
     const text = await response.text();
     if (text) {
       try {

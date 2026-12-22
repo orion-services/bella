@@ -1,9 +1,10 @@
 {
   "name": "bella-vscode",
   "displayName": "Bella",
-  "description": "Converse com a Bella no VS Code, com login Orion Users e anexo do projeto aberto.",
+  "description": "%extension.description%",
   "version": "0.1.0",
   "publisher": "orion-services",
+  "icon": "media/bella.png",
   "license": "Apache-2.0",
   "engines": {
     "vscode": "^1.106.0"
@@ -24,7 +25,7 @@
         {
           "id": "bella",
           "title": "Bella",
-          "icon": "media/bella.svg"
+          "icon": "media/bella.png"
         }
       ]
     },
@@ -33,68 +34,44 @@
         {
           "type": "webview",
           "id": "bella.chat",
-          "name": "Conversa"
+          "name": "%view.chat.name%"
         }
       ]
     },
     "commands": [
       {
         "command": "bella.login",
-        "title": "Bella: Entrar"
+        "title": "%command.login.title%"
       },
       {
         "command": "bella.logout",
-        "title": "Bella: Sair"
+        "title": "%command.logout.title%"
       },
       {
         "command": "bella.ask",
-        "title": "Bella: Perguntar"
+        "title": "%command.ask.title%"
       },
       {
         "command": "bella.newConversation",
-        "title": "Bella: Nova conversa"
+        "title": "%command.newConversation.title%"
       },
       {
         "command": "bella.attachProject",
-        "title": "Bella: Anexar projeto"
+        "title": "%command.attachProject.title%"
       }
     ],
-    "menus": {
-      "view/title": [
-        {
-          "command": "bella.login",
-          "when": "view == bella.chat && !bella.loggedIn",
-          "group": "navigation"
-        },
-        {
-          "command": "bella.attachProject",
-          "when": "view == bella.chat && bella.loggedIn",
-          "group": "navigation"
-        },
-        {
-          "command": "bella.newConversation",
-          "when": "view == bella.chat && bella.loggedIn",
-          "group": "navigation"
-        },
-        {
-          "command": "bella.logout",
-          "when": "view == bella.chat && bella.loggedIn",
-          "group": "navigation"
-        }
-      ]
-    },
     "configuration": {
       "title": "Bella",
       "properties": {
         "bella.apiUrl": {
           "type": "string",
           "default": "http://localhost:8080",
-          "description": "URL da API da Bella."
+          "description": "%config.apiUrl%"
         },
         "bella.orionUsersUrl": {
           "type": "string",
           "default": "http://localhost:8082",
-          "description": "URL do Orion Users."
+          "description": "%config.orionUsersUrl%"
         }
       }
     }

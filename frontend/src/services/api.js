@@ -145,7 +145,8 @@ export const apiService = {
         },
         body: JSON.stringify({
           conversationId: conversationId,
-          prompt: prompt
+          prompt: prompt,
+          source: 'WEB'
         })
       });
     } catch (error) {

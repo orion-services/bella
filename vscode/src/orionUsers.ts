@@ -1,4 +1,5 @@
 import { orionUsersUrl } from './config';
+import { t } from './i18n';
 import { BellaUser } from './session';
 
 export interface LoginResult {
@@ -48,7 +49,7 @@ async function postForm(path: string, fields: Record<string, string>): Promise<a
   });
   const data = await readBody(response);
   if (!response.ok) {
-    throw new Error(extractOrionError(data) || `Falha no login (${response.status})`);
+    throw new Error(extractOrionError(data) || t('auth.loginFailedStatus', response.status));
   }
   return data;
 }

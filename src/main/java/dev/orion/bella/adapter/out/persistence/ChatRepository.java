@@ -147,8 +147,10 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
      * @return a new, still unpopulated-with-common-fields message entity
      */
     private MessageEntity toEntity(Message message) {
-        if (message instanceof UserMessage) {
-            return new UserMessageEntity();
+        if (message instanceof UserMessage userMessage) {
+            UserMessageEntity entity = new UserMessageEntity();
+            entity.setSource(userMessage.getSource());
+            return entity;
         }
         AgentMessage agentMessage = (AgentMessage) message;
         AgentMessageEntity entity = new AgentMessageEntity();
@@ -197,9 +199,10 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
      * @return a new, still unpopulated-with-common-fields domain message
      */
     private Message toDomainMessage(MessageEntity messageEntity, User user) {
-        if (messageEntity instanceof UserMessageEntity) {
+        if (messageEntity instanceof UserMessageEntity userEntity) {
             UserMessage userMessage = new UserMessage();
             userMessage.setUser(user);
+            userMessage.setSource(userEntity.getSource());
             return userMessage;
         }
         AgentMessageEntity agentEntity = (AgentMessageEntity) messageEntity;

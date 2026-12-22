@@ -1,21 +1,22 @@
 import * as vscode from 'vscode';
+import { t } from './i18n';
 import { login, loginWith2FA, unvalidatedEmail } from './orionUsers';
 import { SessionStore } from './session';
 
 export async function loginWithDialogs(session: SessionStore): Promise<boolean> {
   const email = await vscode.window.showInputBox({
-    title: 'Bella: Entrar',
-    prompt: 'E-mail',
+    title: t('auth.loginTitle'),
+    prompt: t('auth.email'),
     ignoreFocusOut: true,
-    validateInput: (value) => (value.includes('@') ? undefined : 'Informe um e-mail válido.')
+    validateInput: (value) => (value.includes('@') ? undefined : t('auth.invalidEmail'))
   });
   if (!email) {
     return false;
   }
 
   const password = await vscode.window.showInputBox({
-    title: 'Bella: Entrar',
-    prompt: 'Senha',
+    title: t('auth.loginTitle'),
+    prompt: t('auth.password'),
     password: true,
     ignoreFocusOut: true
   });
@@ -27,10 +28,10 @@ export async function loginWithDialogs(session: SessionStore): Promise<boolean> 
     let result = await login(email.trim(), password);
     if (result.requires2FA) {
       const code = await vscode.window.showInputBox({
-        title: 'Bella: verificação em duas etapas',
-        prompt: 'Código de 6 dígitos',
+        title: t('auth.twoFactorTitle'),
+        prompt: t('auth.twoFactorCode'),
         ignoreFocusOut: true,
-        validateInput: (value) => (/^\d{6}$/.test(value) ? undefined : 'Informe o código de 6 dígitos.')
+        validateInput: (value) => (/^\d{6}$/.test(value) ? undefined : t('auth.invalidCode'))
       });
       if (!code) {
         return false;
@@ -38,18 +39,20 @@ export async function loginWithDialogs(session: SessionStore): Promise<boolean> 
       result = await loginWith2FA(email.trim(), code);
     }
     if (!result.token || !result.user) {
-      throw new Error('Não foi possível entrar. Verifique e-mail e senha.');
+      throw new Error(t('auth.loginFailed'));
     }
     if (unvalidatedEmail(result.user)) {
-      throw new Error('Confirme o e-mail da conta antes de entrar.');
+      throw new Error(t('auth.confirmEmail'));
     }
     await session.setToken(result.token);
     await session.setUser(result.user);
     await vscode.commands.executeCommand('setContext', 'bella.loggedIn', true);
-    vscode.window.showInformationMessage(`Bella: sessão iniciada${result.user.email ? ` (${result.user.email})` : ''}.`);
+    vscode.window.showInformationMessage(
+      result.user.email ? t('auth.sessionStartedAs', result.user.email) : t('auth.sessionStarted')
+    );
     return true;
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Falha no login.';
+    const message = error instanceof Error ? error.message : t('auth.loginFailure');
     vscode.window.showErrorMessage(`Bella: ${message}`);
     return false;
   }

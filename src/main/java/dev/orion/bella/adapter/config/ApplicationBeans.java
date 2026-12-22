@@ -69,7 +69,7 @@ public class ApplicationBeans {
     @Inject
     Repository chatRepository;
 
-    /** Port that reports whether the current turn activated a skill. */
+    /** Port that reports whether a skill took part in the current reply. */
     @Inject
     SkillActivation skillActivation;
 

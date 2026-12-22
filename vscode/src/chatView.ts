@@ -1,8 +1,12 @@
 import * as vscode from 'vscode';
+import { chatStrings, uiLocale } from './i18n';
 
 export interface ChatItem {
   role: 'user' | 'assistant';
   text: string;
+  sequence?: number;
+  copied?: boolean;
+  liked?: boolean;
 }
 
 export interface ConversationItem {
@@ -15,6 +19,7 @@ export type ChatViewMessage = {
   type: string;
   text?: string;
   id?: string;
+  sequence?: number;
 };
 
 export class ChatViewProvider implements vscode.WebviewViewProvider {
@@ -95,6 +100,22 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     this.postState();
   }
 
+  messageCount(): number {
+    return this.messages.length;
+  }
+
+  messageAt(sequence: number): ChatItem | undefined {
+    return this.messages.find((item, index) => (item.sequence ?? index) === sequence);
+  }
+
+  updateMessage(sequence: number, patch: Partial<ChatItem>): void {
+    this.messages = this.messages.map((item, index) => {
+      const itemSequence = item.sequence ?? index;
+      return itemSequence === sequence ? { ...item, ...patch } : item;
+    });
+    this.postState();
+  }
+
   focusInput(): void {
     this.view?.show?.(true);
     this.viewMode = 'chat';
@@ -117,7 +138,9 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       messages: this.messages,
       conversations: this.conversations,
       activeConversationId: this.activeConversationId,
-      viewMode: this.viewMode
+      viewMode: this.viewMode,
+      locale: uiLocale(),
+      strings: chatStrings()
     });
   }
 
@@ -127,8 +150,9 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     const katexStyle = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'media', 'katex', 'katex.min.css'));
     const katexScript = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'media', 'katex', 'katex.min.js'));
     const nonce = String(Date.now());
+    const strings = chatStrings();
     return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="${escapeHtml(uiLocale())}">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; style-src-attr 'unsafe-inline'; font-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
@@ -139,19 +163,32 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
 </head>
 <body>
   <header id="toolbar" hidden>
-    <button id="show-conversations" class="secondary" type="button">Conversas</button>
     <span id="conversation-title"></span>
   </header>
   <section id="conversation-list" hidden></section>
   <main id="messages"></main>
-  <button id="login" type="button">Entrar</button>
+  <div id="actions" class="actions" hidden>
+    <button id="attach-project" class="link-button" type="button">${escapeHtml(strings.attachProject)}</button>
+    <button id="show-conversations" class="link-button" type="button">${escapeHtml(strings.conversations)}</button>
+    <button id="new-conversation" class="link-button" type="button">${escapeHtml(strings.newConversation)}</button>
+    <button id="logout" class="link-button" type="button">${escapeHtml(strings.logout)}</button>
+  </div>
+  <button id="login" type="button">${escapeHtml(strings.login)}</button>
   <form id="composer" class="composer" hidden>
-    <textarea id="prompt" placeholder="Pergunte à Bella. \\project anexa o projeto." rows="3"></textarea>
-    <button id="send" type="button">Enviar</button>
+    <textarea id="prompt" placeholder="${escapeHtml(strings.placeholder)}" rows="3"></textarea>
+    <button id="send" type="button">${escapeHtml(strings.send)}</button>
   </form>
   <script nonce="${nonce}" src="${katexScript}"></script>
   <script nonce="${nonce}" src="${script}"></script>
 </body>
 </html>`;
   }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }

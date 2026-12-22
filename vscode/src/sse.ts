@@ -1,9 +1,11 @@
+import { t } from './i18n';
+
 export async function readSse(
   response: Response,
   onMessage: (chunk: string) => void
 ): Promise<void> {
   if (!response.body) {
-    throw new Error('A Bella devolveu uma resposta vazia.');
+    throw new Error(t('error.emptyResponse'));
   }
 
   const reader = response.body.getReader();

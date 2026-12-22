@@ -32,11 +32,6 @@ body {
   display: none;
 }
 
-#show-conversations {
-  align-self: center;
-  flex: 0 0 auto;
-}
-
 #conversation-title {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -107,6 +102,38 @@ body {
   margin-bottom: 4px;
   font-size: 11px;
   opacity: 0.75;
+}
+
+.message-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+button.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground));
+  background: transparent;
+  border-radius: 4px;
+}
+
+button.icon-button:hover:not(:disabled) {
+  background: var(--vscode-toolbar-hoverBackground, var(--vscode-list-hoverBackground));
+}
+
+button.icon-button[aria-pressed='true'] {
+  color: var(--vscode-button-background);
+}
+
+button.icon-button:disabled {
+  opacity: 0.85;
 }
 
 .bubble h1,
@@ -216,15 +243,45 @@ body {
 }
 
 #login[hidden],
-.composer[hidden] {
+.composer[hidden],
+.actions[hidden] {
   display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 0;
+  border-top: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+}
+
+button.link-button {
+  align-self: auto;
+  padding: 0;
+  color: var(--vscode-textLink-foreground);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+button.link-button:hover:not(:disabled) {
+  color: var(--vscode-textLink-activeForeground, var(--vscode-textLink-foreground));
+  text-decoration: underline;
+}
+
+button.link-button:disabled {
+  opacity: 0.5;
 }
 
 .composer {
   display: flex;
   gap: 6px;
   padding: 8px;
-  border-top: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
 }
 
 textarea {

@@ -21,6 +21,7 @@ import dev.orion.bella.adapter.out.ai.InMemorySkillActivation;
 import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.Chat;
+import dev.orion.bella.domain.model.MessageSource;
 import dev.orion.bella.domain.model.Classification;
 import dev.orion.bella.domain.model.Intention;
 import dev.orion.bella.domain.model.RagCorpus;
@@ -107,6 +108,7 @@ class ChatServiceTest {
         Chat chat = chatRepository.findLastByPhone("5511999999999").orElseThrow();
         assertEquals(1, chat.getUserMessages().size());
         assertEquals("oi", chat.getUserMessages().get(0).getMessage());
+        assertEquals(MessageSource.WHATSAPP, chat.getUserMessages().get(0).getSource());
     }
 
     /**
@@ -207,6 +209,39 @@ class ChatServiceTest {
         Chat chat = chatRepository.findLastByPhone("5511999999999").orElseThrow();
         assertTrue(chat.getAgentMessages().get(0).isSkillActivated());
         assertFalse(skillActivation.consume(chat.getId()));
+    }
+
+    /**
+     * Ensures a later teacher reply stays marked while the skill is still in context.
+     */
+    @Test
+    void chat_persistsSkillActivated_whenTheSkillRemainsInContext() {
+        teacherAgent.activateSkill = true;
+        chatService.chat("5511999999999", "qual a resposta?").collect().asList().await().indefinitely();
+        teacherAgent.activateSkill = false;
+
+        chatService.chat("5511999999999", "e o próximo passo?").collect().asList().await().indefinitely();
+
+        Chat chat = chatRepository.findLastByPhone("5511999999999").orElseThrow();
+        assertTrue(chat.getAgentMessages().get(0).isSkillActivated());
+        assertTrue(chat.getAgentMessages().get(1).isSkillActivated());
+    }
+
+    /**
+     * Ensures an administrative reply stays unmarked even when the skill is still in memory.
+     */
+    @Test
+    void chat_leavesSkillActivatedFalse_whenAdministrativeReplyFollowsSkillContext() {
+        teacherAgent.activateSkill = true;
+        chatService.chat("5511999999999", "qual a resposta?").collect().asList().await().indefinitely();
+        questionRouter.intent = Intention.COURSE;
+
+        chatService.chat("5511999999999", "quando é a prova?").collect().asList().await().indefinitely();
+
+        Chat chat = chatRepository.findLastByPhone("5511999999999").orElseThrow();
+        assertTrue(chat.getAgentMessages().get(0).isSkillActivated());
+        assertFalse(chat.getAgentMessages().get(1).isSkillActivated());
+        assertEquals(AgentKind.ADMINISTRATIVE, chat.getAgentMessages().get(1).getAgent());
     }
 
     /**

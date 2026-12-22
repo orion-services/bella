@@ -35,4 +35,15 @@ class MessageTest {
         assertEquals("AGENT", new AgentMessage().getType());
     }
 
+    /**
+     * Ensures a user message keeps the channel that produced it.
+     */
+    @Test
+    void source_roundTripsOnUserMessage() {
+        UserMessage message = new UserMessage();
+        message.setSource(MessageSource.VSCODE);
+
+        assertEquals(MessageSource.VSCODE, message.getSource());
+    }
+
 }

@@ -39,7 +39,8 @@ public class AgentMessage extends Message {
     private boolean liked;
 
     /**
-     * Whether this reply activated a skill during the turn. Starts false.
+     * Whether a skill took part in this reply, either by activation in the turn
+     * or because the skill was still in the conversation context. Starts false.
      */
     private boolean skillActivated;
 
@@ -106,18 +107,18 @@ public class AgentMessage extends Message {
     }
 
     /**
-     * Returns whether this reply activated a skill during the turn.
+     * Returns whether a skill took part in this reply.
      *
-     * @return {@code true} when a skill was activated
+     * @return {@code true} when a skill was activated or still in context
      */
     public boolean isSkillActivated() {
         return skillActivated;
     }
 
     /**
-     * Sets whether this reply activated a skill during the turn.
+     * Sets whether a skill took part in this reply.
      *
-     * @param skillActivated {@code true} when a skill was activated
+     * @param skillActivated {@code true} when a skill was activated or still in context
      */
     public void setSkillActivated(boolean skillActivated) {
         this.skillActivated = skillActivated;
