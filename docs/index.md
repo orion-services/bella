@@ -55,7 +55,7 @@ The website is a Vue 3 app with Vuetify. Sign-in uses [Orion Users](https://gith
 - **Vue 3**, Vuetify, and Vite for the student app
 - A Visual Studio Code extension with a chat in the editor sidebar
 - **PostgreSQL** with pgvector for retrieval, and **Redis** for the recent conversation window
-- OpenAI for chat (`gpt-6.3-astra` for the teacher, `gpt-6-luna` for the other services) and embeddings (`text-embedding-3-small`)
+- OpenAI for chat (`gpt-6-luna` for the teacher and the other services; the teacher uses the default chat model and the other services use the named `simple` model) and embeddings (`text-embedding-3-small`)
 - WhatsApp Cloud API, with Whisper for voice notes
 - Google Calendar, through an MCP server, for office hours
 
