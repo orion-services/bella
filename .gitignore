@@ -39,10 +39,19 @@ nb-configuration.xml
 # Local environment
 .env
 
+# Google Calendar OAuth client (professor account). The refresh token stays outside the repo.
+gcp-oauth.keys.json
+
 # Plugin directory
 /.quarkus/cli/plugins/
 # TLS Certificates
 .certs/
+
+# Jekyll documentation site
+docs/_site/
+docs/.jekyll-cache/
+docs/.jekyll-metadata
+docs/vendor/
 
 # Terraform
 infra/terraform/.terraform/

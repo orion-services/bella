@@ -106,7 +106,10 @@ const en = {
     sendConnection: 'Error sending message. Check your connection and try again.',
     copy: 'Copy reply',
     copied: 'Reply copied',
-    copyError: 'Could not copy the reply. Please try again.'
+    copyError: 'Could not copy the reply. Please try again.',
+    like: 'Like reply',
+    liked: 'Reply liked',
+    likeError: 'Could not save your like. Please try again.'
   },
   settings: {
     title: 'Settings',
@@ -259,7 +262,10 @@ const pt = {
     sendConnection: 'Não foi possível enviar a mensagem. Verifique a conexão e tente de novo.',
     copy: 'Copiar resposta',
     copied: 'Resposta copiada',
-    copyError: 'Não foi possível copiar a resposta. Tente de novo.'
+    copyError: 'Não foi possível copiar a resposta. Tente de novo.',
+    like: 'Curtir resposta',
+    liked: 'Resposta curtida',
+    likeError: 'Não foi possível salvar a curtida. Tente de novo.'
   },
   settings: {
     title: 'Configurações',

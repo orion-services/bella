@@ -15,16 +15,33 @@
  */
 package dev.orion.bella.adapter.config;
 
+import java.time.Clock;
+
 import dev.orion.bella.adapter.out.ai.AdministrativeAgent;
 import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.application.AssistantRouter;
+import dev.orion.bella.application.CancelMeetingService;
 import dev.orion.bella.application.ChatService;
+import dev.orion.bella.application.CheckAvailabilityService;
 import dev.orion.bella.application.ConversationService;
+import dev.orion.bella.application.FindMeetingsService;
 import dev.orion.bella.application.IngestService;
+import dev.orion.bella.application.RescheduleMeetingService;
+import dev.orion.bella.application.ScheduleMeetingService;
+import dev.orion.bella.application.SuggestMeetingSlotsService;
+import dev.orion.bella.domain.model.SchedulingRules;
+import dev.orion.bella.domain.port.in.CancelMeetingUseCase;
 import dev.orion.bella.domain.port.in.ChatUseCase;
+import dev.orion.bella.domain.port.in.CheckAvailabilityUseCase;
 import dev.orion.bella.domain.port.in.ConversationUseCase;
+import dev.orion.bella.domain.port.in.FindMeetingsUseCase;
 import dev.orion.bella.domain.port.in.IngestDocumentsPort;
+import dev.orion.bella.domain.port.in.RescheduleMeetingUseCase;
 import dev.orion.bella.domain.port.in.RouterUseCase;
+import dev.orion.bella.domain.port.in.ScheduleMeetingUseCase;
+import dev.orion.bella.domain.port.in.SuggestMeetingSlotsUseCase;
+import dev.orion.bella.domain.port.out.CalendarPort;
+import dev.orion.bella.domain.port.out.CurrentStudent;
 import dev.orion.bella.domain.port.out.EmbeddingRepository;
 import dev.orion.bella.domain.port.out.IngestPort;
 import dev.orion.bella.domain.port.out.QuestionRouter;
@@ -92,6 +109,18 @@ public class ApplicationBeans {
     @ConfigProperty(name = "chat.inactivity-threshold-minutes", defaultValue = "30")
     long chatInactivityThresholdMinutes;
 
+    /** Active calendar provider, selected by {@code scheduling.calendar-provider}. */
+    @Inject
+    CalendarPort calendarPort;
+
+    /** Typed scheduling configuration, mapped into {@link SchedulingRules} for the use cases. */
+    @Inject
+    SchedulingConfig schedulingConfig;
+
+    /** Student of the conversation that is running the current scheduling tool. */
+    @Inject
+    CurrentStudent currentStudent;
+
     /**
      * Produces the {@link ChatUseCase} bean backed by a plain {@link ChatService}.
      *
@@ -118,7 +147,7 @@ public class ApplicationBeans {
 
     private RouterUseCase routerUseCase() {
         return new AssistantRouter(embeddingRepository, teacherAgent, administrativeAgent, questionRouter,
-                ragMaxResults, ragMinScore);
+                chatRepository, ragMaxResults, ragMinScore);
     }
 
     /**
@@ -130,6 +159,84 @@ public class ApplicationBeans {
     @ApplicationScoped
     public IngestDocumentsPort ingestDocumentsPort() {
         return new IngestService(ingestPort, webScraperPort);
+    }
+
+    /**
+     * Produces the {@link CheckAvailabilityUseCase} bean. Not offered to the model.
+     *
+     * @return the availability use case
+     */
+    @Produces
+    @ApplicationScoped
+    public CheckAvailabilityUseCase checkAvailabilityUseCase() {
+        return new CheckAvailabilityService(calendarPort, schedulingRules(), clock());
+    }
+
+    /**
+     * Produces the {@link SuggestMeetingSlotsUseCase} bean.
+     *
+     * @return the slot suggestion use case
+     */
+    @Produces
+    @ApplicationScoped
+    public SuggestMeetingSlotsUseCase suggestMeetingSlotsUseCase() {
+        return new SuggestMeetingSlotsService(calendarPort, schedulingRules(), clock());
+    }
+
+    /**
+     * Produces the {@link ScheduleMeetingUseCase} bean.
+     *
+     * @return the booking use case
+     */
+    @Produces
+    @ApplicationScoped
+    public ScheduleMeetingUseCase scheduleMeetingUseCase() {
+        return new ScheduleMeetingService(calendarPort, schedulingRules(), clock(), student());
+    }
+
+    /**
+     * Produces the {@link FindMeetingsUseCase} bean.
+     *
+     * @return the meeting search use case
+     */
+    @Produces
+    @ApplicationScoped
+    public FindMeetingsUseCase findMeetingsUseCase() {
+        return new FindMeetingsService(calendarPort, schedulingRules(), clock(), student());
+    }
+
+    /**
+     * Produces the {@link RescheduleMeetingUseCase} bean.
+     *
+     * @return the reschedule use case
+     */
+    @Produces
+    @ApplicationScoped
+    public RescheduleMeetingUseCase rescheduleMeetingUseCase() {
+        return new RescheduleMeetingService(calendarPort, schedulingRules(), clock(), student());
+    }
+
+    /**
+     * Produces the {@link CancelMeetingUseCase} bean.
+     *
+     * @return the cancellation use case
+     */
+    @Produces
+    @ApplicationScoped
+    public CancelMeetingUseCase cancelMeetingUseCase() {
+        return new CancelMeetingService(calendarPort, schedulingRules(), clock(), student());
+    }
+
+    private SchedulingRules schedulingRules() {
+        return SchedulingRulesFactory.create(schedulingConfig);
+    }
+
+    private Clock clock() {
+        return Clock.system(schedulingRules().getTimezone());
+    }
+
+    private CurrentStudent student() {
+        return currentStudent == null ? CurrentStudent.none() : currentStudent;
     }
 
 }

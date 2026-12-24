@@ -1,0 +1,19 @@
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+  const nodes = [];
+  document.querySelectorAll("pre code").forEach((code) => {
+    const text = code.textContent.replace(/^\n/, "").replace(/\s+$/, "");
+    if (!text.startsWith("flowchart ")) return;
+    const div = document.createElement("div");
+    div.className = "mermaid";
+    div.textContent = text;
+    const block = code.closest(".highlighter-rouge") || code.closest("pre");
+    block.replaceWith(div);
+    nodes.push(div);
+  });
+
+  if (!nodes.length) return;
+  mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
+  mermaid.run({ nodes });
+</script>

@@ -34,6 +34,11 @@ public class AgentMessage extends Message {
     private boolean copied;
 
     /**
+     * Whether the student liked this reply. Starts false.
+     */
+    private boolean liked;
+
+    /**
      * Whether this reply activated a skill during the turn. Starts false.
      */
     private boolean skillActivated;
@@ -80,6 +85,24 @@ public class AgentMessage extends Message {
      */
     public void setCopied(boolean copied) {
         this.copied = copied;
+    }
+
+    /**
+     * Returns whether this reply was liked by the student.
+     *
+     * @return {@code true} when the reply was liked
+     */
+    public boolean isLiked() {
+        return liked;
+    }
+
+    /**
+     * Sets whether this reply was liked by the student.
+     *
+     * @param liked {@code true} when the reply was liked
+     */
+    public void setLiked(boolean liked) {
+        this.liked = liked;
     }
 
     /**

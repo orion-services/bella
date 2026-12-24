@@ -9,6 +9,18 @@
         icon
         variant="text"
         size="small"
+        :color="liked ? 'primary' : undefined"
+        :disabled="liked"
+        :class="{ 'like-button--liked': liked }"
+        :aria-label="liked ? $t('chat.liked') : $t('chat.like')"
+        @click="$emit('like')"
+      >
+        <v-icon aria-hidden="true">{{ liked ? 'mdi-thumb-up' : 'mdi-thumb-up-outline' }}</v-icon>
+      </v-btn>
+      <v-btn
+        icon
+        variant="text"
+        size="small"
         :aria-label="copied ? $t('chat.copied') : $t('chat.copy')"
         @click="$emit('copy')"
       >
@@ -23,7 +35,17 @@ import { marked } from 'marked';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
 
+const baseRenderer = new marked.Renderer();
+
 marked.use({
+  renderer: {
+    // Every link in an answer (including the "Fonte:" URL) opens in a new tab.
+    link(href, title, text) {
+      return baseRenderer
+        .link(href, title, text)
+        .replace(/^<a /, '<a target="_blank" rel="noopener noreferrer" ');
+    }
+  },
   breaks: true,
   gfm: true,
   highlight: function(code, lang) {
@@ -47,12 +69,16 @@ export default {
       type: Boolean,
       default: false
     },
+    liked: {
+      type: Boolean,
+      default: false
+    },
     showCopy: {
       type: Boolean,
       default: false
     }
   },
-  emits: ['copy'],
+  emits: ['copy', 'like'],
   computed: {
     renderedHtml() {
       return this.renderMarkdown(this.content);
@@ -137,6 +163,10 @@ export default {
   display: flex;
   justify-content: flex-end;
   padding: 0 0.25rem;
+}
+
+.like-button--liked.v-btn--disabled {
+  opacity: 0.85;
 }
 
 .markdown-content {

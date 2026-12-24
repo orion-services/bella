@@ -98,6 +98,59 @@ class ConversationServiceTest {
     }
 
     /**
+     * Ensures liking an agent reply sets the flag and keeps the reply text and agent.
+     */
+    @Test
+    void markAgentMessageLiked_setsFlagAndKeepsReply() {
+        Chat chat = ownedChat();
+
+        service.markAgentMessageLiked(chat.getId(), "hash", 1);
+        service.markAgentMessageLiked(chat.getId(), "hash", 1);
+
+        Chat stored = repository.findConversationById(chat.getId()).orElseThrow();
+        assertEquals("pergunta", stored.getMessages().get(0).getMessage());
+        AgentMessage reply = (AgentMessage) stored.getMessages().get(1);
+        assertTrue(reply.isLiked());
+        assertEquals("resposta", reply.getMessage());
+        assertEquals(AgentKind.ADMINISTRATIVE, reply.getAgent());
+    }
+
+    /**
+     * Ensures a user message cannot be marked as liked.
+     */
+    @Test
+    void markAgentMessageLiked_rejectsUserMessage() {
+        Chat chat = ownedChat();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.markAgentMessageLiked(chat.getId(), "hash", 0));
+        assertTrue(repository.findConversationById(chat.getId()).orElseThrow()
+                .getAgentMessages().stream().noneMatch(AgentMessage::isLiked));
+    }
+
+    /**
+     * Ensures a missing sequence is rejected when liking a message.
+     */
+    @Test
+    void markAgentMessageLiked_rejectsUnknownSequence() {
+        Chat chat = ownedChat();
+
+        assertThrows(java.util.NoSuchElementException.class,
+                () -> service.markAgentMessageLiked(chat.getId(), "hash", 5));
+    }
+
+    /**
+     * Ensures another user cannot like a reply in a conversation they do not own.
+     */
+    @Test
+    void markAgentMessageLiked_rejectsOtherOwner() {
+        Chat chat = ownedChat();
+
+        assertThrows(SecurityException.class,
+                () -> service.markAgentMessageLiked(chat.getId(), "outro", 1));
+    }
+
+    /**
      * Ensures a web reply stays unmarked when the turn did not activate a skill.
      */
     @Test

@@ -1,0 +1,86 @@
+# Textos que o modelo vê nas ferramentas de atendimento da Bella.
+# Cada bloco começa com [nome] ou [nome.parametro].
+# As linhas de um bloco são unidas com um espaço.
+# Linhas em branco e linhas que começam com # são ignoradas.
+
+[suggest_meeting_slots]
+Lista horários livres de atendimento on-line com o professor.
+Chame antes de marcar ou remarcar, e antes de qualquer frase ao estudante.
+Não peça e-mail ao estudante e não espere um e-mail para esta chamada.
+Copie para o estudante a tabela markdown devolvida, sem reescrever as linhas.
+Feche com "Qual opção você escolhe?". Não pergunte "qual horário".
+Não mencione duração nem fuso horário. Espere a escolha. Não invente horários.
+As reuniões são só on-line, sextas, 60 minutos, entre 15:00 e 17:00
+no fuso America/Sao_Paulo, se o horário estiver livre. Esses limites são seus; não os repita ao estudante.
+O convite do Google Calendar usa o e-mail da conta. Não pergunte outro endereço.
+
+[suggest_meeting_slots.fromDate]
+Data inicial inclusiva AAAA-MM-DD, ou vazio para começar hoje.
+
+[suggest_meeting_slots.toDate]
+Data final inclusiva AAAA-MM-DD, ou vazio para a janela configurada.
+
+[suggest_meeting_slots.excludeEventId]
+ID do evento que está sendo remarcado, ou vazio para um atendimento novo.
+
+[schedule_meeting]
+Marca um atendimento on-line no horário que o estudante escolheu entre as opções
+de suggest_meeting_slots. Sempre cria um Google Meet.
+Não use um horário que a sugestão não devolveu.
+Deixe attendeeEmails vazio. O convite vai para o e-mail da conta do estudante.
+Não invente endereço e não use um e-mail que ele tenha digitado.
+No WhatsApp, sem e-mail na conta, a lista fica vazia: o telefone identifica o estudante.
+
+[schedule_meeting.startDateTime]
+Início AAAA-MM-DDTHH:mm devolvido por suggest_meeting_slots.
+
+[schedule_meeting.title]
+Deixe vazio. O título gravado é sempre Horário de Atendimento ao Estudante. Não inclua o nome do estudante.
+
+[schedule_meeting.attendeeEmails]
+Deixe vazio. O convite do Google Calendar usa o e-mail da conta.
+Não preencha com um endereço pedido ao estudante.
+
+[schedule_meeting.notes]
+Assunto que o estudante quis adiantar, ou vazio.
+
+[find_meetings]
+Localiza atendimentos futuros deste estudante, em qualquer conversa,
+para remarcar ou cancelar sem o estudante saber o id.
+Não peça e-mail. A conta ou o telefone já identificam o estudante.
+
+[find_meetings.attendeeEmail]
+Deixe vazio. O e-mail da conta já identifica o estudante. Não use este filtro.
+
+[find_meetings.fromDate]
+Data inicial inclusiva AAAA-MM-DD, ou vazio.
+
+[find_meetings.toDate]
+Data final inclusiva AAAA-MM-DD, ou vazio.
+
+[find_meetings.titleQuery]
+Trecho do título, ou vazio.
+
+[reschedule_meeting]
+Remarca um atendimento que a Bella marcou. O link do Google Meet permanece.
+O novo início tem de vir de suggest_meeting_slots, passando o id em excludeEventId.
+Se a reunião tiver o e-mail da conta, o convite do Google Calendar é atualizado nesse endereço.
+
+[reschedule_meeting.eventId]
+ID obtido em find_meetings ou schedule_meeting.
+
+[reschedule_meeting.newStartDateTime]
+Novo início AAAA-MM-DDTHH:mm devolvido por suggest_meeting_slots.
+
+[cancel_meeting]
+Cancela um atendimento que a Bella marcou. confirmedByUser só pode ser true
+depois que o estudante confirmar, já sabendo o título e o horário.
+
+[cancel_meeting.eventId]
+ID obtido em find_meetings ou schedule_meeting.
+
+[cancel_meeting.reason]
+Motivo, ou vazio.
+
+[cancel_meeting.confirmedByUser]
+true somente depois da confirmação explícita do estudante.

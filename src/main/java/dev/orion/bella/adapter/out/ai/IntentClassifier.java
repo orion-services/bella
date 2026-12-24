@@ -33,10 +33,11 @@ import jakarta.enterprise.context.ApplicationScoped;
 public interface IntentClassifier {
 
     /**
-     * Classifies a student message as {@code COURSE} or {@code DISCIPLINE}.
+     * Classifies a student message as {@code COURSE} or {@code DISCIPLINE} and
+     * rewrites it into a standalone search query.
      *
-     * @param question the raw student message
-     * @return the single-word label produced by the model
+     * @param question the student message, possibly prefixed with the previous turn
+     * @return two lines: the label, then the search query
      */
     @SystemMessage(fromResource = "/prompts/router.md")
     @UserMessage("{question}")

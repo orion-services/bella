@@ -16,7 +16,10 @@
 package dev.orion.bella.adapter.out.ai;
 
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import dev.orion.bella.domain.model.Classification;
 import dev.orion.bella.domain.model.Intention;
 import dev.orion.bella.domain.port.out.QuestionRouter;
 import io.quarkus.logging.Log;
@@ -32,12 +35,19 @@ import jakarta.inject.Inject;
 @ApplicationScoped
 public class LlmQuestionRouter implements QuestionRouter {
 
+    /**
+     * First line of the model output: an optional fence or punctuation, the label,
+     * then an optional same-line query.
+     */
+    private static final Pattern LABEL_LINE = Pattern.compile(
+            "(?i)^[^A-Za-z]*(COURSE|DISCIPLINE)\\b[:\\s,.;-]*(.*)$");
+
     private final IntentClassifier intentClassifier;
 
     /**
      * Creates the router with the stateless classifier.
      *
-     * @param intentClassifier AI service that returns {@code COURSE} or {@code DISCIPLINE}
+     * @param intentClassifier AI service that returns the label and a search query
      */
     @Inject
     public LlmQuestionRouter(IntentClassifier intentClassifier) {
@@ -48,35 +58,64 @@ public class LlmQuestionRouter implements QuestionRouter {
      * {@inheritDoc}
      */
     @Override
-    public Intention classify(String question) {
+    public Classification classify(String question) {
         if (question == null || question.isBlank()) {
-            return Intention.DISCIPLINE;
+            return new Classification(Intention.DISCIPLINE, "");
         }
         try {
-            Intention intent = parse(intentClassifier.classify(question));
-            Log.info("Question routed to " + intent);
-            return intent;
+            Classification classification = parse(intentClassifier.classify(question));
+            Log.info("Question routed to " + classification.getIntention()
+                    + (classification.getSearchQuery().isBlank()
+                            ? ""
+                            : " with query \"" + classification.getSearchQuery() + "\""));
+            return classification;
         } catch (RuntimeException e) {
             Log.warn("Question routing failed; falling back to the teacher agent", e);
-            return Intention.DISCIPLINE;
+            return new Classification(Intention.DISCIPLINE, "");
         }
     }
 
     /**
-     * Maps the model output to an intent. Anything other than a reply that
-     * starts with {@code COURSE} stays with the teacher agent.
+     * Maps the model output to an intent and a search query.
+     *
+     * <p>The first line carries the label. A second line is the standalone query.
+     * When the model puts the query on the same line as the label, that remainder
+     * is used. A missing or blank query leaves retrieval on the student message.
+     * Anything that does not start with {@code COURSE} stays with the teacher agent.</p>
      *
      * @param raw the classifier output, possibly with extra whitespace
-     * @return the parsed intent
+     * @return the parsed classification
      */
-    static Intention parse(String raw) {
-        if (raw == null) {
-            return Intention.DISCIPLINE;
+    static Classification parse(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return new Classification(Intention.DISCIPLINE, "");
         }
-        String token = raw.trim().toUpperCase(Locale.ROOT);
-        if (token.startsWith("COURSE")) {
-            return Intention.COURSE;
+        String text = unwrapFence(raw.trim());
+        String[] lines = text.split("\\R", 2);
+        String firstLine = lines[0].trim();
+        Matcher label = LABEL_LINE.matcher(firstLine);
+        boolean labeled = label.matches();
+        Intention intention = labeled && label.group(1).toUpperCase(Locale.ROOT).equals("COURSE")
+                ? Intention.COURSE
+                : Intention.DISCIPLINE;
+        String query = lines.length > 1 ? lines[1] : "";
+        if (query.isBlank() && labeled) {
+            query = label.group(2);
         }
-        return Intention.DISCIPLINE;
+        return new Classification(intention, query.replaceAll("\\s+", " "));
+    }
+
+    /**
+     * Drops a single surrounding Markdown fence, which some models add around a short answer.
+     *
+     * @param text the trimmed model output
+     * @return the text inside the fence, or the original text
+     */
+    private static String unwrapFence(String text) {
+        if (!text.startsWith("```")) {
+            return text;
+        }
+        String withoutOpen = text.replaceFirst("^```[A-Za-z]*\\R?", "");
+        return withoutOpen.replaceFirst("\\R?```\\s*$", "").trim();
     }
 }

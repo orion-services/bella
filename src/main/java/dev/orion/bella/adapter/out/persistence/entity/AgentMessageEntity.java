@@ -43,6 +43,12 @@ public class AgentMessageEntity extends MessageEntity {
     private boolean copied;
 
     /**
+     * Whether the reply was liked by the student.
+     */
+    @Column(name = "liked", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean liked;
+
+    /**
      * Whether the reply activated a skill during the turn.
      */
     @Column(name = "skill_activated", nullable = false, columnDefinition = "boolean not null default false")
@@ -71,6 +77,24 @@ public class AgentMessageEntity extends MessageEntity {
      */
     public void setCopied(boolean copied) {
         this.copied = copied;
+    }
+
+    /**
+     * Returns whether the reply was liked by the student.
+     *
+     * @return {@code true} when the reply was liked
+     */
+    public boolean isLiked() {
+        return liked;
+    }
+
+    /**
+     * Sets whether the reply was liked by the student.
+     *
+     * @param liked {@code true} when the reply was liked
+     */
+    public void setLiked(boolean liked) {
+        this.liked = liked;
     }
 
     /**

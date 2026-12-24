@@ -72,6 +72,19 @@ services:
       # Required in prod: chat model (gpt-6-luna), embeddings (text-embedding-3-small)
       # and WhatsApp audio transcription (Whisper).
       OPENAI_API_KEY: ${OPENAI_API_KEY:?set OPENAI_API_KEY in .env}
+      # Overrides the npx command from application.properties. The binary is on PATH
+      # after the image installs @cocal/google-calendar-mcp.
+      QUARKUS_LANGCHAIN4J_MCP_GOOGLE_CALENDAR_COMMAND: google-calendar-mcp
+      GOOGLE_OAUTH_CREDENTIALS: /secrets/gcp-oauth.keys.json
+      GOOGLE_CALENDAR_MCP_TOKEN_PATH: /secrets/google-calendar-mcp-token.json
+    volumes:
+      # Absolute path: CI runs compose from the runner checkout, not /opt/bella.
+      #
+      # Mount the whole directory, not the two files individually. The Google
+      # Calendar MCP server refreshes the token with a write-then-rename, and
+      # Linux refuses to rename onto a single-file bind mount. The process runs
+      # as uid 1001, so that user must be able to read and write this directory.
+      - /opt/bella/secrets:/secrets
     depends_on:
       postgres:
         condition: service_healthy

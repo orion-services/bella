@@ -59,6 +59,27 @@ RUN ./mvnw package -DskipTests=true -DskipITs=true -DskipFrontend=true
 FROM eclipse-temurin:25-jre
 WORKDIR /work
 
+# Google Calendar access is a stdio child process (@cocal/google-calendar-mcp).
+ARG NODE_VERSION=20.19.5
+ARG GOOGLE_CALENDAR_MCP_VERSION=2.7.0
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends curl ca-certificates; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+      amd64) node_arch="x64" ;; \
+      arm64) node_arch="arm64" ;; \
+      *) echo "unsupported architecture: $arch" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.gz" -o /tmp/node.tar.gz; \
+    tar -xzf /tmp/node.tar.gz -C /usr/local --strip-components=1; \
+    rm /tmp/node.tar.gz; \
+    npm install -g "@cocal/google-calendar-mcp@${GOOGLE_CALENDAR_MCP_VERSION}"; \
+    command -v google-calendar-mcp; \
+    apt-get purge -y curl; \
+    apt-get autoremove -y; \
+    rm -rf /var/lib/apt/lists/*
+
 RUN useradd -u 1001 -m jvm && chown -R jvm:jvm /work
 
 COPY --from=jvm-build --chown=jvm:jvm /build/target/quarkus-app/lib/ /work/lib/

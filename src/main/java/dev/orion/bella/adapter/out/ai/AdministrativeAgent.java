@@ -37,14 +37,16 @@ public interface AdministrativeAgent {
      * Streams a reply grounded in institutional documents.
      * {@link PromptInjectionGuard} runs before the model.
      *
-     * @param memoryId same conversation id used by {@link TeacherAgent}, so follow-up
-     *                 turns stay in one memory
-     * @param context  passages retrieved from the course corpus (may be empty)
-     * @param prompt   the student message
+     * @param memoryId    same conversation id used by {@link TeacherAgent}, so follow-up
+     *                    turns stay in one memory
+     * @param currentDate today's date (and weekday), in Brazil's timezone, so the model can
+     *                    resolve relative references like "próximo semestre" or "essa semana"
+     * @param context     passages retrieved from the course corpus (may be empty)
+     * @param prompt      the student message
      * @return a multi that emits the response chunks
      */
     @SystemMessage(fromResource = "/prompts/administrative.md")
-    @UserMessage("Contexto: {context}\n\nMensagem do estudante: {prompt}")
+    @UserMessage("Data atual: {currentDate}\n\nContexto: {context}\n\nMensagem do estudante: {prompt}")
     @InputGuardrails(PromptInjectionGuard.class)
-    Multi<String> answer(@MemoryId String memoryId, String context, String prompt);
+    Multi<String> answer(@MemoryId String memoryId, String currentDate, String context, String prompt);
 }
