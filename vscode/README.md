@@ -1,0 +1,89 @@
+# Bella
+
+Bella is the virtual assistant of professor Rodrigo Prestes Machado, in the Sistemas para Internet program at IFRS, Porto Alegre campus. This extension opens her chat in the Visual Studio Code sidebar, so students can study without leaving the editor.
+
+She currently covers Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas. She explains concepts and helps students reason through errors. For graded work, she guides the reasoning and does not hand over a finished solution.
+
+![Bella chat in the VS Code secondary sidebar](media/screenshots/chat.png)
+
+## Features
+
+- Chat in the secondary sidebar, with streamed Markdown replies, tables, links, and LaTeX
+- Sign-in with [Orion Users](https://github.com/orion-services/users): email, password, and a six-digit code when the account uses two-factor authentication
+- The same conversations shown on the Bella website
+- Optional project attach: when Bella needs to see the code, send `\project` or run **Bella: Attach project**
+
+## Requirements
+
+- Visual Studio Code 1.106 or newer
+- A Bella account created on the website. Registration, Google sign-in, and password recovery stay on the website
+- Access to the Bella API and to Orion Users. The extension defaults to a local development server. Point the settings below at the course server when that server is available
+
+## Install
+
+Until the extension is published, install a packaged `.vsix`:
+
+1. Build or obtain `bella-vscode-0.1.0.vsix`.
+2. In VS Code, open the Command Palette and run **Extensions: Install from VSIX...**.
+3. Reload the window if asked.
+
+After publication, search for **Bella** by publisher **orion-services** in the Visual Studio Marketplace or on [Open VSX](https://open-vsx.org).
+
+## Getting started
+
+1. Open the Bella view on the secondary sidebar.
+2. Choose **Sign in** and enter the account email and password. If the account requires two-factor authentication, enter the six-digit code.
+3. Open an existing conversation or start a new one.
+4. Type a question and send it.
+
+**Bella: Ask** focuses the chat box. **Bella: New conversation** starts a fresh conversation. **Bella: Sign out** clears the stored session.
+
+## Attach the open project
+
+When Bella needs to see the code, she asks the student to send `\project`. **Bella: Attach project** puts `\project` in the chat box. Sending that message reads the open folder and attaches a snapshot on that turn only. The stored conversation keeps the typed prompt, not the project files.
+
+The snapshot includes text files used in the three courses, including `.tex`, unsaved editor buffers, and the active file path. It skips `.git`, `node_modules`, `target`, `dist`, `build`, binaries, and secret files such as `.env`. Large projects are truncated.
+
+Open the project folder before using `\project`. The extension reads the first workspace folder.
+
+## Settings
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `bella.apiUrl` | `http://localhost:8080` | Bella API URL |
+| `bella.orionUsersUrl` | `http://localhost:8082` | Orion Users URL |
+
+These defaults match local development. They do not point at a public course server yet. When that server is available, set both URLs in Settings. In production, Orion Users is typically served under the same host as Bella, at `/orion-users`.
+
+## Privacy
+
+- The Orion Users JWT is stored in VS Code secret storage and sent on later Bella requests.
+- Chat messages, conversation history, likes, and copies go to the Bella API configured in `bella.apiUrl`.
+- `\project` sends a snapshot of text files from the open folder to that same API. The snapshot is used for that turn. The stored conversation keeps the typed prompt, not the project files.
+- The extension does not collect telemetry.
+
+## Limitations
+
+- The extension does not register accounts, offer Google sign-in, or recover passwords.
+- `\project` uses the first workspace folder only.
+- Large snapshots are truncated: at most 80 files, 40,000 characters per file, and 120,000 characters in total.
+
+## Development
+
+1. Start Bella (`./mvnw quarkus:dev`) and Orion Users.
+2. In `vscode/`, run `npm install` and `npm run compile`.
+3. Open the `vscode` folder and launch the Extension Development Host.
+4. If needed, set `bella.apiUrl` and `bella.orionUsersUrl`.
+
+To package a `.vsix` without publishing:
+
+```shell
+npm install
+npm run package
+```
+
+The same package can be published later to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher, store tokens, and a public course server URL.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

@@ -6,13 +6,31 @@
   "publisher": "orion-services",
   "icon": "media/bella.png",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orion-services/bella.git",
+    "directory": "vscode"
+  },
+  "homepage": "https://github.com/orion-services/bella/blob/main/vscode/README.md",
+  "bugs": {
+    "url": "https://github.com/orion-services/bella/issues"
+  },
+  "keywords": [
+    "Bella",
+    "IFRS",
+    "tutor",
+    "education",
+    "VS Code"
+  ],
   "engines": {
     "vscode": "^1.106.0"
   },
   "categories": [
     "Education",
+    "Chat",
     "Other"
   ],
+  "qna": "marketplace",
   "activationEvents": [
     "onView:bella.chat",
     "onCommand:bella.login",
@@ -79,7 +97,9 @@
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./ && node ./scripts/copy-katex.js",
-    "watch": "tsc -watch -p ./"
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package",
+    "package:ovsx": "vsce package"
   },
   "dependencies": {
     "katex": "^0.19.1"
@@ -87,6 +107,8 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@types/vscode": "^1.106.0",
+    "@vscode/vsce": "^3.6.2",
+    "ovsx": "^0.10.6",
     "typescript": "^5.7.2"
   }
 }

@@ -6,6 +6,6 @@
   "command.ask.title": "Bella: Ask",
   "command.newConversation.title": "Bella: New conversation",
   "command.attachProject.title": "Bella: Attach project",
-  "config.apiUrl": "Bella API URL.",
-  "config.orionUsersUrl": "Orion Users URL."
+  "config.apiUrl": "Bella API URL. The default is http://localhost:8080. Change it when the course server is available.",
+  "config.orionUsersUrl": "Orion Users URL. The default is http://localhost:8082. Change it when the course server is available."
 }

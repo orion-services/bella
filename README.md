@@ -38,7 +38,7 @@ flowchart LR
   router --> admin
 ```
 
-The website is a Vue 3 app with Vuetify. The VS Code extension has its own chat in the editor sidebar. Sign in uses [Orion Users](https://github.com/orion-services/users), with email and password, Google, and two factor authentication. The server is Quarkus.
+The website is a Vue 3 app with Vuetify. The VS Code extension has its own chat in the editor sidebar. Students can package it from [`vscode/`](vscode/README.md) until it is published on the Visual Studio Marketplace and Open VSX. Sign in uses [Orion Users](https://github.com/orion-services/users), with email and password, Google, and two factor authentication. The server is Quarkus.
 
 <p align="center">
   <img src="docs/screenshots/login.png" width="220" alt="Sign in" />
