@@ -17,8 +17,6 @@ package dev.orion.bella.adapter.config;
 
 import java.time.Clock;
 
-import dev.orion.bella.adapter.out.ai.AdministrativeAgent;
-import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.application.AssistantRouter;
 import dev.orion.bella.application.CancelMeetingService;
 import dev.orion.bella.application.ChatService;
@@ -28,25 +26,35 @@ import dev.orion.bella.application.FindMeetingsService;
 import dev.orion.bella.application.IngestService;
 import dev.orion.bella.application.RescheduleMeetingService;
 import dev.orion.bella.application.ScheduleMeetingService;
+import dev.orion.bella.application.ResolveAuthenticatedUserService;
 import dev.orion.bella.application.SuggestMeetingSlotsService;
+import dev.orion.bella.application.WhatsAppMessageService;
 import dev.orion.bella.domain.model.SchedulingRules;
 import dev.orion.bella.domain.port.in.CancelMeetingUseCase;
 import dev.orion.bella.domain.port.in.ChatUseCase;
 import dev.orion.bella.domain.port.in.CheckAvailabilityUseCase;
 import dev.orion.bella.domain.port.in.ConversationUseCase;
 import dev.orion.bella.domain.port.in.FindMeetingsUseCase;
+import dev.orion.bella.domain.port.in.HandleWhatsAppMessageUseCase;
 import dev.orion.bella.domain.port.in.IngestDocumentsPort;
 import dev.orion.bella.domain.port.in.RescheduleMeetingUseCase;
+import dev.orion.bella.domain.port.in.ResolveAuthenticatedUserUseCase;
 import dev.orion.bella.domain.port.in.RouterUseCase;
 import dev.orion.bella.domain.port.in.ScheduleMeetingUseCase;
 import dev.orion.bella.domain.port.in.SuggestMeetingSlotsUseCase;
+import dev.orion.bella.domain.port.out.AdministrativeAssistant;
+import dev.orion.bella.domain.port.out.AuthPort;
 import dev.orion.bella.domain.port.out.CalendarPort;
 import dev.orion.bella.domain.port.out.CurrentStudent;
 import dev.orion.bella.domain.port.out.EmbeddingRepository;
 import dev.orion.bella.domain.port.out.IngestPort;
+import dev.orion.bella.domain.port.out.MediaDownloaderPort;
+import dev.orion.bella.domain.port.out.MessageSenderPort;
 import dev.orion.bella.domain.port.out.QuestionRouter;
 import dev.orion.bella.domain.port.out.Repository;
 import dev.orion.bella.domain.port.out.SkillActivation;
+import dev.orion.bella.domain.port.out.SpeechToTextPort;
+import dev.orion.bella.domain.port.out.TeacherAssistant;
 import dev.orion.bella.domain.port.out.WebScraperPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
@@ -85,13 +93,29 @@ public class ApplicationBeans {
     @Inject
     WebScraperPort webScraperPort;
 
-    /** LangChain4j AI service that streams programming replies grounded in RAG context. */
+    /** Port that streams programming replies grounded in RAG context. */
     @Inject
-    TeacherAgent teacherAgent;
+    TeacherAssistant teacherAssistant;
 
-    /** LangChain4j AI service that streams administrative course replies. */
+    /** Port that streams administrative course replies. */
     @Inject
-    AdministrativeAgent administrativeAgent;
+    AdministrativeAssistant administrativeAssistant;
+
+    /** Port that resolves the authenticated web user from a JWT. */
+    @Inject
+    AuthPort authPort;
+
+    /** Port used to send WhatsApp replies. */
+    @Inject
+    MessageSenderPort messageSenderPort;
+
+    /** Port used to download WhatsApp media. */
+    @Inject
+    MediaDownloaderPort mediaDownloaderPort;
+
+    /** Port used to transcribe WhatsApp voice notes. */
+    @Inject
+    SpeechToTextPort speechToTextPort;
 
     /** Classifies a message as programming or administrative before retrieval. */
     @Inject
@@ -145,8 +169,30 @@ public class ApplicationBeans {
         return new ConversationService(chatRepository, routerUseCase(), skillActivation);
     }
 
+    /**
+     * Produces the {@link ResolveAuthenticatedUserUseCase} bean.
+     *
+     * @return the authenticated-user use case
+     */
+    @Produces
+    @ApplicationScoped
+    public ResolveAuthenticatedUserUseCase resolveAuthenticatedUserUseCase() {
+        return new ResolveAuthenticatedUserService(authPort);
+    }
+
+    /**
+     * Produces the {@link HandleWhatsAppMessageUseCase} bean.
+     *
+     * @return the WhatsApp message use case
+     */
+    @Produces
+    @ApplicationScoped
+    public HandleWhatsAppMessageUseCase handleWhatsAppMessageUseCase(ChatUseCase chatUseCase) {
+        return new WhatsAppMessageService(chatUseCase, messageSenderPort, mediaDownloaderPort, speechToTextPort);
+    }
+
     private RouterUseCase routerUseCase() {
-        return new AssistantRouter(embeddingRepository, teacherAgent, administrativeAgent, questionRouter,
+        return new AssistantRouter(embeddingRepository, teacherAssistant, administrativeAssistant, questionRouter,
                 chatRepository, ragMaxResults, ragMinScore);
     }
 

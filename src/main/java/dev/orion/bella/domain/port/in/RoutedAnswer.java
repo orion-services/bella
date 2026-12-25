@@ -16,7 +16,7 @@
 package dev.orion.bella.domain.port.in;
 
 import dev.orion.bella.domain.model.AgentKind;
-import io.smallrye.mutiny.Multi;
+import dev.orion.bella.domain.model.ReplyStream;
 
 /**
  * Assistant reply chosen by {@link RouterUseCase}: the agent that will produce
@@ -30,7 +30,7 @@ public final class RoutedAnswer {
     private final AgentKind agent;
 
     /** Plain-text chunks of the reply. */
-    private final Multi<String> chunks;
+    private final ReplyStream chunks;
 
     /**
      * Creates a routed answer.
@@ -38,7 +38,7 @@ public final class RoutedAnswer {
      * @param agent  the agent that produces the reply
      * @param chunks the reply stream
      */
-    public RoutedAnswer(AgentKind agent, Multi<String> chunks) {
+    public RoutedAnswer(AgentKind agent, ReplyStream chunks) {
         this.agent = agent;
         this.chunks = chunks;
     }
@@ -57,7 +57,7 @@ public final class RoutedAnswer {
      *
      * @return plain-text chunks
      */
-    public Multi<String> getChunks() {
+    public ReplyStream getChunks() {
         return chunks;
     }
 }

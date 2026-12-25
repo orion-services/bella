@@ -14,19 +14,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import dev.orion.bella.adapter.out.ai.AdministrativeAgent;
 import dev.orion.bella.adapter.out.ai.InMemorySkillActivation;
-import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.application.ChatService;
 import dev.orion.bella.domain.model.Classification;
 import dev.orion.bella.domain.model.Intention;
 import dev.orion.bella.domain.model.RagQuery;
 import dev.orion.bella.domain.model.RagResponse;
+import dev.orion.bella.domain.model.ReplyStream;
 import dev.orion.bella.domain.port.in.ChatUseCase;
+import dev.orion.bella.domain.port.out.AdministrativeAssistant;
 import dev.orion.bella.domain.port.out.EmbeddingRepository;
 import dev.orion.bella.domain.port.out.QuestionRouter;
 import dev.orion.bella.domain.port.out.Repository;
-import io.smallrye.mutiny.Multi;
+import dev.orion.bella.domain.port.out.TeacherAssistant;
 
 /**
  * Unit tests for {@link ApplicationBeans}.
@@ -55,13 +55,13 @@ class ApplicationBeansTest {
      * Driven port mocked to isolate the wiring under test.
      */
     @Mock
-    private TeacherAgent teacherAgent;
+    private TeacherAssistant teacherAssistant;
 
     /**
-     * Administrative agent mocked so wiring can build the assistant router.
+     * Administrative assistant mocked so wiring can build the assistant router.
      */
     @Mock
-    private AdministrativeAgent administrativeAgent;
+    private AdministrativeAssistant administrativeAssistant;
 
     /**
      * Router mocked so the chat use case can classify the test message.
@@ -82,8 +82,8 @@ class ApplicationBeansTest {
         applicationBeans = new ApplicationBeans();
         applicationBeans.chatRepository = chatRepository;
         applicationBeans.embeddingRepository = embeddingRepository;
-        applicationBeans.teacherAgent = teacherAgent;
-        applicationBeans.administrativeAgent = administrativeAgent;
+        applicationBeans.teacherAssistant = teacherAssistant;
+        applicationBeans.administrativeAssistant = administrativeAssistant;
         applicationBeans.questionRouter = questionRouter;
         applicationBeans.skillActivation = new InMemorySkillActivation();
     }
@@ -98,13 +98,13 @@ class ApplicationBeansTest {
         when(chatRepository.findLastByPhone("5511999999999")).thenReturn(Optional.empty());
         when(embeddingRepository.searchChunks(org.mockito.ArgumentMatchers.any(RagQuery.class)))
                 .thenReturn(new RagResponse("oi", List.of(), 0.0));
-        when(teacherAgent.answer(anyString(), anyString(), anyString(), anyString(), anyString()))
-                .thenReturn(Multi.createFrom().items("resposta"));
+        when(teacherAssistant.answer(anyString(), anyString(), anyString(), anyString(), anyString()))
+                .thenReturn(ReplyStream.of("resposta"));
 
         ChatUseCase chatUseCase = applicationBeans.chatUseCase();
 
         assertInstanceOf(ChatService.class, chatUseCase);
-        List<String> chunks = chatUseCase.chat("5511999999999", "oi").collect().asList().await().indefinitely();
+        List<String> chunks = chatUseCase.chat("5511999999999", "oi").collectChunks();
         assertEquals(List.of("resposta"), chunks);
     }
 

@@ -15,6 +15,7 @@
  */
 package dev.orion.bella.adapter.in.rest;
 
+import dev.orion.bella.adapter.MutinyReplyStreams;
 import dev.orion.bella.domain.port.in.ChatUseCase;
 import dev.orion.bella.domain.validation.BrazilianPhoneValidator;
 import io.smallrye.common.annotation.Blocking;
@@ -75,7 +76,7 @@ public class BellaResource {
                     "Informe um telefone válido para o Brasil, com DDD.",
                     Response.Status.BAD_REQUEST);
         }
-        return chatUseCase.chat(normalizedPhoneNumber, message);
+        return MutinyReplyStreams.toMulti(chatUseCase.chat(normalizedPhoneNumber, message));
     }
 
 }

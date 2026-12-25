@@ -18,6 +18,7 @@ import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
 import dev.orion.bella.domain.model.MessageSource;
+import dev.orion.bella.domain.model.ReplyStream;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.adapter.out.ai.InMemorySkillActivation;
@@ -25,7 +26,6 @@ import dev.orion.bella.domain.port.in.RoutedAnswer;
 import dev.orion.bella.domain.port.in.RouterUseCase;
 import dev.orion.bella.domain.port.out.Repository;
 import dev.orion.bella.domain.port.out.SkillActivation;
-import io.smallrye.mutiny.Multi;
 
 /**
  * Unit tests for marking an agent reply as copied.
@@ -160,7 +160,7 @@ class ConversationServiceTest {
         user.setOrionUserHash("hash");
         Chat chat = service.createConversation(user, "titulo");
 
-        service.chat(user, chat.getId(), "explica o fetch").collect().asList().await().indefinitely();
+        service.chat(user, chat.getId(), "explica o fetch").collectChunks();
 
         AgentMessage reply = repository.findConversationById(chat.getId()).orElseThrow().getAgentMessages().get(0);
         assertFalse(reply.isSkillActivated());
@@ -177,7 +177,7 @@ class ConversationServiceTest {
         Chat chat = service.createConversation(user, "titulo");
         skillActivation.mark(chat.getId());
 
-        service.chat(user, chat.getId(), "qual a resposta?").collect().asList().await().indefinitely();
+        service.chat(user, chat.getId(), "qual a resposta?").collectChunks();
 
         AgentMessage reply = repository.findConversationById(chat.getId()).orElseThrow().getAgentMessages().get(0);
         assertTrue(reply.isSkillActivated());
@@ -194,8 +194,8 @@ class ConversationServiceTest {
         Chat chat = service.createConversation(user, "titulo");
         skillActivation.mark(chat.getId());
 
-        service.chat(user, chat.getId(), "qual a resposta?").collect().asList().await().indefinitely();
-        service.chat(user, chat.getId(), "e o próximo passo?").collect().asList().await().indefinitely();
+        service.chat(user, chat.getId(), "qual a resposta?").collectChunks();
+        service.chat(user, chat.getId(), "e o próximo passo?").collectChunks();
 
         List<AgentMessage> replies = repository.findConversationById(chat.getId()).orElseThrow().getAgentMessages();
         assertTrue(replies.get(0).isSkillActivated());
@@ -211,10 +211,10 @@ class ConversationServiceTest {
         user.setOrionUserHash("hash");
         Chat chat = service.createConversation(user, "titulo");
         skillActivation.mark(chat.getId());
-        service.chat(user, chat.getId(), "qual a resposta?").collect().asList().await().indefinitely();
+        service.chat(user, chat.getId(), "qual a resposta?").collectChunks();
 
         service = new ConversationService(repository, new AdministrativeRouter(), skillActivation);
-        service.chat(user, chat.getId(), "quando é a prova?").collect().asList().await().indefinitely();
+        service.chat(user, chat.getId(), "quando é a prova?").collectChunks();
 
         List<AgentMessage> replies = repository.findConversationById(chat.getId()).orElseThrow().getAgentMessages();
         assertTrue(replies.get(0).isSkillActivated());
@@ -234,7 +234,7 @@ class ConversationServiceTest {
         Chat chat = service.createConversation(user, "titulo");
 
         service.chat(user, chat.getId(), "o fetch está certo?", "arquivo: app.js\nfetch('/x')", "app.js")
-                .collect().asList().await().indefinitely();
+                .collectChunks();
 
         Chat stored = repository.findConversationById(chat.getId()).orElseThrow();
         assertEquals("o fetch está certo?", stored.getUserMessages().get(0).getMessage());
@@ -253,7 +253,7 @@ class ConversationServiceTest {
         user.setOrionUserHash("hash");
         Chat chat = service.createConversation(user, "titulo");
 
-        service.chat(user, chat.getId(), "explica o fetch").collect().asList().await().indefinitely();
+        service.chat(user, chat.getId(), "explica o fetch").collectChunks();
 
         Chat stored = repository.findConversationById(chat.getId()).orElseThrow();
         assertEquals(MessageSource.WEB, stored.getUserMessages().get(0).getSource());
@@ -270,7 +270,7 @@ class ConversationServiceTest {
         Chat chat = service.createConversation(user, "titulo");
 
         service.chat(user, chat.getId(), "o fetch está certo?", null, null, MessageSource.VSCODE)
-                .collect().asList().await().indefinitely();
+                .collectChunks();
 
         Chat stored = repository.findConversationById(chat.getId()).orElseThrow();
         assertEquals(MessageSource.VSCODE, stored.getUserMessages().get(0).getSource());
@@ -302,7 +302,7 @@ class ConversationServiceTest {
 
         @Override
         public RoutedAnswer answer(String memoryId, String prompt) {
-            return new RoutedAnswer(AgentKind.DISCIPLINE, Multi.createFrom().item("resposta"));
+            return new RoutedAnswer(AgentKind.DISCIPLINE, ReplyStream.of("resposta"));
         }
     }
 
@@ -310,7 +310,7 @@ class ConversationServiceTest {
 
         @Override
         public RoutedAnswer answer(String memoryId, String prompt) {
-            return new RoutedAnswer(AgentKind.ADMINISTRATIVE, Multi.createFrom().item("resposta"));
+            return new RoutedAnswer(AgentKind.ADMINISTRATIVE, ReplyStream.of("resposta"));
         }
     }
 
@@ -330,7 +330,7 @@ class ConversationServiceTest {
             lastPrompt = prompt;
             lastWorkspace = workspaceContext;
             lastActiveFile = activeFile;
-            return new RoutedAnswer(AgentKind.DISCIPLINE, Multi.createFrom().item("resposta"));
+            return new RoutedAnswer(AgentKind.DISCIPLINE, ReplyStream.of("resposta"));
         }
     }
 

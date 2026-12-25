@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import dev.orion.bella.domain.model.ReplyStream;
 import dev.orion.bella.domain.port.in.ChatUseCase;
 import io.smallrye.mutiny.Multi;
 
@@ -48,7 +49,7 @@ class AgentResourceUnitTest {
      */
     @Test
     void chat_delegatesToChatUseCaseWithSubmittedParameters() {
-        when(chatUseCase.chat("5511999999999", "oi")).thenReturn(Multi.createFrom().items("re", "sposta"));
+        when(chatUseCase.chat("5511999999999", "oi")).thenReturn(ReplyStream.of("re", "sposta"));
 
         List<String> chunks = agentResource.chat("5511999999999", "oi")
                 .collect().asList().await().indefinitely();

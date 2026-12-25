@@ -15,8 +15,7 @@
  */
 package dev.orion.bella.domain.port.in;
 
-import io.smallrye.mutiny.Multi;
-import io.smallrye.mutiny.Uni;
+import dev.orion.bella.domain.model.ReplyStream;
 
 /**
  * Driving port for chatting with Bella.
@@ -30,9 +29,9 @@ public interface ChatUseCase {
      *
      * @param phoneNumber phone number that identifies the user
      * @param message text content sent by the user
-     * @return a multi that emits the assistant response as plain text chunks
+     * @return a stream that emits the assistant response as plain text chunks
      */
-    Multi<String> chat(String phoneNumber, String message);
+    ReplyStream chat(String phoneNumber, String message);
 
     /**
      * Convenience variant of {@link #chat(String, String)} for callers that need the
@@ -42,12 +41,10 @@ public interface ChatUseCase {
      *
      * @param phoneNumber phone number that identifies the user
      * @param message text content sent by the user
-     * @return a uni that emits the full assistant response once streaming completes
+     * @return the full assistant response once streaming completes
      */
-    default Uni<String> chatSync(String phoneNumber, String message) {
-        return chat(phoneNumber, message)
-                .collect().in(StringBuilder::new, StringBuilder::append)
-                .map(StringBuilder::toString);
+    default String chatSync(String phoneNumber, String message) {
+        return chat(phoneNumber, message).collect();
     }
 
 }

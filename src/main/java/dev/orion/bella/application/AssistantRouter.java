@@ -26,11 +26,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import dev.langchain4j.guardrail.InputGuardrailException;
-import io.smallrye.mutiny.Multi;
-
-import dev.orion.bella.adapter.out.ai.AdministrativeAgent;
-import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
@@ -39,12 +34,17 @@ import dev.orion.bella.domain.model.Intention;
 import dev.orion.bella.domain.model.Message;
 import dev.orion.bella.domain.model.RagQuery;
 import dev.orion.bella.domain.model.RagResponse;
+import dev.orion.bella.domain.model.ReplyStream;
+import dev.orion.bella.domain.model.ReplySubscriber;
 import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.domain.port.in.RoutedAnswer;
 import dev.orion.bella.domain.port.in.RouterUseCase;
+import dev.orion.bella.domain.port.out.AdministrativeAssistant;
+import dev.orion.bella.domain.port.out.AssistantRejectedException;
 import dev.orion.bella.domain.port.out.EmbeddingRepository;
 import dev.orion.bella.domain.port.out.QuestionRouter;
 import dev.orion.bella.domain.port.out.Repository;
+import dev.orion.bella.domain.port.out.TeacherAssistant;
 
 /**
  * Picks the teacher or the administrative agent and retrieves context only from that corpus.
@@ -75,8 +75,8 @@ public class AssistantRouter implements RouterUseCase {
             + "Posso ajudar com programação da disciplina ou com informações do curso.";
 
     private final EmbeddingRepository embeddingRepository;
-    private final TeacherAgent teacherAgent;
-    private final AdministrativeAgent administrativeAgent;
+    private final TeacherAssistant teacherAssistant;
+    private final AdministrativeAssistant administrativeAssistant;
     private final QuestionRouter questionRouter;
     private final Repository repository;
     private final int maxResults;
@@ -85,20 +85,20 @@ public class AssistantRouter implements RouterUseCase {
     /**
      * Creates the router with the retrieval and assistant collaborators.
      *
-     * @param embeddingRepository port for vector-similarity search
-     * @param teacherAgent        assistant for programming questions
-     * @param administrativeAgent assistant for administrative course questions
-     * @param questionRouter      classifier that chooses the assistant and the search text
-     * @param repository          port used to read the previous turn of this conversation
-     * @param maxResults          number of context chunks retrieved per message
-     * @param minScore            minimum similarity score required for a chunk
+     * @param embeddingRepository     port for vector-similarity search
+     * @param teacherAssistant        assistant for programming questions
+     * @param administrativeAssistant assistant for administrative course questions
+     * @param questionRouter          classifier that chooses the assistant and the search text
+     * @param repository              port used to read the previous turn of this conversation
+     * @param maxResults              number of context chunks retrieved per message
+     * @param minScore                minimum similarity score required for a chunk
      */
-    public AssistantRouter(EmbeddingRepository embeddingRepository, TeacherAgent teacherAgent,
-            AdministrativeAgent administrativeAgent, QuestionRouter questionRouter, Repository repository,
+    public AssistantRouter(EmbeddingRepository embeddingRepository, TeacherAssistant teacherAssistant,
+            AdministrativeAssistant administrativeAssistant, QuestionRouter questionRouter, Repository repository,
             int maxResults, double minScore) {
         this.embeddingRepository = embeddingRepository;
-        this.teacherAgent = teacherAgent;
-        this.administrativeAgent = administrativeAgent;
+        this.teacherAssistant = teacherAssistant;
+        this.administrativeAssistant = administrativeAssistant;
         this.questionRouter = questionRouter;
         this.repository = repository;
         this.maxResults = maxResults;
@@ -141,10 +141,10 @@ public class AssistantRouter implements RouterUseCase {
 
         if (classification.getIntention() == Intention.COURSE) {
             return new RoutedAnswer(AgentKind.ADMINISTRATIVE,
-                    guarded(() -> administrativeAgent.answer(memoryId, currentDate, context, prompt)));
+                    guarded(() -> administrativeAssistant.answer(memoryId, currentDate, context, prompt)));
         }
         return new RoutedAnswer(AgentKind.DISCIPLINE,
-                guarded(() -> teacherAgent.answer(memoryId, currentDate, context, prompt, workspace)));
+                guarded(() -> teacherAssistant.answer(memoryId, currentDate, context, prompt, workspace)));
     }
 
     /**
@@ -335,22 +335,41 @@ public class AssistantRouter implements RouterUseCase {
      * @param call invocation of an assistant
      * @return the assistant stream, or a single blocked reply when the input guardrail rejects it
      */
-    private static Multi<String> guarded(Supplier<Multi<String>> call) {
+    private static ReplyStream guarded(Supplier<ReplyStream> call) {
         try {
-            return call.get()
-                    .onFailure(AssistantRouter::causedByInputGuardrail)
-                    .recoverWithItem(BLOCKED_REPLY);
+            ReplyStream stream = call.get();
+            return subscriber -> stream.subscribe(new ReplySubscriber() {
+                @Override
+                public void onChunk(String chunk) {
+                    subscriber.onChunk(chunk);
+                }
+
+                @Override
+                public void onComplete() {
+                    subscriber.onComplete();
+                }
+
+                @Override
+                public void onError(Throwable error) {
+                    if (causedByRejection(error)) {
+                        subscriber.onChunk(BLOCKED_REPLY);
+                        subscriber.onComplete();
+                    } else {
+                        subscriber.onError(error);
+                    }
+                }
+            });
         } catch (RuntimeException exception) {
-            if (causedByInputGuardrail(exception)) {
-                return Multi.createFrom().item(BLOCKED_REPLY);
+            if (causedByRejection(exception)) {
+                return ReplyStream.of(BLOCKED_REPLY);
             }
             throw exception;
         }
     }
 
-    private static boolean causedByInputGuardrail(Throwable failure) {
+    private static boolean causedByRejection(Throwable failure) {
         for (Throwable current = failure; current != null; current = current.getCause()) {
-            if (current instanceof InputGuardrailException) {
+            if (current instanceof AssistantRejectedException) {
                 return true;
             }
         }

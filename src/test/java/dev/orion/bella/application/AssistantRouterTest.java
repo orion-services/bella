@@ -27,8 +27,6 @@ import java.util.concurrent.ConcurrentMap;
 
 import org.junit.jupiter.api.Test;
 
-import dev.orion.bella.adapter.out.ai.AdministrativeAgent;
-import dev.orion.bella.adapter.out.ai.TeacherAgent;
 import dev.orion.bella.application.AssistantRouter.PreviousTurn;
 import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.AgentMessage;
@@ -39,12 +37,14 @@ import dev.orion.bella.domain.model.Message;
 import dev.orion.bella.domain.model.RagCorpus;
 import dev.orion.bella.domain.model.RagQuery;
 import dev.orion.bella.domain.model.RagResponse;
+import dev.orion.bella.domain.model.ReplyStream;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.model.UserMessage;
+import dev.orion.bella.domain.port.out.AdministrativeAssistant;
 import dev.orion.bella.domain.port.out.EmbeddingRepository;
 import dev.orion.bella.domain.port.out.QuestionRouter;
 import dev.orion.bella.domain.port.out.Repository;
-import io.smallrye.mutiny.Multi;
+import dev.orion.bella.domain.port.out.TeacherAssistant;
 
 /**
  * Unit tests for follow-up routing in {@link AssistantRouter}.
@@ -304,31 +304,31 @@ class AssistantRouterTest {
     /**
      * Administrative agent that records the student message it receives.
      */
-    private static final class RecordingAdministrative implements AdministrativeAgent {
+    private static final class RecordingAdministrative implements AdministrativeAssistant {
 
         private final List<String> prompts = new ArrayList<>();
 
         @Override
-        public Multi<String> answer(String memoryId, String currentDate, String context, String prompt) {
+        public ReplyStream answer(String memoryId, String currentDate, String context, String prompt) {
             prompts.add(prompt);
-            return Multi.createFrom().item("ok");
+            return ReplyStream.of("ok");
         }
     }
 
     /**
-     * Teacher agent that records the student message and the project snapshot.
+     * Teacher assistant that records the student message and the project snapshot.
      */
-    private static final class RecordingTeacher implements TeacherAgent {
+    private static final class RecordingTeacher implements TeacherAssistant {
 
         private final List<String> prompts = new ArrayList<>();
         private final List<String> workspaces = new ArrayList<>();
 
         @Override
-        public Multi<String> answer(String memoryId, String currentDate, String context, String prompt,
+        public ReplyStream answer(String memoryId, String currentDate, String context, String prompt,
                 String workspace) {
             prompts.add(prompt);
             workspaces.add(workspace);
-            return Multi.createFrom().item("ok");
+            return ReplyStream.of("ok");
         }
     }
 }
