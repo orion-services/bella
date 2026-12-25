@@ -106,7 +106,9 @@ class AssistantRouterTest {
                 .answer(chat.getId(), "e monta uma tabela");
 
         assertTrue(router.lastQuestion.contains("Mensagem atual: e monta uma tabela"));
-        assertEquals("tabela com as disciplinas do primeiro semestre do curso", embeddings.lastQuery.getQuery());
+        assertEquals(List.of(
+                "tabela com as disciplinas do primeiro semestre do curso",
+                "e monta uma tabela"), embeddings.queries);
         assertEquals(RagCorpus.COURSE, embeddings.lastQuery.getCorpus());
         assertEquals(List.of("e monta uma tabela"), administrative.prompts);
     }
@@ -146,7 +148,7 @@ class AssistantRouterTest {
         new AssistantRouter(embeddings, teacher, new RecordingAdministrative(), router, repository, 4, 0.6)
                 .answer(chat.getId(), "agora me explica o fetch");
 
-        assertEquals("como fazer um fetch em JavaScript", embeddings.lastQuery.getQuery());
+        assertEquals(List.of("como fazer um fetch em JavaScript", "agora me explica o fetch"), embeddings.queries);
         assertEquals(RagCorpus.DISCIPLINE, embeddings.lastQuery.getCorpus());
         assertEquals(List.of("agora me explica o fetch"), teacher.prompts);
         assertEquals(List.of(""), teacher.workspaces);
@@ -188,6 +190,20 @@ class AssistantRouterTest {
 
         assertEquals(List.of("qual a ementa?"), administrative.prompts);
         assertTrue(teacher.prompts.isEmpty());
+    }
+
+    /**
+     * Ensures a rewritten query and the student message contribute unique passages.
+     */
+    @Test
+    void merge_interleavesUniquePassagesFromBothSearches() {
+        RagResponse rewritten = new RagResponse("reescrita", List.of("anexo tcc", "perfil do curso"), 0.8);
+        RagResponse original = new RagResponse("original", List.of("disciplinas do 3 semestre", "perfil do curso"), 0.9);
+
+        RagResponse merged = AssistantRouter.merge(rewritten, original, 4);
+
+        assertEquals(List.of("anexo tcc", "disciplinas do 3 semestre", "perfil do curso"), merged.getContexts());
+        assertEquals(0.9, merged.getScore());
     }
 
     private static Chat followUpChat(String reply) {
@@ -275,10 +291,12 @@ class AssistantRouterTest {
     private static final class RecordingEmbeddings implements EmbeddingRepository {
 
         private RagQuery lastQuery;
+        private final List<String> queries = new ArrayList<>();
 
         @Override
         public RagResponse searchChunks(RagQuery query) {
             lastQuery = query;
+            queries.add(query.getQuery());
             return new RagResponse(query.getQuery(), List.of("trecho"), 1.0);
         }
     }

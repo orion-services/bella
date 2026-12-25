@@ -25,7 +25,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import dev.orion.bella.domain.model.CalendarEvent;
 import dev.orion.bella.domain.model.NewMeeting;
@@ -40,11 +41,9 @@ class GoogleCalendarEventMapperTest {
     private static final ZoneId ZONE = ZoneId.of("America/Sao_Paulo");
     private static final String CALENDAR = "rodrigo.prestes@poa.ifrs.edu.br";
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
-    {
-        objectMapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
-    }
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+            .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(JsonInclude.Include.NON_NULL))
+            .build();
     private final GoogleCalendarEventMapper mapper = new GoogleCalendarEventMapper(objectMapper);
     private final GoogleCalendarPayloads payloads = new GoogleCalendarPayloads(objectMapper, CALENDAR);
 
@@ -86,13 +85,13 @@ class GoogleCalendarEventMapperTest {
 
         var node = payloads.createEvent(meeting, ZONE, true);
 
-        assertEquals(CALENDAR, node.get("calendarId").asText());
+        assertEquals(CALENDAR, node.get("calendarId").asString());
         assertEquals("hangoutsMeet", node.path("conferenceData").path("createRequest")
-                .path("conferenceSolutionKey").path("type").asText());
-        assertEquals("true", node.path("extendedProperties").path("private").path("bellaCreated").asText());
+                .path("conferenceSolutionKey").path("type").asString());
+        assertEquals("true", node.path("extendedProperties").path("private").path("bellaCreated").asString());
         assertEquals("ana@aluno.edu",
-                node.path("extendedProperties").path("private").path("bellaStudentEmail").asText());
-        assertEquals("all", node.get("sendUpdates").asText());
+                node.path("extendedProperties").path("private").path("bellaStudentEmail").asString());
+        assertEquals("all", node.get("sendUpdates").asString());
         assertTrue(node.path("location").isMissingNode());
     }
 }

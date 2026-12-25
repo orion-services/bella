@@ -18,9 +18,12 @@ package dev.orion.bella.application;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import dev.langchain4j.guardrail.InputGuardrailException;
@@ -130,8 +133,7 @@ public class AssistantRouter implements RouterUseCase {
             classification = new Classification(Intention.DISCIPLINE, "");
         }
         String searchText = classification.getSearchQuery().isBlank() ? prompt : classification.getSearchQuery();
-        RagQuery query = new RagQuery(searchText, maxResults, minScore, classification.getIntention().corpus());
-        RagResponse ragResponse = embeddingRepository.searchChunks(query);
+        RagResponse ragResponse = search(searchText, prompt, classification.getIntention().corpus());
         String context = ragResponse.getContexts().isEmpty()
                 ? DEFAULT_CONTEXT : String.join("\n\n", ragResponse.getContexts());
         String currentDate = currentDate();
@@ -143,6 +145,67 @@ public class AssistantRouter implements RouterUseCase {
         }
         return new RoutedAnswer(AgentKind.DISCIPLINE,
                 guarded(() -> teacherAgent.answer(memoryId, currentDate, context, prompt, workspace)));
+    }
+
+    /**
+     * Searches the rewritten query and, when it differs, the student message as written.
+     * Follow-ups such as "e monta uma tabela" need the rewrite; a self-contained question
+     * often ranks better in the student's own words.
+     *
+     * @param searchText rewritten standalone query
+     * @param prompt     student message as written
+     * @param corpus     corpus that matches the classified intent
+     * @return merged unique passages from both searches
+     */
+    private RagResponse search(String searchText, String prompt, String corpus) {
+        RagResponse rewritten = embeddingRepository.searchChunks(
+                new RagQuery(searchText, maxResults, minScore, corpus));
+        String originalText = prompt == null ? "" : prompt;
+        if (sameQuery(searchText, originalText) || originalText.isBlank()) {
+            return rewritten;
+        }
+        RagResponse original = embeddingRepository.searchChunks(
+                new RagQuery(originalText, maxResults, minScore, corpus));
+        return merge(rewritten, original, maxResults);
+    }
+
+    /**
+     * Interleaves unique passages from the rewritten query and the original message.
+     *
+     * @param rewritten hits for the standalone query
+     * @param original  hits for the student message
+     * @param maxResults unique passages kept from each search
+     * @return merged response, rewritten hits first at each rank
+     */
+    static RagResponse merge(RagResponse rewritten, RagResponse original, int maxResults) {
+        List<String> rewrittenContexts = rewritten == null ? List.of() : rewritten.getContexts();
+        List<String> originalContexts = original == null ? List.of() : original.getContexts();
+        Set<String> seen = new LinkedHashSet<>();
+        List<String> merged = new ArrayList<>();
+        int limit = Math.max(maxResults, 0) * 2;
+        int ranks = Math.max(rewrittenContexts.size(), originalContexts.size());
+        for (int i = 0; i < ranks && merged.size() < limit; i++) {
+            addUnique(merged, seen, i < rewrittenContexts.size() ? rewrittenContexts.get(i) : null, limit);
+            addUnique(merged, seen, i < originalContexts.size() ? originalContexts.get(i) : null, limit);
+        }
+        double rewrittenScore = rewritten == null ? 0.0 : rewritten.getScore();
+        double originalScore = original == null ? 0.0 : original.getScore();
+        String query = rewritten == null ? "" : rewritten.getQuery();
+        return new RagResponse(query, merged, Math.max(rewrittenScore, originalScore));
+    }
+
+    private static void addUnique(List<String> merged, Set<String> seen, String context, int limit) {
+        if (context == null || merged.size() >= limit || !seen.add(context)) {
+            return;
+        }
+        merged.add(context);
+    }
+
+    private static boolean sameQuery(String left, String right) {
+        if (left == null || right == null) {
+            return false;
+        }
+        return left.trim().equalsIgnoreCase(right.trim());
     }
 
     /**

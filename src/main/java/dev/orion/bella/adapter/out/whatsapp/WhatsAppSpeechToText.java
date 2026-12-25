@@ -24,8 +24,8 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import dev.orion.bella.domain.port.out.SpeechToTextPort;
 import io.quarkus.logging.Log;
@@ -108,7 +108,7 @@ public class WhatsAppSpeechToText implements SpeechToTextPort {
             }
 
             JsonNode json = objectMapper.readTree(response.body());
-            String text = json.has("text") ? json.get("text").asText().trim() : null;
+            String text = json.has("text") ? json.get("text").asString().trim() : null;
             if (text == null || text.isBlank()) {
                 Log.warn("Whisper transcription returned empty text");
                 return Optional.empty();

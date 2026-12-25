@@ -23,8 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import dev.orion.bella.domain.port.out.MediaDownloaderPort;
 import io.quarkus.logging.Log;
@@ -97,7 +97,7 @@ public class WhatsAppMediaDownloader implements MediaDownloaderPort {
             }
 
             JsonNode json = objectMapper.readTree(metaResponse.body());
-            String url = json.has("url") ? json.get("url").asText() : null;
+            String url = json.has("url") ? json.get("url").asString() : null;
             if (url == null || url.isBlank()) {
                 Log.error("WhatsApp media response has no URL");
                 return Optional.empty();

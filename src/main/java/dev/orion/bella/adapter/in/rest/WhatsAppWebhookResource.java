@@ -24,7 +24,7 @@ import java.util.Optional;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import dev.orion.bella.domain.port.in.ChatUseCase;
 import dev.orion.bella.domain.port.out.MediaDownloaderPort;

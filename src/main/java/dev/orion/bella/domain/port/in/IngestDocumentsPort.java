@@ -25,6 +25,11 @@ import java.util.List;
 public interface IngestDocumentsPort {
 
     /**
+     * Removes every chunk currently stored, so the next ingestion rebuilds the index.
+     */
+    void clear();
+
+    /**
      * Reads all supported documents from the given directory and ingests them into the embedding store.
      *
      * @param documentsPath file-system path to the directory containing the source documents

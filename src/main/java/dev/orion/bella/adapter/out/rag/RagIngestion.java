@@ -86,6 +86,15 @@ public class RagIngestion implements IngestPort {
      * {@inheritDoc}
      */
     @Override
+    public void clear() {
+        embeddingStore.removeAll();
+        Log.info("Embedding store cleared");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void ingestDocuments(String directoryPath) {
         try {
             List<Document> documents = new ArrayList<>();

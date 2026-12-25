@@ -57,6 +57,19 @@ public class IngestService implements IngestDocumentsPort {
      * {@inheritDoc}
      */
     @Override
+    public void clear() {
+        try {
+            ingestPort.clear();
+            Log.info("Embedding store cleared before ingestion");
+        } catch (Exception e) {
+            Log.error("Error clearing the embedding store", e);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void execute(String documentsPath) {
         try {
             ingestPort.ingestDocuments(documentsPath);

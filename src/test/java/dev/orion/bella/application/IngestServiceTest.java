@@ -37,6 +37,19 @@ import dev.orion.bella.domain.port.out.WebScraperPort;
 class IngestServiceTest {
 
     /**
+     * Ensures a rebuild starts from an empty embedding store.
+     */
+    @Test
+    void clear_delegatesToTheIngestPort() {
+        RecordingIngest ingest = new RecordingIngest();
+        IngestService service = new IngestService(ingest, new FixedScraper());
+
+        service.clear();
+
+        assertTrue(ingest.cleared);
+    }
+
+    /**
      * Ensures professor pages scraped for the course corpus keep that corpus on the stored document.
      */
     @Test
@@ -80,6 +93,12 @@ class IngestServiceTest {
     /** Records documents passed to the embedding store. */
     private static final class RecordingIngest implements IngestPort {
         private final List<Document> documents = new ArrayList<>();
+        private boolean cleared;
+
+        @Override
+        public void clear() {
+            cleared = true;
+        }
 
         @Override
         public void ingestDocuments(String directoryPath) {
