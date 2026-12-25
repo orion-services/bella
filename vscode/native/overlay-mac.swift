@@ -193,11 +193,16 @@ final class OverlayController: NSObject {
   }
 
   private func setTerminalSelected(_ selected: Bool) {
-    guard terminalSelected != selected else {
+    if selected {
+      terminalSelected = true
+      FileHandle.standardOutput.write(Data("TERMSEL\t1\n".utf8))
       return
     }
-    terminalSelected = selected
-    FileHandle.standardOutput.write(Data("TERMSEL\t\(selected ? "1" : "0")\n".utf8))
+    guard terminalSelected else {
+      return
+    }
+    terminalSelected = false
+    FileHandle.standardOutput.write(Data("TERMSEL\t0\n".utf8))
   }
 
   private func layoutLabels() {

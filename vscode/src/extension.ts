@@ -12,7 +12,7 @@ import {
   collectTerminalSelection,
   formatAttachments
 } from './selection';
-import { registerSelectionUi } from './selectionUi';
+import { dismissAddToBellaButton, registerSelectionUi } from './selectionUi';
 import { collectProjectSnapshot, parseAsk } from './workspace';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -117,18 +117,21 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
     vscode.commands.registerCommand('bella.attachSelection', async () => {
       if (await ensureLoggedIn(session, api, chat)) {
-        await attachEditorSelection(chat);
+        return attachEditorSelection(chat);
       }
+      return false;
     }),
     vscode.commands.registerCommand('bella.attachTerminalSelection', async () => {
       if (await ensureLoggedIn(session, api, chat)) {
-        await attachTerminalSelection(chat);
+        return attachTerminalSelection(chat);
       }
+      return false;
     }),
     vscode.commands.registerCommand('bella.attachCurrentSelection', async () => {
       if (await ensureLoggedIn(session, api, chat)) {
-        await attachCurrentSelections(chat);
+        return attachCurrentSelections(chat);
       }
+      return false;
     }),
     vscode.commands.registerCommand('bella.newConversation', async () => {
       if (await ensureLoggedIn(session, api, chat)) {
@@ -242,45 +245,51 @@ function attachProject(chat: ChatViewProvider): void {
   chat.focusInput();
 }
 
-async function attachEditorSelection(chat: ChatViewProvider): Promise<void> {
+async function attachEditorSelection(chat: ChatViewProvider): Promise<boolean> {
   const attachment = collectEditorSelection();
   if (!attachment) {
     vscode.window.showWarningMessage(t('error.noEditorSelection'));
-    return;
+    return false;
   }
   if (!chat.upsertAttachment(attachment)) {
     vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
-    return;
+    return false;
   }
+  dismissAddToBellaButton();
   chat.focusInput();
+  return true;
 }
 
-async function attachTerminalSelection(chat: ChatViewProvider): Promise<void> {
+async function attachTerminalSelection(chat: ChatViewProvider): Promise<boolean> {
   const attachment = await collectTerminalSelection();
   if (!attachment) {
     vscode.window.showWarningMessage(t('error.noTerminalSelection'));
-    return;
+    return false;
   }
   if (!chat.upsertAttachment(attachment)) {
     vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
-    return;
+    return false;
   }
+  dismissAddToBellaButton();
   chat.focusInput();
+  return true;
 }
 
-async function attachCurrentSelections(chat: ChatViewProvider): Promise<void> {
+async function attachCurrentSelections(chat: ChatViewProvider): Promise<boolean> {
   const attachments = await collectCurrentSelections();
   if (attachments.length === 0) {
     vscode.window.showWarningMessage(t('error.noSelection'));
-    return;
+    return false;
   }
   for (const attachment of attachments) {
     if (!chat.upsertAttachment(attachment)) {
       vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
-      return;
+      return false;
     }
   }
+  dismissAddToBellaButton();
   chat.focusInput();
+  return true;
 }
 
 function userVisiblePrompt(attachProject: boolean, prompt: string, attachments: ChatAttachment[]): string {
