@@ -6,6 +6,9 @@
   "command.ask.title": "Bella: Perguntar",
   "command.newConversation.title": "Bella: Nova conversa",
   "command.attachProject.title": "Bella: Anexar projeto",
+  "command.attachSelection.title": "Adicionar ao chat",
+  "command.attachTerminalSelection.title": "Adicionar ao chat",
+  "command.attachCurrentSelection.title": "Adicionar ao chat",
   "config.apiUrl": "URL da API da Bella. O padrão é http://localhost:8080. Altere quando o servidor da disciplina estiver no ar.",
   "config.orionUsersUrl": "URL do Orion Users. O padrão é http://localhost:8082. Altere quando o servidor da disciplina estiver no ar."
 }

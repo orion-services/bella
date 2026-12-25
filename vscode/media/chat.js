@@ -10,6 +10,8 @@ const conversationTitle = document.getElementById('conversation-title');
 const actions = document.getElementById('actions');
 const showConversationsButton = document.getElementById('show-conversations');
 const attachProjectButton = document.getElementById('attach-project');
+const attachSelectionButton = document.getElementById('attach-selection');
+const attachmentsEl = document.getElementById('attachments');
 const newConversationButton = document.getElementById('new-conversation');
 const logoutButton = document.getElementById('logout');
 
@@ -17,6 +19,7 @@ let busy = false;
 let locale = 'pt-BR';
 let strings = {
   attachProject: 'Anexar projeto',
+  attachSelection: 'Adicionar ao chat',
   conversations: 'Conversas',
   newConversation: 'Nova conversa',
   logout: 'Sair',
@@ -34,12 +37,16 @@ let strings = {
   like: 'Curtir resposta',
   liked: 'Resposta curtida',
   copy: 'Copiar resposta',
-  copied: 'Resposta copiada'
+  copied: 'Resposta copiada',
+  removeAttachment: 'Remover anexo',
+  codeSelection: 'Código',
+  terminalSelection: 'Terminal'
 };
 
 loginButton.addEventListener('click', () => vscode.postMessage({ type: 'login' }));
 showConversationsButton.addEventListener('click', () => vscode.postMessage({ type: 'showConversations' }));
 attachProjectButton.addEventListener('click', () => vscode.postMessage({ type: 'attachProject' }));
+attachSelectionButton.addEventListener('click', () => vscode.postMessage({ type: 'attachSelection' }));
 newConversationButton.addEventListener('click', () => vscode.postMessage({ type: 'newConversation' }));
 logoutButton.addEventListener('click', () => vscode.postMessage({ type: 'logout' }));
 sendButton.addEventListener('click', send);
@@ -90,11 +97,14 @@ function render(state) {
   input.disabled = busy;
   showConversationsButton.disabled = busy;
   attachProjectButton.disabled = busy;
+  attachSelectionButton.disabled = busy;
   newConversationButton.disabled = busy;
   logoutButton.disabled = busy;
   conversationTitle.textContent = showingList
     ? strings.yourConversations
     : conversationLabel(state);
+
+  renderAttachments(state);
 
   if (!loggedIn) {
     conversationList.replaceChildren();
@@ -119,12 +129,36 @@ function applyLocale(state) {
     strings = { ...strings, ...state.strings };
   }
   attachProjectButton.textContent = strings.attachProject;
+  attachSelectionButton.textContent = strings.attachSelection;
   showConversationsButton.textContent = strings.conversations;
   newConversationButton.textContent = strings.newConversation;
   logoutButton.textContent = strings.logout;
   loginButton.textContent = strings.login;
   sendButton.textContent = strings.send;
   input.placeholder = strings.placeholder;
+}
+
+function renderAttachments(state) {
+  const attachments = state.attachments || [];
+  attachmentsEl.replaceChildren();
+  attachmentsEl.hidden = attachments.length === 0 || state.viewMode === 'list' || !state.loggedIn;
+  for (const attachment of attachments) {
+    const chip = document.createElement('span');
+    chip.className = 'attachment-chip';
+    const label = document.createElement('span');
+    label.textContent = attachment.label;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'attachment-remove';
+    remove.setAttribute('aria-label', strings.removeAttachment);
+    remove.textContent = '×';
+    remove.disabled = busy;
+    remove.addEventListener('click', () => {
+      vscode.postMessage({ type: 'removeAttachment', kind: attachment.kind });
+    });
+    chip.append(label, remove);
+    attachmentsEl.appendChild(chip);
+  }
 }
 
 function conversationLabel(state) {

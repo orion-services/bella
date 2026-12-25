@@ -45,9 +45,15 @@ When Bella needs to see the code, she asks the student to send `\project`. **Bel
 
 The snapshot includes text files from the three courses, including `.tex`, unsaved editor buffers, and the active file path. It skips `.git`, `node_modules`, `target`, `dist`, `build`, binaries, and secret files. Large projects are truncated.
 
+## Attach a selection
+
+The student can select a code excerpt or a terminal excerpt and add it to the chat, in the same spirit as Cursor's **Add to Chat**. The chips above the message box show what will go with the next question. The selection is sent on that turn only. The stored conversation keeps the typed prompt.
+
+In the chat, **Add to Chat** stays in the actions row. In the editor, selecting text shows the floating **Add to Chat** button over the editor. In the terminal, the same command is in the context menu. `⌘⌥A` / `Ctrl+Alt+A` attaches the current selection.
+
 ## Privacy
 
-The JWT stays in VS Code secret storage. Chat traffic goes to the configured Bella API. `\project` sends a text snapshot of the open folder for that turn only. The extension does not collect telemetry.
+The JWT stays in VS Code secret storage. Chat traffic goes to the configured Bella API. `\project` sends a text snapshot of the open folder for that turn only. An attached code or terminal selection is sent on that same turn. The extension does not collect telemetry.
 
 ## Development
 

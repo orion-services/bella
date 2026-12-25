@@ -12,6 +12,7 @@ She currently covers Construção de Páginas Web II, Programação para Web II,
 - Sign-in with [Orion Users](https://github.com/orion-services/users): email, password, and a six-digit code when the account uses two-factor authentication
 - The same conversations shown on the Bella website
 - Optional project attach: when Bella needs to see the code, send `\project` or run **Bella: Attach project**
+- Optional selection attach: select code or terminal text and use **Add to Chat**, the same gesture as attaching a selection in Cursor
 
 ## Requirements
 
@@ -46,6 +47,18 @@ The snapshot includes text files used in the three courses, including `.tex`, un
 
 Open the project folder before using `\project`. The extension reads the first workspace folder.
 
+## Attach a selection
+
+Select a code excerpt or a terminal excerpt, then add it to the chat. The chips above the message box show what will be sent with the next question. The selection is used on that turn only. The stored conversation keeps the typed prompt.
+
+- In the chat, **Add to Chat** is the link in the actions row. Select editor or terminal text, then click it.
+- In the editor, selecting text shows the floating **Add to Chat** button over the editor, with the shortcut beside the label. Right-click still offers the same command.
+- In the terminal, right-click the selected text and choose **Add to Chat**. On Windows, use Shift+right-click to open the context menu.
+- `⌘⌥A` on macOS or `Ctrl+Alt+A` on Windows and Linux attaches the current selection.
+- In the chat, **Add to Chat** attaches the current editor selection, the current terminal selection, or both.
+
+Each excerpt is truncated at 20,000 characters.
+
 ## Settings
 
 | Setting | Default | Purpose |
@@ -60,6 +73,7 @@ These defaults match local development. They do not point at a public course ser
 - The Orion Users JWT is stored in VS Code secret storage and sent on later Bella requests.
 - Chat messages, conversation history, likes, and copies go to the Bella API configured in `bella.apiUrl`.
 - `\project` sends a snapshot of text files from the open folder to that same API. The snapshot is used for that turn. The stored conversation keeps the typed prompt, not the project files.
+- An attached code or terminal selection is sent on that same API field for that turn only. The stored conversation keeps the typed prompt, not the selected text.
 - The extension does not collect telemetry.
 
 ## Limitations
@@ -67,6 +81,7 @@ These defaults match local development. They do not point at a public course ser
 - The extension does not register accounts, offer Google sign-in, or recover passwords.
 - `\project` uses the first workspace folder only.
 - Large snapshots are truncated: at most 80 files, 40,000 characters per file, and 120,000 characters in total.
+- A selected excerpt is truncated at 20,000 characters. Terminal selection needs an active terminal with text selected.
 
 ## Development
 
