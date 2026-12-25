@@ -51,7 +51,7 @@
   "error.noSelection": "Selecciona un tramo de código o del terminal antes de adjuntar.",
   "error.projectBlocksSelection": "Quita el proyecto adjunto antes de añadir una selección.",
   "error.selectionBlocksProject": "Quita la selección adjunta antes de adjuntar el proyecto.",
-  "selection.addToChat": "Añadir al chat",
+  "selection.addToChat": "Añadir a Bella",
   "selection.addToChatTooltip": "Adjunta el tramo seleccionado al chat de Bella (⌘⌥A / Ctrl+Alt+A)",
   "selection.codeHeader": "Tramo seleccionado en el editor ({0})",
   "selection.terminalHeader": "Selección del terminal ({0})",

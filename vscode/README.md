@@ -54,8 +54,7 @@ A turn can carry the project or a selection, not both. Remove the chip before at
 Select a code excerpt or a terminal excerpt, then add it to the chat. The chips above the message box show what will be sent with the next question. The selection is used on that turn only. The stored conversation keeps the typed prompt.
 
 - In the chat, **Add to Chat** is the link in the actions row. Select editor or terminal text, then click it.
-- In the editor, selecting text shows the floating **Add to Chat** button over the editor, with the shortcut beside the label. Right-click still offers the same command.
-- In the terminal, right-click the selected text and choose **Add to Chat**. On Windows, use Shift+right-click to open the context menu.
+- In the editor and in the terminal, selecting text shows the floating **Add to Bella** button at the top right of the current editor or terminal, with the shortcut beside the label. Right-click still offers the same command. On Windows, use Shift+right-click to open the terminal context menu.
 - `⌘⌥A` on macOS or `Ctrl+Alt+A` on Windows and Linux attaches the current selection.
 - In the chat, **Add to Chat** attaches the current editor selection, the current terminal selection, or both.
 
@@ -84,6 +83,7 @@ These defaults match local development. They do not point at a public course ser
 - `\project` uses the first workspace folder only.
 - Large snapshots are truncated: at most 80 files, 40,000 characters per file, and 120,000 characters in total.
 - A selected excerpt is truncated at 20,000 characters. Terminal selection needs an active terminal with text selected.
+- The floating **Add to Bella** button over the editor and the terminal is available on macOS. On other systems, use the chat link, the context menu, or the shortcut. macOS may ask for Accessibility permission so the button can sit on the current editor or terminal pane.
 
 ## Development
 

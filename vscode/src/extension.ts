@@ -12,6 +12,7 @@ import {
   collectTerminalSelection,
   formatAttachments
 } from './selection';
+import { registerSelectionUi } from './selectionUi';
 import { collectProjectSnapshot, parseAsk } from './workspace';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -139,6 +140,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
     })
   );
+
+  registerSelectionUi(context, chat);
 
   if (loggedIn) {
     await restoreConversation(session, api, chat);

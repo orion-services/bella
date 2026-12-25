@@ -41,9 +41,6 @@
     "onCommand:bella.attachCurrentSelection"
   ],
   "main": "./out/extension.js",
-  "enabledApiProposals": [
-    "contribEditorContentMenu"
-  ],
   "contributes": {
     "viewsContainers": {
       "secondarySidebar": [
@@ -105,13 +102,6 @@
           "group": "bella"
         }
       ],
-      "editor/content": [
-        {
-          "command": "bella.attachSelection",
-          "when": "editorHasSelection",
-          "group": "navigation"
-        }
-      ],
       "terminal/context": [
         {
           "command": "bella.attachTerminalSelection",
@@ -160,8 +150,8 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./ && node ./scripts/copy-katex.js",
-    "watch": "tsc -watch -p ./",
+    "compile": "tsc -p ./ && node ./scripts/copy-katex.js && node ./scripts/compile-overlay.js",
+    "watch": "npm run compile && tsc -watch -p ./",
     "package": "vsce package",
     "package:ovsx": "vsce package"
   },

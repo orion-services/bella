@@ -51,7 +51,7 @@ A turn can carry the project or a selection, not both. Remove the chip before at
 
 The student can select a code excerpt or a terminal excerpt and add it to the chat, in the same spirit as Cursor's **Add to Chat**. The chips above the message box show what will go with the next question. The selection is sent on that turn only. The stored conversation keeps the typed prompt.
 
-In the chat, **Add to Chat** stays in the actions row. In the editor, selecting text shows the floating **Add to Chat** button over the editor. In the terminal, the same command is in the context menu. `⌘⌥A` / `Ctrl+Alt+A` attaches the current selection.
+In the chat, **Add to Chat** stays in the actions row. In the editor and in the terminal, selecting text shows the floating **Add to Bella** button at the top right of the current editor or terminal. `⌘⌥A` / `Ctrl+Alt+A` attaches the current selection.
 
 ## Privacy
 

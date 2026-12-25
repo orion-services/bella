@@ -6,9 +6,9 @@
   "command.ask.title": "Bella: Preguntar",
   "command.newConversation.title": "Bella: Nueva conversación",
   "command.attachProject.title": "Bella: Adjuntar proyecto",
-  "command.attachSelection.title": "Añadir al chat",
-  "command.attachTerminalSelection.title": "Añadir al chat",
-  "command.attachCurrentSelection.title": "Añadir al chat",
+  "command.attachSelection.title": "Añadir a Bella",
+  "command.attachTerminalSelection.title": "Añadir a Bella",
+  "command.attachCurrentSelection.title": "Añadir a Bella",
   "config.apiUrl": "URL de la API de Bella. El valor predeterminado es http://localhost:8080. Cámbiala cuando el servidor del curso esté disponible.",
   "config.orionUsersUrl": "URL de Orion Users. El valor predeterminado es http://localhost:8082. Cámbiala cuando el servidor del curso esté disponible."
 }

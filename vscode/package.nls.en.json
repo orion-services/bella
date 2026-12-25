@@ -6,9 +6,9 @@
   "command.ask.title": "Bella: Ask",
   "command.newConversation.title": "Bella: New conversation",
   "command.attachProject.title": "Bella: Attach project",
-  "command.attachSelection.title": "Add to Chat",
-  "command.attachTerminalSelection.title": "Add to Chat",
-  "command.attachCurrentSelection.title": "Add to Chat",
+  "command.attachSelection.title": "Add to Bella",
+  "command.attachTerminalSelection.title": "Add to Bella",
+  "command.attachCurrentSelection.title": "Add to Bella",
   "config.apiUrl": "Bella API URL. The default is http://localhost:8080. Change it when the course server is available.",
   "config.orionUsersUrl": "Orion Users URL. The default is http://localhost:8082. Change it when the course server is available."
 }

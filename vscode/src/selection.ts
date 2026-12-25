@@ -5,6 +5,13 @@ import { t } from './i18n';
 const MAX_SELECTION_CHARS = 20_000;
 const CLIPBOARD_SENTINEL = '__bella_terminal_selection__';
 
+let clipboardChain: Promise<void> = Promise.resolve();
+let terminalSelectionHint = false;
+
+export function setTerminalSelectionHint(selected: boolean): void {
+  terminalSelectionHint = selected;
+}
+
 export interface ChatAttachment {
   kind: 'code' | 'terminal' | 'project';
   label: string;
@@ -56,9 +63,11 @@ export async function collectCurrentSelections(): Promise<ChatAttachment[]> {
   if (editor) {
     attachments.push(editor);
   }
-  const terminal = await collectTerminalSelection();
-  if (terminal) {
-    attachments.push(terminal);
+  if (terminalSelectionHint) {
+    const terminal = await collectTerminalSelection();
+    if (terminal) {
+      attachments.push(terminal);
+    }
   }
   return attachments;
 }
@@ -75,18 +84,26 @@ export function formatAttachments(attachments: ChatAttachment[]): string {
 }
 
 async function readTerminalSelection(): Promise<string | undefined> {
-  const original = await vscode.env.clipboard.readText();
-  try {
-    await vscode.env.clipboard.writeText(CLIPBOARD_SENTINEL);
-    await vscode.commands.executeCommand('workbench.action.terminal.copySelection');
-    const copied = await vscode.env.clipboard.readText();
-    if (!copied || copied === CLIPBOARD_SENTINEL) {
-      return undefined;
+  return withClipboardLock(async () => {
+    const original = await vscode.env.clipboard.readText();
+    try {
+      await vscode.env.clipboard.writeText(CLIPBOARD_SENTINEL);
+      await vscode.commands.executeCommand('workbench.action.terminal.copySelection');
+      const copied = await vscode.env.clipboard.readText();
+      if (!copied || copied === CLIPBOARD_SENTINEL) {
+        return undefined;
+      }
+      return copied;
+    } finally {
+      await vscode.env.clipboard.writeText(original);
     }
-    return copied;
-  } finally {
-    await vscode.env.clipboard.writeText(original);
-  }
+  });
+}
+
+function withClipboardLock<T>(work: () => Promise<T>): Promise<T> {
+  const run = clipboardChain.then(work, work);
+  clipboardChain = run.then(() => undefined, () => undefined);
+  return run;
 }
 
 function editorFileLabel(document: vscode.TextDocument): string {

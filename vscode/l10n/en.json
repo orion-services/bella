@@ -51,7 +51,7 @@
   "error.noSelection": "Select a code or terminal excerpt before attaching.",
   "error.projectBlocksSelection": "Remove the attached project before adding a selection.",
   "error.selectionBlocksProject": "Remove the attached selection before attaching the project.",
-  "selection.addToChat": "Add to Chat",
+  "selection.addToChat": "Add to Bella",
   "selection.addToChatTooltip": "Attach the selected excerpt to Bella's chat (⌘⌥A / Ctrl+Alt+A)",
   "selection.codeHeader": "Excerpt selected in the editor ({0})",
   "selection.terminalHeader": "Terminal selection ({0})",
