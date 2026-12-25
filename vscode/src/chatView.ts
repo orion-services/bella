@@ -108,12 +108,19 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     return [...this.attachments];
   }
 
-  upsertAttachment(attachment: ChatAttachment): void {
+  upsertAttachment(attachment: ChatAttachment): boolean {
+    const attachingProject = attachment.kind === 'project';
+    const hasProject = this.attachments.some((item) => item.kind === 'project');
+    const hasSelection = this.attachments.some((item) => item.kind !== 'project');
+    if ((attachingProject && hasSelection) || (!attachingProject && hasProject)) {
+      return false;
+    }
     this.attachments = [
       ...this.attachments.filter((item) => item.kind !== attachment.kind),
       attachment
     ];
     this.postState();
+    return true;
   }
 
   removeAttachment(kind: string): void {

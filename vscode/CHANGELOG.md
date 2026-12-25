@@ -6,8 +6,9 @@
 - Sign in with Orion Users email, password, and optional two-factor authentication
 - List, open, and start conversations shared with the Bella website
 - Stream Markdown replies, including tables, links, and LaTeX
-- Attach the open project with `\project` or **Bella: Attach project**
+- Attach the open project with `\project`, the **Attach project** link, or **Bella: Attach project**. The link adds a chip above the message box, like **Add to Chat**
 - Attach a selected code excerpt or terminal excerpt to the next question
+- Keep the project and a selection mutually exclusive on the same turn
 - Show a floating **Add to Chat** button when editor text is selected
 - Attach a terminal selection from the chat link, the terminal context menu, or the shortcut
 - Configure the Bella API and Orion Users URLs

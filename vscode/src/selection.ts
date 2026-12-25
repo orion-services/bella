@@ -6,7 +6,7 @@ const MAX_SELECTION_CHARS = 20_000;
 const CLIPBOARD_SENTINEL = '__bella_terminal_selection__';
 
 export interface ChatAttachment {
-  kind: 'code' | 'terminal';
+  kind: 'code' | 'terminal' | 'project';
   label: string;
   text: string;
   file?: string;
@@ -24,7 +24,8 @@ export function collectEditorSelection(): ChatAttachment | undefined {
   const start = editor.selection.start.line + 1;
   const end = editor.selection.end.line + 1;
   const file = editorFileLabel(editor.document);
-  const range = start === end ? `${file}:${start}` : `${file}:${start}-${end}`;
+  const name = path.basename(file) || t('chat.codeSelection');
+  const range = start === end ? `${name}:${start}` : `${name}:${start}-${end}`;
   return {
     kind: 'code',
     label: range,
@@ -63,12 +64,14 @@ export async function collectCurrentSelections(): Promise<ChatAttachment[]> {
 }
 
 export function formatAttachments(attachments: ChatAttachment[]): string {
-  return attachments.map((attachment) => {
-    if (attachment.kind === 'code') {
-      return `--- ${t('selection.codeHeader', attachment.label)} ---\n${attachment.text}`;
-    }
-    return `--- ${t('selection.terminalHeader', attachment.label)} ---\n${attachment.text}`;
-  }).join('\n\n');
+  return attachments
+    .filter((attachment) => attachment.kind !== 'project')
+    .map((attachment) => {
+      if (attachment.kind === 'code') {
+        return `--- ${t('selection.codeHeader', attachment.label)} ---\n${attachment.text}`;
+      }
+      return `--- ${t('selection.terminalHeader', attachment.label)} ---\n${attachment.text}`;
+    }).join('\n\n');
 }
 
 async function readTerminalSelection(): Promise<string | undefined> {

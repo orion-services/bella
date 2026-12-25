@@ -11,7 +11,7 @@ She currently covers Construção de Páginas Web II, Programação para Web II,
 - Chat in the secondary sidebar, with streamed Markdown replies, tables, links, and LaTeX
 - Sign-in with [Orion Users](https://github.com/orion-services/users): email, password, and a six-digit code when the account uses two-factor authentication
 - The same conversations shown on the Bella website
-- Optional project attach: when Bella needs to see the code, send `\project` or run **Bella: Attach project**
+- Optional project attach: when Bella needs to see the code, send `\project` or use **Attach project**, which adds a chip above the message box
 - Optional selection attach: select code or terminal text and use **Add to Chat**, the same gesture as attaching a selection in Cursor
 
 ## Requirements
@@ -41,11 +41,13 @@ After publication, search for **Bella** by publisher **orion-services** in the V
 
 ## Attach the open project
 
-When Bella needs to see the code, she asks the student to send `\project`. **Bella: Attach project** puts `\project` in the chat box. Sending that message reads the open folder and attaches a snapshot on that turn only. The stored conversation keeps the typed prompt, not the project files.
+When Bella needs to see the code, she asks the student to send `\project`. **Attach project** in the chat, and **Bella: Attach project**, add the open folder as a chip above the message box, the same way **Add to Chat** attaches a selection. Sending the next question reads the open folder and attaches a snapshot on that turn only. Typing `\project` still attaches the project on that turn. The stored conversation keeps the typed prompt, not the project files.
 
 The snapshot includes text files used in the three courses, including `.tex`, unsaved editor buffers, and the active file path. It skips `.git`, `node_modules`, `target`, `dist`, `build`, binaries, and secret files such as `.env`. Large projects are truncated.
 
 Open the project folder before using `\project`. The extension reads the first workspace folder.
+
+A turn can carry the project or a selection, not both. Remove the chip before attaching the other kind.
 
 ## Attach a selection
 

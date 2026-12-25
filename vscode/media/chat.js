@@ -96,8 +96,11 @@ function render(state) {
   sendButton.disabled = busy;
   input.disabled = busy;
   showConversationsButton.disabled = busy;
-  attachProjectButton.disabled = busy;
-  attachSelectionButton.disabled = busy;
+  const attachments = state.attachments || [];
+  const hasProject = attachments.some((item) => item.kind === 'project');
+  const hasSelection = attachments.some((item) => item.kind !== 'project');
+  attachProjectButton.disabled = busy || hasSelection;
+  attachSelectionButton.disabled = busy || hasProject;
   newConversationButton.disabled = busy;
   logoutButton.disabled = busy;
   conversationTitle.textContent = showingList

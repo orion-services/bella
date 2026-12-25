@@ -41,9 +41,11 @@ After sign-in, **Conversations** lists the student's conversations, the same one
 
 The student types in the chat box and sends the message. Bella's reply streams into the panel as Markdown, including tables, links, and LaTeX formulas such as `$E = mc^2$`. A `Fonte:` URL becomes a link, as on the website. A normal message sends only the typed text.
 
-When Bella needs to see the code, she asks the student to send `\project`. **Bella: Attach project** puts `\project` in the chat box. Sending that message reads the open folder and attaches the snapshot on that turn only. The stored conversation keeps the typed prompt, not the project files.
+When Bella needs to see the code, she asks the student to send `\project`. **Attach project** in the chat adds the open folder as a chip above the message box, the same way **Add to Chat** attaches a selection. Sending the next question reads the open folder and attaches the snapshot on that turn only. Typing `\project` still attaches the project on that turn. The stored conversation keeps the typed prompt, not the project files.
 
 The snapshot includes text files from the three courses, including `.tex`, unsaved editor buffers, and the active file path. It skips `.git`, `node_modules`, `target`, `dist`, `build`, binaries, and secret files. Large projects are truncated.
+
+A turn can carry the project or a selection, not both. Remove the chip before attaching the other kind.
 
 ## Attach a selection
 

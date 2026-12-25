@@ -43,7 +43,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     if (message.type === 'attachProject') {
       if (await ensureLoggedIn(session, api, chat)) {
-        chat.prefill('\\project ');
+        attachProject(chat);
       }
       return;
     }
@@ -111,7 +111,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
     vscode.commands.registerCommand('bella.attachProject', async () => {
       if (await ensureLoggedIn(session, api, chat)) {
-        chat.prefill('\\project ');
+        attachProject(chat);
       }
     }),
     vscode.commands.registerCommand('bella.attachSelection', async () => {
@@ -159,7 +159,14 @@ async function ask(
 
   const parsed = parseAsk(rawText);
   const attachments = chat.attachmentsSnapshot();
-  if (!parsed.prompt) {
+  const hasSelection = attachments.some((item) => item.kind !== 'project');
+  if (parsed.attachProject && hasSelection) {
+    vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+    return;
+  }
+  const attachProject = parsed.attachProject || attachments.some((item) => item.kind === 'project');
+  const prompt = parsed.prompt || (attachProject ? t('workspace.defaultPrompt') : '');
+  if (!prompt) {
     return;
   }
 
@@ -169,13 +176,13 @@ async function ask(
     const conversationId = await startConversation(session, api, chat, false);
     let workspaceContext: string | undefined;
     let activeFile: string | undefined;
-    if (parsed.attachProject) {
+    if (attachProject) {
       const snapshot = await collectProjectSnapshot();
       workspaceContext = snapshot.workspaceContext;
       activeFile = snapshot.activeFile;
     }
-    if (attachments.length > 0) {
-      const selectionContext = formatAttachments(attachments);
+    const selectionContext = formatAttachments(attachments);
+    if (selectionContext) {
       workspaceContext = workspaceContext
         ? `${workspaceContext}\n\n${selectionContext}`
         : selectionContext;
@@ -185,7 +192,7 @@ async function ask(
     const userSequence = chat.messageCount();
     chat.addMessage({
       role: 'user',
-      text: userVisiblePrompt(parsed.attachProject, parsed.prompt, attachments),
+      text: userVisiblePrompt(attachProject, prompt, attachments),
       sequence: userSequence,
       copied: false,
       liked: false
@@ -199,7 +206,7 @@ async function ask(
     });
 
     let reply = '';
-    await api.streamChat(conversationId, parsed.prompt, workspaceContext, activeFile, (chunk) => {
+    await api.streamChat(conversationId, prompt, workspaceContext, activeFile, (chunk) => {
       reply += chunk;
       chat.updateLast(reply);
     });
@@ -215,13 +222,33 @@ async function ask(
   }
 }
 
+function attachProject(chat: ChatViewProvider): void {
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (!folder) {
+    vscode.window.showWarningMessage(t('error.openFolder'));
+    return;
+  }
+  if (!chat.upsertAttachment({
+    kind: 'project',
+    label: folder.name || t('chat.projectAttachment'),
+    text: ''
+  })) {
+    vscode.window.showWarningMessage(t('error.selectionBlocksProject'));
+    return;
+  }
+  chat.focusInput();
+}
+
 async function attachEditorSelection(chat: ChatViewProvider): Promise<void> {
   const attachment = collectEditorSelection();
   if (!attachment) {
     vscode.window.showWarningMessage(t('error.noEditorSelection'));
     return;
   }
-  chat.upsertAttachment(attachment);
+  if (!chat.upsertAttachment(attachment)) {
+    vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+    return;
+  }
   chat.focusInput();
 }
 
@@ -231,7 +258,10 @@ async function attachTerminalSelection(chat: ChatViewProvider): Promise<void> {
     vscode.window.showWarningMessage(t('error.noTerminalSelection'));
     return;
   }
-  chat.upsertAttachment(attachment);
+  if (!chat.upsertAttachment(attachment)) {
+    vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+    return;
+  }
   chat.focusInput();
 }
 
@@ -242,17 +272,20 @@ async function attachCurrentSelections(chat: ChatViewProvider): Promise<void> {
     return;
   }
   for (const attachment of attachments) {
-    chat.upsertAttachment(attachment);
+    if (!chat.upsertAttachment(attachment)) {
+      vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+      return;
+    }
   }
   chat.focusInput();
 }
 
 function userVisiblePrompt(attachProject: boolean, prompt: string, attachments: ChatAttachment[]): string {
   const labels = attachments.map((item) => item.label);
-  const prefix = [
-    attachProject ? '\\project' : '',
-    labels.length > 0 ? `[${labels.join(', ')}]` : ''
-  ].filter(Boolean).join(' ');
+  if (attachProject && !attachments.some((item) => item.kind === 'project')) {
+    labels.unshift('\\project');
+  }
+  const prefix = labels.length > 0 ? `[${labels.join(', ')}]` : '';
   return prefix ? `${prefix} ${prompt}` : prompt;
 }
 
