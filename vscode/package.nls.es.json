@@ -1,5 +1,5 @@
 {
-  "extension.description": "Conversa con Bella en VS Code, con inicio de sesión de Orion Users y anexo del proyecto abierto.",
+  "extension.description": "Conversa con Bella en VS Code, con inicio de sesión de Orion Users, anexo del proyecto abierto y tramos del editor o del terminal.",
   "view.chat.name": "Conversación",
   "command.login.title": "Bella: Entrar",
   "command.logout.title": "Bella: Salir",

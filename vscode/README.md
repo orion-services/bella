@@ -54,7 +54,7 @@ A turn can carry the project or a selection, not both. Remove the chip before at
 Select a code excerpt or a terminal excerpt, then add it to the chat. The chips above the message box show what will be sent with the next question. The selection is used on that turn only. The stored conversation keeps the typed prompt.
 
 - In the chat, **Add to Chat** is the link in the actions row. Select editor or terminal text, then click it.
-- In the editor and in the terminal, selecting text shows the floating **Add to Bella** button at the top right of the current editor or terminal, with the shortcut beside the label. Right-click still offers the same command. On Windows, use Shift+right-click to open the terminal context menu.
+- On macOS, in this first version, selecting text in the editor or in the terminal shows the floating **Add to Bella** button at the top right of the current editor or terminal, with the shortcut beside the label. Right-click still offers the same command. On Windows, use Shift+right-click to open the terminal context menu. On Windows and Linux, use the chat link, the context menu, or the shortcut.
 - `⌘⌥A` on macOS or `Ctrl+Alt+A` on Windows and Linux attaches the current selection.
 - In the chat, **Add to Chat** attaches the current editor selection, the current terminal selection, or both.
 
@@ -75,7 +75,8 @@ These defaults match local development. They do not point at a public course ser
 - Chat messages, conversation history, likes, and copies go to the Bella API configured in `bella.apiUrl`.
 - `\project` sends a snapshot of text files from the open folder to that same API. The snapshot is used for that turn. The stored conversation keeps the typed prompt, not the project files.
 - An attached code or terminal selection is sent on that same API field for that turn only. The stored conversation keeps the typed prompt, not the selected text.
-- The extension does not collect telemetry.
+- To read a terminal selection, the extension copies the selected terminal text and then restores the previous clipboard contents.
+- On macOS, the floating **Add to Bella** button uses a helper app. That helper needs Accessibility permission to place the button on the current editor or terminal and to notice a new terminal selection. It does not collect telemetry.
 
 ## Limitations
 
@@ -83,7 +84,7 @@ These defaults match local development. They do not point at a public course ser
 - `\project` uses the first workspace folder only.
 - Large snapshots are truncated: at most 80 files, 40,000 characters per file, and 120,000 characters in total.
 - A selected excerpt is truncated at 20,000 characters. Terminal selection needs an active terminal with text selected.
-- The floating **Add to Bella** button over the editor and the terminal is available on macOS. On other systems, use the chat link, the context menu, or the shortcut. macOS may ask for Accessibility permission so the button can sit on the current editor or terminal pane.
+- In this first version, the floating **Add to Bella** button is supported only on macOS. On Windows and Linux, use the chat link, the context menu, or the shortcut. macOS may ask for Accessibility permission so the button can sit on the current editor or terminal pane.
 
 ## Development
 
@@ -99,7 +100,7 @@ npm install
 npm run package
 ```
 
-The same package can be published later to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher, store tokens, and a public course server URL.
+Package the `.vsix` on macOS so it includes the floating-button helper for Apple Silicon and Intel Macs. The same package can be published later to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher, store tokens, and a public course server URL.
 
 ## License
 

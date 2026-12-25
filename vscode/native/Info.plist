@@ -21,6 +21,6 @@
   <key>LSUIElement</key>
   <true/>
   <key>NSAccessibilityUsageDescription</key>
-  <string>Bella uses Accessibility to place Add to Chat over the current editor or terminal.</string>
+  <string>Bella uses Accessibility to place Add to Bella over the current editor or terminal.</string>
 </dict>
 </plist>
