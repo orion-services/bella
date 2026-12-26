@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { chatStrings, uiLocale } from './i18n';
+import { ChatAttachment } from './selection';
 
 export interface ChatItem {
   role: 'user' | 'assistant';
@@ -20,6 +21,7 @@ export type ChatViewMessage = {
   text?: string;
   id?: string;
   sequence?: number;
+  kind?: string;
 };
 
 export class ChatViewProvider implements vscode.WebviewViewProvider {
@@ -32,6 +34,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
   private viewMode: 'chat' | 'list' = 'chat';
   private loggedIn = false;
   private busy = false;
+  private attachments: ChatAttachment[] = [];
 
   constructor(private readonly extensionUri: vscode.Uri) {}
 
@@ -57,6 +60,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       this.activeConversationId = undefined;
       this.viewMode = 'chat';
       this.messages = [];
+      this.attachments = [];
     }
     this.postState();
   }
@@ -100,6 +104,39 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     this.postState();
   }
 
+  attachmentsSnapshot(): ChatAttachment[] {
+    return [...this.attachments];
+  }
+
+  hasProjectAttachment(): boolean {
+    return this.attachments.some((item) => item.kind === 'project');
+  }
+
+  upsertAttachment(attachment: ChatAttachment): boolean {
+    const attachingProject = attachment.kind === 'project';
+    const hasProject = this.attachments.some((item) => item.kind === 'project');
+    const hasSelection = this.attachments.some((item) => item.kind !== 'project');
+    if ((attachingProject && hasSelection) || (!attachingProject && hasProject)) {
+      return false;
+    }
+    this.attachments = [
+      ...this.attachments.filter((item) => item.kind !== attachment.kind),
+      attachment
+    ];
+    this.postState();
+    return true;
+  }
+
+  removeAttachment(kind: string): void {
+    this.attachments = this.attachments.filter((item) => item.kind !== kind);
+    this.postState();
+  }
+
+  clearAttachments(): void {
+    this.attachments = [];
+    this.postState();
+  }
+
   messageCount(): number {
     return this.messages.length;
   }
@@ -139,6 +176,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
       conversations: this.conversations,
       activeConversationId: this.activeConversationId,
       viewMode: this.viewMode,
+      attachments: this.attachments.map((item) => ({ kind: item.kind, label: item.label })),
       locale: uiLocale(),
       strings: chatStrings()
     });
@@ -169,11 +207,13 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
   <main id="messages"></main>
   <div id="actions" class="actions" hidden>
     <button id="attach-project" class="link-button" type="button">${escapeHtml(strings.attachProject)}</button>
+    <button id="attach-selection" class="link-button" type="button">${escapeHtml(strings.attachSelection)}</button>
     <button id="show-conversations" class="link-button" type="button">${escapeHtml(strings.conversations)}</button>
     <button id="new-conversation" class="link-button" type="button">${escapeHtml(strings.newConversation)}</button>
     <button id="logout" class="link-button" type="button">${escapeHtml(strings.logout)}</button>
   </div>
   <button id="login" type="button">${escapeHtml(strings.login)}</button>
+  <div id="attachments" class="attachments" hidden></div>
   <form id="composer" class="composer" hidden>
     <textarea id="prompt" placeholder="${escapeHtml(strings.placeholder)}" rows="3"></textarea>
     <button id="send" type="button">${escapeHtml(strings.send)}</button>

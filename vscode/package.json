@@ -32,9 +32,13 @@
   ],
   "qna": "marketplace",
   "activationEvents": [
+    "onStartupFinished",
     "onView:bella.chat",
     "onCommand:bella.login",
-    "onCommand:bella.ask"
+    "onCommand:bella.ask",
+    "onCommand:bella.attachSelection",
+    "onCommand:bella.attachTerminalSelection",
+    "onCommand:bella.attachCurrentSelection"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -76,6 +80,56 @@
       {
         "command": "bella.attachProject",
         "title": "%command.attachProject.title%"
+      },
+      {
+        "command": "bella.attachSelection",
+        "title": "%command.attachSelection.title%"
+      },
+      {
+        "command": "bella.attachTerminalSelection",
+        "title": "%command.attachTerminalSelection.title%"
+      },
+      {
+        "command": "bella.attachCurrentSelection",
+        "title": "%command.attachCurrentSelection.title%"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "bella.attachSelection",
+          "when": "editorHasSelection",
+          "group": "bella"
+        }
+      ],
+      "terminal/context": [
+        {
+          "command": "bella.attachTerminalSelection",
+          "when": "terminalTextSelected",
+          "group": "3_edit"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "bella.attachSelection",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "bella.attachTerminalSelection",
+          "when": "terminalTextSelected"
+        },
+        {
+          "command": "bella.attachCurrentSelection",
+          "when": "editorHasSelection || terminalTextSelected"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "bella.attachCurrentSelection",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a",
+        "when": "editorHasSelection || terminalFocus"
       }
     ],
     "configuration": {
@@ -96,8 +150,8 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./ && node ./scripts/copy-katex.js",
-    "watch": "tsc -watch -p ./",
+    "compile": "tsc -p ./ && node ./scripts/copy-katex.js && node ./scripts/compile-overlay.js",
+    "watch": "npm run compile && tsc -watch -p ./",
     "package": "vsce package",
     "package:ovsx": "vsce package"
   },

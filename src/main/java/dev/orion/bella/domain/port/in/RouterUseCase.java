@@ -29,7 +29,7 @@ public interface RouterUseCase {
      *
      * @param memoryId conversation id shared by both assistants
      * @param prompt   the student message
-     * @return the chosen agent and a multi that emits the response as plain text chunks
+     * @return the chosen agent and a stream that emits the response as plain text chunks
      */
     RoutedAnswer answer(String memoryId, String prompt);
 
@@ -41,7 +41,7 @@ public interface RouterUseCase {
      * @param prompt            the student message
      * @param workspaceContext  optional project snapshot from the editor
      * @param activeFile        optional path of the file the student is editing
-     * @return the chosen agent and a multi that emits the response as plain text chunks
+     * @return the chosen agent and a stream that emits the response as plain text chunks
      */
     default RoutedAnswer answer(String memoryId, String prompt, String workspaceContext, String activeFile) {
         return answer(memoryId, prompt);

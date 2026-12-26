@@ -15,6 +15,11 @@
  */
 package dev.orion.bella.adapter.out.rag;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
@@ -59,25 +64,54 @@ public class RagRetriever implements EmbeddingRepository {
      */
     @Override
     public RagResponse searchChunks(RagQuery query) {
+        int maxResults = Math.max(query.getMaxResults(), 0);
+        // Fetch extra hits so duplicated chunks do not consume the unique-result budget.
+        int fetchLimit = Math.max(maxResults * 2, maxResults);
         EmbeddingSearchRequest.EmbeddingSearchRequestBuilder requestBuilder = EmbeddingSearchRequest.builder()
                 .queryEmbedding(embeddingModel.embed(query.getQuery()).content())
                 .minScore(query.getMinScore())
-                .maxResults(query.getMaxResults());
+                .maxResults(fetchLimit);
         if (query.getCorpus() != null && !query.getCorpus().isBlank()) {
             requestBuilder.filter(new IsEqualTo("corpus", query.getCorpus()));
         }
         EmbeddingSearchRequest searchRequest = requestBuilder.build();
 
         var matches = embeddingStore.search(searchRequest).matches();
-        var contexts = matches.stream()
+        List<String> ranked = matches.stream()
                 .map(match -> SourceLabel.withSource(
                         match.embedded().text(),
                         match.embedded().metadata().getString("source"),
                         match.embedded().metadata().getString(MarkdownSectionSplitter.SECTION_KEY)))
                 .toList();
+        List<String> contexts = uniqueContexts(ranked, maxResults);
 
         double score = matches.isEmpty() ? 0.0 : matches.get(0).score();
 
         return new RagResponse(query.getQuery(), contexts, score);
+    }
+
+    /**
+     * Keeps the first occurrence of each passage, in rank order, up to {@code maxResults}.
+     *
+     * @param contexts   retrieved passages, best match first
+     * @param maxResults maximum number of unique passages to keep
+     * @return unique passages, still best match first
+     */
+    static List<String> uniqueContexts(List<String> contexts, int maxResults) {
+        if (contexts == null || contexts.isEmpty() || maxResults <= 0) {
+            return List.of();
+        }
+        Set<String> seen = new LinkedHashSet<>();
+        List<String> unique = new ArrayList<>();
+        for (String context : contexts) {
+            if (context == null || !seen.add(context)) {
+                continue;
+            }
+            unique.add(context);
+            if (unique.size() == maxResults) {
+                break;
+            }
+        }
+        return unique;
     }
 }

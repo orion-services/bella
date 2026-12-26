@@ -1,11 +1,14 @@
 {
-  "extension.description": "Conversa con Bella en VS Code, con inicio de sesión de Orion Users y anexo del proyecto abierto.",
+  "extension.description": "Conversa con Bella en VS Code, con inicio de sesión de Orion Users, anexo del proyecto abierto y tramos del editor o del terminal.",
   "view.chat.name": "Conversación",
   "command.login.title": "Bella: Entrar",
   "command.logout.title": "Bella: Salir",
   "command.ask.title": "Bella: Preguntar",
   "command.newConversation.title": "Bella: Nueva conversación",
   "command.attachProject.title": "Bella: Adjuntar proyecto",
+  "command.attachSelection.title": "Añadir a Bella",
+  "command.attachTerminalSelection.title": "Añadir a Bella",
+  "command.attachCurrentSelection.title": "Añadir a Bella",
   "config.apiUrl": "URL de la API de Bella. El valor predeterminado es http://localhost:8080. Cámbiala cuando el servidor del curso esté disponible.",
   "config.orionUsersUrl": "URL de Orion Users. El valor predeterminado es http://localhost:8082. Cámbiala cuando el servidor del curso esté disponible."
 }

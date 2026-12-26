@@ -5,6 +5,14 @@ import { ChatViewProvider } from './chatView';
 import { UnauthorizedError } from './errors';
 import { initI18n, t } from './i18n';
 import { SessionStore } from './session';
+import {
+  ChatAttachment,
+  collectCurrentSelections,
+  collectEditorSelection,
+  collectTerminalSelection,
+  formatAttachments
+} from './selection';
+import { dismissAddToBellaButton, registerSelectionUi } from './selectionUi';
 import { collectProjectSnapshot, parseAsk } from './workspace';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -36,8 +44,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     if (message.type === 'attachProject') {
       if (await ensureLoggedIn(session, api, chat)) {
-        chat.prefill('\\project ');
+        attachProject(chat);
       }
+      return;
+    }
+    if (message.type === 'attachSelection') {
+      if (await ensureLoggedIn(session, api, chat)) {
+        await attachCurrentSelections(chat);
+      }
+      return;
+    }
+    if (message.type === 'removeAttachment' && message.kind) {
+      chat.removeAttachment(message.kind);
       return;
     }
     if (message.type === 'newConversation') {
@@ -94,8 +112,26 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
     vscode.commands.registerCommand('bella.attachProject', async () => {
       if (await ensureLoggedIn(session, api, chat)) {
-        chat.prefill('\\project ');
+        attachProject(chat);
       }
+    }),
+    vscode.commands.registerCommand('bella.attachSelection', async () => {
+      if (await ensureLoggedIn(session, api, chat)) {
+        return attachEditorSelection(chat);
+      }
+      return false;
+    }),
+    vscode.commands.registerCommand('bella.attachTerminalSelection', async () => {
+      if (await ensureLoggedIn(session, api, chat)) {
+        return attachTerminalSelection(chat);
+      }
+      return false;
+    }),
+    vscode.commands.registerCommand('bella.attachCurrentSelection', async () => {
+      if (await ensureLoggedIn(session, api, chat)) {
+        return attachCurrentSelections(chat);
+      }
+      return false;
     }),
     vscode.commands.registerCommand('bella.newConversation', async () => {
       if (await ensureLoggedIn(session, api, chat)) {
@@ -107,6 +143,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
     })
   );
+
+  registerSelectionUi(context, chat);
 
   if (loggedIn) {
     await restoreConversation(session, api, chat);
@@ -126,7 +164,15 @@ async function ask(
   }
 
   const parsed = parseAsk(rawText);
-  if (!parsed.prompt) {
+  const attachments = chat.attachmentsSnapshot();
+  const hasSelection = attachments.some((item) => item.kind !== 'project');
+  if (parsed.attachProject && hasSelection) {
+    vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+    return;
+  }
+  const attachProject = parsed.attachProject || attachments.some((item) => item.kind === 'project');
+  const prompt = parsed.prompt || (attachProject ? t('workspace.defaultPrompt') : '');
+  if (!prompt) {
     return;
   }
 
@@ -136,16 +182,23 @@ async function ask(
     const conversationId = await startConversation(session, api, chat, false);
     let workspaceContext: string | undefined;
     let activeFile: string | undefined;
-    if (parsed.attachProject) {
+    if (attachProject) {
       const snapshot = await collectProjectSnapshot();
       workspaceContext = snapshot.workspaceContext;
       activeFile = snapshot.activeFile;
+    }
+    const selectionContext = formatAttachments(attachments);
+    if (selectionContext) {
+      workspaceContext = workspaceContext
+        ? `${workspaceContext}\n\n${selectionContext}`
+        : selectionContext;
+      activeFile = activeFile ?? attachments.find((item) => item.kind === 'code')?.file;
     }
 
     const userSequence = chat.messageCount();
     chat.addMessage({
       role: 'user',
-      text: parsed.attachProject ? `\\project ${parsed.prompt}` : parsed.prompt,
+      text: userVisiblePrompt(attachProject, prompt, attachments),
       sequence: userSequence,
       copied: false,
       liked: false
@@ -159,19 +212,93 @@ async function ask(
     });
 
     let reply = '';
-    await api.streamChat(conversationId, parsed.prompt, workspaceContext, activeFile, (chunk) => {
+    await api.streamChat(conversationId, prompt, workspaceContext, activeFile, (chunk) => {
       reply += chunk;
       chat.updateLast(reply);
     });
     if (!reply) {
       chat.updateLast(t('chat.noReply'));
     }
+    chat.clearAttachments();
     await refreshConversations(session, api, chat);
   } catch (error) {
     await handleError(error, session, api, chat);
   } finally {
     chat.setBusy(false);
   }
+}
+
+function attachProject(chat: ChatViewProvider): void {
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (!folder) {
+    vscode.window.showWarningMessage(t('error.openFolder'));
+    return;
+  }
+  if (!chat.upsertAttachment({
+    kind: 'project',
+    label: folder.name || t('chat.projectAttachment'),
+    text: ''
+  })) {
+    vscode.window.showWarningMessage(t('error.selectionBlocksProject'));
+    return;
+  }
+  chat.focusInput();
+}
+
+async function attachEditorSelection(chat: ChatViewProvider): Promise<boolean> {
+  const attachment = collectEditorSelection();
+  if (!attachment) {
+    vscode.window.showWarningMessage(t('error.noEditorSelection'));
+    return false;
+  }
+  if (!chat.upsertAttachment(attachment)) {
+    vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+    return false;
+  }
+  dismissAddToBellaButton();
+  chat.focusInput();
+  return true;
+}
+
+async function attachTerminalSelection(chat: ChatViewProvider): Promise<boolean> {
+  const attachment = await collectTerminalSelection();
+  if (!attachment) {
+    vscode.window.showWarningMessage(t('error.noTerminalSelection'));
+    return false;
+  }
+  if (!chat.upsertAttachment(attachment)) {
+    vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+    return false;
+  }
+  dismissAddToBellaButton();
+  chat.focusInput();
+  return true;
+}
+
+async function attachCurrentSelections(chat: ChatViewProvider): Promise<boolean> {
+  const attachments = await collectCurrentSelections();
+  if (attachments.length === 0) {
+    vscode.window.showWarningMessage(t('error.noSelection'));
+    return false;
+  }
+  for (const attachment of attachments) {
+    if (!chat.upsertAttachment(attachment)) {
+      vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+      return false;
+    }
+  }
+  dismissAddToBellaButton();
+  chat.focusInput();
+  return true;
+}
+
+function userVisiblePrompt(attachProject: boolean, prompt: string, attachments: ChatAttachment[]): string {
+  const labels = attachments.map((item) => item.label);
+  if (attachProject && !attachments.some((item) => item.kind === 'project')) {
+    labels.unshift('\\project');
+  }
+  const prefix = labels.length > 0 ? `[${labels.join(', ')}]` : '';
+  return prefix ? `${prefix} ${prompt}` : prompt;
 }
 
 async function ensureLoggedIn(

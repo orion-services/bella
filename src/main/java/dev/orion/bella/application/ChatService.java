@@ -23,6 +23,8 @@ import dev.orion.bella.domain.model.AgentKind;
 import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
 import dev.orion.bella.domain.model.MessageSource;
+import dev.orion.bella.domain.model.ReplyStream;
+import dev.orion.bella.domain.model.ReplySubscriber;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.domain.port.in.ChatUseCase;
@@ -30,8 +32,6 @@ import dev.orion.bella.domain.port.in.RoutedAnswer;
 import dev.orion.bella.domain.port.in.RouterUseCase;
 import dev.orion.bella.domain.port.out.Repository;
 import dev.orion.bella.domain.port.out.SkillActivation;
-import io.smallrye.mutiny.Multi;
-import io.smallrye.mutiny.infrastructure.Infrastructure;
 
 /**
  * Application service that orchestrates chat acceptance and RAG-grounded
@@ -81,7 +81,7 @@ public class ChatService implements ChatUseCase {
      * {@inheritDoc}
      */
     @Override
-    public Multi<String> chat(String phoneNumber, String message) {
+    public ReplyStream chat(String phoneNumber, String message) {
         User user = new User();
         user.setPhoneNumber(phoneNumber);
 
@@ -98,11 +98,25 @@ public class ChatService implements ChatUseCase {
         StringBuilder buffer = new StringBuilder();
         RoutedAnswer routed = routerUseCase.answer(chat.getId(), message);
 
-        return routed.getChunks()
-                .invoke(buffer::append)
-                .onFailure().invoke(error -> skillActivation.consume(chat.getId()))
-                .emitOn(Infrastructure.getDefaultWorkerPool())
-                .onCompletion().invoke(() -> saveReply(chat, buffer, routed));
+        return subscriber -> routed.getChunks().subscribe(new ReplySubscriber() {
+            @Override
+            public void onChunk(String chunk) {
+                buffer.append(chunk == null ? "" : chunk);
+                subscriber.onChunk(chunk);
+            }
+
+            @Override
+            public void onComplete() {
+                saveReply(chat, buffer, routed);
+                subscriber.onComplete();
+            }
+
+            @Override
+            public void onError(Throwable error) {
+                skillActivation.consume(chat.getId());
+                subscriber.onError(error);
+            }
+        });
     }
 
     /**

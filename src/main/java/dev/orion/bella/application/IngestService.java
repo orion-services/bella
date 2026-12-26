@@ -17,13 +17,14 @@ package dev.orion.bella.application;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import dev.orion.bella.domain.model.Document;
 import dev.orion.bella.domain.model.RagCorpus;
 import dev.orion.bella.domain.port.in.IngestDocumentsPort;
 import dev.orion.bella.domain.port.out.IngestPort;
 import dev.orion.bella.domain.port.out.WebScraperPort;
-import io.quarkus.logging.Log;
 
 /**
  * Application service for ingesting local documents and scraped URLs into the embedding
@@ -35,6 +36,8 @@ import io.quarkus.logging.Log;
  * @author Rodrigo Prestes Machado
  */
 public class IngestService implements IngestDocumentsPort {
+
+    private static final Logger LOG = Logger.getLogger(IngestService.class.getName());
 
     /** Repository used to store embedded document chunks in the vector store. */
     private final IngestPort ingestPort;
@@ -57,12 +60,25 @@ public class IngestService implements IngestDocumentsPort {
      * {@inheritDoc}
      */
     @Override
+    public void clear() {
+        try {
+            ingestPort.clear();
+            LOG.info("Embedding store cleared before ingestion");
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "Error clearing the embedding store", e);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void execute(String documentsPath) {
         try {
             ingestPort.ingestDocuments(documentsPath);
-            Log.info("📂 Base documents from '" + documentsPath + "' ingested successfully");
+            LOG.info("Base documents from '" + documentsPath + "' ingested successfully");
         } catch (Exception e) {
-            Log.error("Error ingesting documents", e);
+            LOG.log(Level.SEVERE, "Error ingesting documents", e);
         }
     }
 
@@ -85,10 +101,10 @@ public class IngestService implements IngestDocumentsPort {
 
         try {
             ingestPort.ingestDocuments(documents);
-            Log.info("🌐 Scraped documents from " + documents.size() + "/" + urls.size()
+            LOG.info("Scraped documents from " + documents.size() + "/" + urls.size()
                     + " URL(s) ingested successfully (" + targetCorpus + ")");
         } catch (Exception e) {
-            Log.error("Error ingesting scraped URLs", e);
+            LOG.log(Level.SEVERE, "Error ingesting scraped URLs", e);
         }
     }
 }

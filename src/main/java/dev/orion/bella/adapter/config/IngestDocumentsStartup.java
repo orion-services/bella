@@ -71,6 +71,12 @@ public class IngestDocumentsStartup {
      */
     void onStartup(@Observes StartupEvent event) {
         try {
+            ingestDocumentsPort.clear();
+        } catch (Exception e) {
+            Log.error("Error clearing the embedding store at startup", e);
+        }
+
+        try {
             ingestDocumentsPort.execute(documentsPath.toString());
         } catch (Exception e) {
             Log.error("Error ingesting documents at startup", e);

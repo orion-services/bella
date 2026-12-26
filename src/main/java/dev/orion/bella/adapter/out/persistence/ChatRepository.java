@@ -32,8 +32,8 @@ import dev.orion.bella.domain.model.Message;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.domain.port.out.Repository;
-import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 /**
@@ -45,7 +45,19 @@ import jakarta.transaction.Transactional;
  * @author Rodrigo Prestes Machado
  */
 @ApplicationScoped
-public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEntity, String> {
+public class ChatRepository implements Repository {
+
+    private final ChatPanacheRepository panache;
+
+    /**
+     * Creates the adapter.
+     *
+     * @param panache Panache access to chat rows
+     */
+    @Inject
+    public ChatRepository(ChatPanacheRepository panache) {
+        this.panache = panache;
+    }
 
     /**
      * {@inheritDoc}
@@ -53,7 +65,7 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
     @Override
     @Transactional
     public Optional<Chat> findLastByPhone(String phoneNumber) {
-        return find("phoneNumber = ?1 and deletedAt is null order by startedAt desc", phoneNumber)
+        return panache.find("phoneNumber = ?1 and deletedAt is null order by startedAt desc", phoneNumber)
                 .firstResultOptional()
                 .map(this::toDomain);
     }
@@ -70,7 +82,7 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
                     "Chat must have a user with a phone number or an Orion Users hash");
         }
 
-        ChatEntity entity = findById(chat.getId());
+        ChatEntity entity = panache.findById(chat.getId());
         if (entity != null && entity.getDeletedAt() != null) {
             return;
         }
@@ -88,7 +100,7 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
         entity.getMessages().clear();
 
         if (isNew) {
-            persist(entity);
+            panache.persist(entity);
         }
 
         List<Message> messages = chat.getMessages();
@@ -109,7 +121,7 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
     @Override
     @Transactional
     public Optional<Chat> findConversationById(String id) {
-        return find("id = ?1 and deletedAt is null", id)
+        return panache.find("id = ?1 and deletedAt is null", id)
                 .firstResultOptional()
                 .map(this::toDomain);
     }
@@ -120,7 +132,7 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
     @Override
     @Transactional
     public List<Chat> findAllByOrionUserHash(String orionUserHash) {
-        return find("orionUserHash = ?1 and deletedAt is null order by startedAt desc", orionUserHash)
+        return panache.find("orionUserHash = ?1 and deletedAt is null order by startedAt desc", orionUserHash)
                 .<ChatEntity>list()
                 .stream()
                 .map(this::toDomain)
@@ -133,7 +145,7 @@ public class ChatRepository implements Repository, PanacheRepositoryBase<ChatEnt
     @Override
     @Transactional
     public void deleteConversation(String id) {
-        ChatEntity entity = findById(id);
+        ChatEntity entity = panache.findById(id);
         if (entity == null || entity.getDeletedAt() != null) {
             return;
         }

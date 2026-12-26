@@ -18,14 +18,16 @@ package dev.orion.bella.adapter.in.rest;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import dev.orion.bella.adapter.MutinyReplyStreams;
 import dev.orion.bella.adapter.in.rest.dto.ChatbotRequest;
 import dev.orion.bella.adapter.in.rest.dto.ConversationRequest;
+import dev.orion.bella.adapter.in.rest.dto.ConversationResponse;
 import dev.orion.bella.adapter.in.rest.dto.MemoryResponse;
 import dev.orion.bella.domain.model.Chat;
 import dev.orion.bella.domain.model.MessageSource;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.port.in.ConversationUseCase;
-import dev.orion.bella.domain.port.out.AuthPort;
+import dev.orion.bella.domain.port.in.ResolveAuthenticatedUserUseCase;
 import io.quarkus.logging.Log;
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Multi;
@@ -66,8 +68,8 @@ public class ConversationResource {
     /** Driving port used to manage and chat within conversations. */
     private final ConversationUseCase conversationUseCase;
 
-    /** Port used to resolve the authenticated user from the request's JWT. */
-    private final AuthPort authPort;
+    /** Driving port used to resolve the authenticated user from the request's JWT. */
+    private final ResolveAuthenticatedUserUseCase resolveAuthenticatedUserUseCase;
 
     /** JAX-RS request context, used to read the JWT stashed by {@link JwtAuthFilter}. */
     @Context
@@ -76,13 +78,14 @@ public class ConversationResource {
     /**
      * Creates the resource with its driving ports.
      *
-     * @param conversationUseCase application port for conversation management and chat
-     * @param authPort            port used to resolve the authenticated user from the JWT
+     * @param conversationUseCase              application port for conversation management and chat
+     * @param resolveAuthenticatedUserUseCase  driving port that resolves the authenticated user
      */
     @Inject
-    public ConversationResource(ConversationUseCase conversationUseCase, AuthPort authPort) {
+    public ConversationResource(ConversationUseCase conversationUseCase,
+            ResolveAuthenticatedUserUseCase resolveAuthenticatedUserUseCase) {
         this.conversationUseCase = conversationUseCase;
-        this.authPort = authPort;
+        this.resolveAuthenticatedUserUseCase = resolveAuthenticatedUserUseCase;
     }
 
     /**
@@ -98,7 +101,7 @@ public class ConversationResource {
             throw new WebApplicationException("Token de autenticação não encontrado", Response.Status.UNAUTHORIZED);
         }
         try {
-            return authPort.resolveUser(jwtToken);
+            return resolveAuthenticatedUserUseCase.resolve(jwtToken);
         } catch (Exception e) {
             Log.warn("Failed to resolve user from JWT", e);
             throw new WebApplicationException("Token de autenticação inválido", Response.Status.UNAUTHORIZED);
@@ -118,10 +121,11 @@ public class ConversationResource {
     @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed("user")
     @Blocking
-    public Chat createConversation(@PathParam("userId") String userId, @Valid ConversationRequest request) {
+    public ConversationResponse createConversation(@PathParam("userId") String userId,
+            @Valid ConversationRequest request) {
         User user = authenticatedUser();
         Log.info("Creating conversation for user: " + user.getOrionUserHash());
-        return conversationUseCase.createConversation(user, request.title);
+        return ConversationResponse.from(conversationUseCase.createConversation(user, request.title));
     }
 
     /**
@@ -135,10 +139,12 @@ public class ConversationResource {
     @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed("user")
     @Blocking
-    public List<Chat> getUserConversations(@PathParam("userId") String userId) {
+    public List<ConversationResponse> getUserConversations(@PathParam("userId") String userId) {
         User user = authenticatedUser();
         Log.info("Getting conversations for user: " + user.getOrionUserHash());
-        return conversationUseCase.listConversations(user.getOrionUserHash());
+        return conversationUseCase.listConversations(user.getOrionUserHash()).stream()
+                .map(ConversationResponse::from)
+                .toList();
     }
 
     /**
@@ -155,11 +161,11 @@ public class ConversationResource {
     @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed("user")
     @Blocking
-    public Chat getConversation(@PathParam("conversationId") String conversationId) {
+    public ConversationResponse getConversation(@PathParam("conversationId") String conversationId) {
         User user = authenticatedUser();
         Log.info("Getting conversation: " + conversationId);
-        return handleOwnership(() ->
-                conversationUseCase.getOwnedConversation(conversationId, user.getOrionUserHash()));
+        return ConversationResponse.from(handleOwnership(() ->
+                conversationUseCase.getOwnedConversation(conversationId, user.getOrionUserHash())));
     }
 
     /**
@@ -175,12 +181,12 @@ public class ConversationResource {
     @Produces(MediaType.APPLICATION_JSON)
     @RolesAllowed("user")
     @Blocking
-    public Chat updateConversation(@PathParam("conversationId") String conversationId,
+    public ConversationResponse updateConversation(@PathParam("conversationId") String conversationId,
             @Valid ConversationRequest request) {
         User user = authenticatedUser();
         Log.info("Updating conversation title: " + conversationId);
-        return handleOwnership(() ->
-                conversationUseCase.renameConversation(conversationId, user.getOrionUserHash(), request.title));
+        return ConversationResponse.from(handleOwnership(() ->
+                conversationUseCase.renameConversation(conversationId, user.getOrionUserHash(), request.title)));
     }
 
     /**
@@ -259,8 +265,8 @@ public class ConversationResource {
         MessageSource source = chatbotSource(request.source);
         Log.info("Chatbot POST - Conversation: " + request.conversationId);
         try {
-            return conversationUseCase.chat(user, request.conversationId, request.prompt,
-                    request.workspaceContext, request.activeFile, source)
+            return MutinyReplyStreams.toMulti(conversationUseCase.chat(user, request.conversationId, request.prompt,
+                    request.workspaceContext, request.activeFile, source))
                     .onFailure().recoverWithMulti(e -> {
                         Log.error("Chatbot stream failed", e);
                         String msg = e instanceof SecurityException

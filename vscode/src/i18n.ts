@@ -7,6 +7,7 @@ type Language = 'pt' | 'en' | 'es';
 
 export interface ChatStrings {
   attachProject: string;
+  attachSelection: string;
   conversations: string;
   newConversation: string;
   logout: string;
@@ -25,6 +26,9 @@ export interface ChatStrings {
   liked: string;
   copy: string;
   copied: string;
+  removeAttachment: string;
+  codeSelection: string;
+  terminalSelection: string;
 }
 
 let catalog: Catalog = {};
@@ -51,6 +55,7 @@ export function uiLocale(): string {
 export function chatStrings(): ChatStrings {
   return {
     attachProject: t('chat.attachProject'),
+    attachSelection: t('chat.attachSelection'),
     conversations: t('chat.conversations'),
     newConversation: t('chat.newConversation'),
     logout: t('chat.logout'),
@@ -68,7 +73,10 @@ export function chatStrings(): ChatStrings {
     like: t('chat.like'),
     liked: t('chat.liked'),
     copy: t('chat.copy'),
-    copied: t('chat.copied')
+    copied: t('chat.copied'),
+    removeAttachment: t('chat.removeAttachment'),
+    codeSelection: t('chat.codeSelection'),
+    terminalSelection: t('chat.terminalSelection')
   };
 }
 

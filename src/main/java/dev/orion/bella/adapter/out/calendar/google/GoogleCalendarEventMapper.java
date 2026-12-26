@@ -24,8 +24,8 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import dev.orion.bella.domain.model.CalendarEvent;
 import dev.orion.bella.domain.port.out.CalendarAccessException;
@@ -125,10 +125,10 @@ public final class GoogleCalendarEventMapper {
         if (start == null || end == null || !start.isBefore(end)) {
             return null;
         }
-        String status = node.path("status").asText("");
-        return new CalendarEvent(node.get("id").asText(), node.path("summary").asText(""), start, end, allDay,
+        String status = node.path("status").asString("");
+        return new CalendarEvent(node.get("id").asString(), node.path("summary").asString(""), start, end, allDay,
                 emails(node), conferenceLink(node), createdByBella(node), "cancelled".equals(status),
-                "tentative".equals(status), "transparent".equals(node.path("transparency").asText("")),
+                "tentative".equals(status), "transparent".equals(node.path("transparency").asString("")),
                 clientPhone(node), studentEmail(node));
     }
 
@@ -137,8 +137,8 @@ public final class GoogleCalendarEventMapper {
             return null;
         }
         if (node.hasNonNull("dateTime")) {
-            String value = node.get("dateTime").asText();
-            ZoneId zone = node.hasNonNull("timeZone") ? ZoneId.of(node.get("timeZone").asText()) : fallback;
+            String value = node.get("dateTime").asString();
+            ZoneId zone = node.hasNonNull("timeZone") ? ZoneId.of(node.get("timeZone").asString()) : fallback;
             try {
                 if (value.endsWith("Z") || value.matches(".*[+-]\\d{2}:\\d{2}$")) {
                     return OffsetDateTime.parse(value).toInstant();
@@ -149,7 +149,7 @@ public final class GoogleCalendarEventMapper {
             }
         }
         if (node.hasNonNull("date")) {
-            return LocalDate.parse(node.get("date").asText()).atStartOfDay(fallback).toInstant();
+            return LocalDate.parse(node.get("date").asString()).atStartOfDay(fallback).toInstant();
         }
         return null;
     }
@@ -162,15 +162,15 @@ public final class GoogleCalendarEventMapper {
         List<String> emails = new ArrayList<>();
         for (JsonNode attendee : attendees) {
             if (attendee.hasNonNull("email")) {
-                emails.add(attendee.get("email").asText());
+                emails.add(attendee.get("email").asString());
             }
         }
         return emails;
     }
 
     private static String conferenceLink(JsonNode node) {
-        if (node.hasNonNull("hangoutLink") && !node.get("hangoutLink").asText().isBlank()) {
-            return node.get("hangoutLink").asText();
+        if (node.hasNonNull("hangoutLink") && !node.get("hangoutLink").asString().isBlank()) {
+            return node.get("hangoutLink").asString();
         }
         JsonNode entryPoints = node.path("conferenceData").path("entryPoints");
         if (!entryPoints.isArray()) {
@@ -178,11 +178,11 @@ public final class GoogleCalendarEventMapper {
         }
         String fallback = null;
         for (JsonNode entry : entryPoints) {
-            String uri = entry.path("uri").asText("");
+            String uri = entry.path("uri").asString("");
             if (uri.isBlank()) {
                 continue;
             }
-            if ("video".equals(entry.path("entryPointType").asText())) {
+            if ("video".equals(entry.path("entryPointType").asString())) {
                 return uri;
             }
             if (fallback == null) {
@@ -194,22 +194,22 @@ public final class GoogleCalendarEventMapper {
 
     private static boolean createdByBella(JsonNode node) {
         return "true".equals(node.path("extendedProperties").path("private")
-                .path(GoogleCalendarPayloads.BELLA_CREATED_KEY).asText(""));
+                .path(GoogleCalendarPayloads.BELLA_CREATED_KEY).asString(""));
     }
 
     private static String studentEmail(JsonNode node) {
         String stored = node.path("extendedProperties").path("private")
-                .path(GoogleCalendarPayloads.BELLA_STUDENT_EMAIL_KEY).asText("");
+                .path(GoogleCalendarPayloads.BELLA_STUDENT_EMAIL_KEY).asString("");
         return stored.isBlank() ? null : stored;
     }
 
     private static String clientPhone(JsonNode node) {
         String stored = node.path("extendedProperties").path("private")
-                .path(GoogleCalendarPayloads.BELLA_CLIENT_PHONE_KEY).asText("");
+                .path(GoogleCalendarPayloads.BELLA_CLIENT_PHONE_KEY).asString("");
         if (!stored.isBlank()) {
             return stored;
         }
-        String description = node.path("description").asText("");
+        String description = node.path("description").asString("");
         int marker = description.indexOf("WhatsApp: +");
         if (marker < 0) {
             return null;

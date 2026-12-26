@@ -2,6 +2,7 @@
 .vscode-test/**
 src/**
 scripts/**
+native/**
 .gitignore
 tsconfig.json
 package-lock.json

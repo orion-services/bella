@@ -22,8 +22,9 @@ import java.util.Locale;
 import java.util.Optional;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.mcp.client.McpClient;
@@ -71,8 +72,9 @@ public class GoogleCalendarMcpAdapter implements CalendarPort {
             SchedulingConfig schedulingConfig) {
         this.mcpClient = mcpClient;
         this.schedulingConfig = schedulingConfig;
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(JsonInclude.Include.NON_NULL))
+                .build();
         this.payloads = new GoogleCalendarPayloads(objectMapper, schedulingConfig.calendarId());
         this.mapper = new GoogleCalendarEventMapper(objectMapper);
     }

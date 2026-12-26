@@ -27,6 +27,8 @@ import dev.orion.bella.domain.model.AgentMessage;
 import dev.orion.bella.domain.model.Chat;
 import dev.orion.bella.domain.model.Message;
 import dev.orion.bella.domain.model.MessageSource;
+import dev.orion.bella.domain.model.ReplyStream;
+import dev.orion.bella.domain.model.ReplySubscriber;
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.model.UserMessage;
 import dev.orion.bella.domain.port.in.ConversationUseCase;
@@ -34,8 +36,6 @@ import dev.orion.bella.domain.port.in.RoutedAnswer;
 import dev.orion.bella.domain.port.in.RouterUseCase;
 import dev.orion.bella.domain.port.out.Repository;
 import dev.orion.bella.domain.port.out.SkillActivation;
-import io.smallrye.mutiny.Multi;
-import io.smallrye.mutiny.infrastructure.Infrastructure;
 
 /**
  * Application service that orchestrates the authenticated web conversation flow:
@@ -112,18 +112,18 @@ public class ConversationService implements ConversationUseCase {
     }
 
     @Override
-    public Multi<String> chat(User user, String conversationId, String prompt) {
+    public ReplyStream chat(User user, String conversationId, String prompt) {
         return chat(user, conversationId, prompt, null, null, MessageSource.WEB);
     }
 
     @Override
-    public Multi<String> chat(User user, String conversationId, String prompt,
+    public ReplyStream chat(User user, String conversationId, String prompt,
             String workspaceContext, String activeFile) {
         return chat(user, conversationId, prompt, workspaceContext, activeFile, MessageSource.WEB);
     }
 
     @Override
-    public Multi<String> chat(User user, String conversationId, String prompt,
+    public ReplyStream chat(User user, String conversationId, String prompt,
             String workspaceContext, String activeFile, MessageSource source) {
         Chat chat = ownedConversation(conversationId, user.getOrionUserHash());
 
@@ -138,11 +138,25 @@ public class ConversationService implements ConversationUseCase {
         StringBuilder buffer = new StringBuilder();
         RoutedAnswer routed = routerUseCase.answer(conversationId, prompt, workspaceContext, activeFile);
 
-        return routed.getChunks()
-                .invoke(buffer::append)
-                .onFailure().invoke(error -> skillActivation.consume(conversationId))
-                .emitOn(Infrastructure.getDefaultWorkerPool())
-                .onCompletion().invoke(() -> saveReply(chat, buffer, routed, conversationId));
+        return subscriber -> routed.getChunks().subscribe(new ReplySubscriber() {
+            @Override
+            public void onChunk(String chunk) {
+                buffer.append(chunk == null ? "" : chunk);
+                subscriber.onChunk(chunk);
+            }
+
+            @Override
+            public void onComplete() {
+                saveReply(chat, buffer, routed, conversationId);
+                subscriber.onComplete();
+            }
+
+            @Override
+            public void onError(Throwable error) {
+                skillActivation.consume(conversationId);
+                subscriber.onError(error);
+            }
+        });
     }
 
     @Override

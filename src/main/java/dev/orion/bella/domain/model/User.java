@@ -28,13 +28,12 @@ public class User {
     private String phoneNumber;
 
     /**
-     * Stable hash that identifies the user in the Orion Users service (web channel,
-     * extracted from the {@code c_hash} JWT claim).
+     * Stable hash that identifies the user in the Orion Users service (web channel).
      */
     private String orionUserHash;
 
     /**
-     * Email address of the user, as reported by the Orion Users JWT ({@code email} claim).
+     * Email address of the user on the web channel.
      */
     private String email;
 

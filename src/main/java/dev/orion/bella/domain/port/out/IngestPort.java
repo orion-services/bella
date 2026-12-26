@@ -27,6 +27,12 @@ import java.util.List;
 public interface IngestPort {
 
     /**
+     * Removes every chunk currently stored, so a later ingestion rebuilds the index
+     * instead of appending a second copy of the same documents.
+     */
+    void clear();
+
+    /**
      * Ingests documents from the specified directory.
      *
      * @param directoryPath the path to the directory containing the documents

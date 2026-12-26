@@ -11,7 +11,8 @@ She currently covers Construção de Páginas Web II, Programação para Web II,
 - Chat in the secondary sidebar, with streamed Markdown replies, tables, links, and LaTeX
 - Sign-in with [Orion Users](https://github.com/orion-services/users): email, password, and a six-digit code when the account uses two-factor authentication
 - The same conversations shown on the Bella website
-- Optional project attach: when Bella needs to see the code, send `\project` or run **Bella: Attach project**
+- Optional project attach: when Bella needs to see the code, send `\project` or use **Attach project**, which adds a chip above the message box
+- Optional selection attach: select code or terminal text and use **Add to Chat**, the same gesture as attaching a selection in Cursor
 
 ## Requirements
 
@@ -40,11 +41,24 @@ After publication, search for **Bella** by publisher **orion-services** in the V
 
 ## Attach the open project
 
-When Bella needs to see the code, she asks the student to send `\project`. **Bella: Attach project** puts `\project` in the chat box. Sending that message reads the open folder and attaches a snapshot on that turn only. The stored conversation keeps the typed prompt, not the project files.
+When Bella needs to see the code, she asks the student to send `\project`. **Attach project** in the chat, and **Bella: Attach project**, add the open folder as a chip above the message box, the same way **Add to Chat** attaches a selection. Sending the next question reads the open folder and attaches a snapshot on that turn only. Typing `\project` still attaches the project on that turn. The stored conversation keeps the typed prompt, not the project files.
 
 The snapshot includes text files used in the three courses, including `.tex`, unsaved editor buffers, and the active file path. It skips `.git`, `node_modules`, `target`, `dist`, `build`, binaries, and secret files such as `.env`. Large projects are truncated.
 
 Open the project folder before using `\project`. The extension reads the first workspace folder.
+
+A turn can carry the project or a selection, not both. Remove the chip before attaching the other kind.
+
+## Attach a selection
+
+Select a code excerpt or a terminal excerpt, then add it to the chat. The chips above the message box show what will be sent with the next question. The selection is used on that turn only. The stored conversation keeps the typed prompt.
+
+- In the chat, **Add to Chat** is the link in the actions row. Select editor or terminal text, then click it.
+- On macOS, in this first version, selecting text in the editor or in the terminal shows the floating **Add to Bella** button at the top right of the current editor or terminal, with the shortcut beside the label. Right-click still offers the same command. On Windows, use Shift+right-click to open the terminal context menu. On Windows and Linux, use the chat link, the context menu, or the shortcut.
+- `⌘⌥A` on macOS or `Ctrl+Alt+A` on Windows and Linux attaches the current selection.
+- In the chat, **Add to Chat** attaches the current editor selection, the current terminal selection, or both.
+
+Each excerpt is truncated at 20,000 characters.
 
 ## Settings
 
@@ -60,13 +74,17 @@ These defaults match local development. They do not point at a public course ser
 - The Orion Users JWT is stored in VS Code secret storage and sent on later Bella requests.
 - Chat messages, conversation history, likes, and copies go to the Bella API configured in `bella.apiUrl`.
 - `\project` sends a snapshot of text files from the open folder to that same API. The snapshot is used for that turn. The stored conversation keeps the typed prompt, not the project files.
-- The extension does not collect telemetry.
+- An attached code or terminal selection is sent on that same API field for that turn only. The stored conversation keeps the typed prompt, not the selected text.
+- To read a terminal selection, the extension copies the selected terminal text and then restores the previous clipboard contents.
+- On macOS, the floating **Add to Bella** button uses a helper app. That helper needs Accessibility permission to place the button on the current editor or terminal and to notice a new terminal selection. It does not collect telemetry.
 
 ## Limitations
 
 - The extension does not register accounts, offer Google sign-in, or recover passwords.
 - `\project` uses the first workspace folder only.
 - Large snapshots are truncated: at most 80 files, 40,000 characters per file, and 120,000 characters in total.
+- A selected excerpt is truncated at 20,000 characters. Terminal selection needs an active terminal with text selected.
+- In this first version, the floating **Add to Bella** button is supported only on macOS. On Windows and Linux, use the chat link, the context menu, or the shortcut. macOS may ask for Accessibility permission so the button can sit on the current editor or terminal pane.
 
 ## Development
 
@@ -82,7 +100,7 @@ npm install
 npm run package
 ```
 
-The same package can be published later to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher, store tokens, and a public course server URL.
+Package the `.vsix` on macOS so it includes the floating-button helper for Apple Silicon and Intel Macs. The same package can be published later to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher, store tokens, and a public course server URL.
 
 ## License
 

@@ -34,6 +34,7 @@ import dev.langchain4j.service.tool.ToolExecutor;
 import dev.langchain4j.service.tool.ToolProvider;
 import dev.langchain4j.service.tool.ToolProviderRequest;
 import dev.langchain4j.service.tool.ToolProviderResult;
+import dev.orion.bella.adapter.in.ai.TeacherSchedulingTools;
 import dev.orion.bella.domain.port.out.SkillActivation;
 import io.quarkus.logging.Log;
 import io.quarkiverse.langchain4j.runtime.skills.SkillsConfigurator;

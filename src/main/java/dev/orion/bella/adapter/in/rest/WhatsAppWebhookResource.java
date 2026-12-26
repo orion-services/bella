@@ -24,12 +24,9 @@ import java.util.Optional;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
-import dev.orion.bella.domain.port.in.ChatUseCase;
-import dev.orion.bella.domain.port.out.MediaDownloaderPort;
-import dev.orion.bella.domain.port.out.MessageSenderPort;
-import dev.orion.bella.domain.port.out.SpeechToTextPort;
+import dev.orion.bella.domain.port.in.HandleWhatsAppMessageUseCase;
 import io.quarkus.logging.Log;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
@@ -47,7 +44,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * Webhook that receives WhatsApp Cloud API (Meta) messages and forwards them to
- * {@link ChatUseCase}, replying with the assistant's answer.
+ * {@link HandleWhatsAppMessageUseCase}, which replies with the assistant's answer.
  *
  * <p>Public endpoint (no authentication) as required by Meta's webhook contract; the POST
  * variant validates the {@code X-Hub-Signature-256} header to reject forged requests.
@@ -59,14 +56,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 @Produces(MediaType.TEXT_PLAIN)
 public class WhatsAppWebhookResource {
 
-    /** Use case that generates the assistant reply for each incoming message. */
-    private final ChatUseCase chatUseCase;
-    /** Port used to send text messages, typing indicators and reactions via WhatsApp. */
-    private final MessageSenderPort messageSender;
-    /** Port used to download media (e.g. voice notes) from the WhatsApp media server. */
-    private final MediaDownloaderPort mediaDownloader;
-    /** Port used to transcribe audio data to text before passing it to the chat use case. */
-    private final SpeechToTextPort speechToText;
+    /** Use case that handles each incoming WhatsApp message. */
+    private final HandleWhatsAppMessageUseCase handleWhatsAppMessageUseCase;
     /** Jackson mapper used to parse the raw webhook body after signature validation. */
     private final ObjectMapper objectMapper;
 
@@ -81,19 +72,13 @@ public class WhatsAppWebhookResource {
     /**
      * Constructs the resource with all required ports.
      *
-     * @param chatUseCase     use case for generating assistant replies
-     * @param messageSender   port for sending messages via WhatsApp
-     * @param mediaDownloader port for downloading media attachments
-     * @param speechToText    port for transcribing audio to text
-     * @param objectMapper    Jackson mapper for parsing the webhook payload
+     * @param handleWhatsAppMessageUseCase use case that answers each incoming message
+     * @param objectMapper                 Jackson mapper for parsing the webhook payload
      */
     @Inject
-    public WhatsAppWebhookResource(ChatUseCase chatUseCase, MessageSenderPort messageSender,
-            MediaDownloaderPort mediaDownloader, SpeechToTextPort speechToText, ObjectMapper objectMapper) {
-        this.chatUseCase = chatUseCase;
-        this.messageSender = messageSender;
-        this.mediaDownloader = mediaDownloader;
-        this.speechToText = speechToText;
+    public WhatsAppWebhookResource(HandleWhatsAppMessageUseCase handleWhatsAppMessageUseCase,
+            ObjectMapper objectMapper) {
+        this.handleWhatsAppMessageUseCase = handleWhatsAppMessageUseCase;
         this.objectMapper = objectMapper;
     }
 
@@ -177,76 +162,30 @@ public class WhatsAppWebhookResource {
 
         if ("text".equals(msg.type) && msg.text != null && msg.text.body != null && !msg.text.body.isBlank()) {
             Log.info("WhatsApp message from " + from + ": " + msg.text.body);
-            messageSender.sendTypingIndicator(from, messageId, phoneNumberId);
-            replyToPrompt(msg.text.body.trim(), from, phoneNumberId, messageId);
+            dispatch(() -> handleWhatsAppMessageUseCase.handleText(
+                    from, msg.text.body.trim(), phoneNumberId, messageId));
         } else if ("audio".equals(msg.type) && msg.audio != null && msg.audio.id != null) {
             Log.info("WhatsApp audio from " + from + " (media id: " + msg.audio.id + ")");
-            messageSender.sendTypingIndicator(from, messageId, phoneNumberId);
-            transcribeAndReply(msg.audio.id, msg.audio.mimeType, from, phoneNumberId, messageId);
+            dispatch(() -> handleWhatsAppMessageUseCase.handleAudio(
+                    from, msg.audio.id, msg.audio.mimeType, phoneNumberId, messageId));
         }
     }
 
     /**
-     * Downloads and transcribes a WhatsApp voice note off the event loop, then replies as if
-     * the transcription were a regular text prompt.
+     * Runs the use case off the event loop so the webhook can return immediately.
      *
-     * @param mediaId       WhatsApp media identifier
-     * @param mimeType      MIME type of the audio file
-     * @param from          sender's WhatsApp number
-     * @param phoneNumberId business phone number ID from the webhook metadata
-     * @param messageId     identifier of the incoming message (for reactions)
+     * @param work the handling to run
      */
-    private void transcribeAndReply(String mediaId, String mimeType, String from, String phoneNumberId,
-            String messageId) {
-        Uni.createFrom().item(() -> mediaDownloader.downloadMedia(mediaId)
-                        .flatMap(data -> speechToText.transcribe(data, mimeType)))
+    private void dispatch(Runnable work) {
+        Uni.createFrom().item(() -> {
+            work.run();
+            return Boolean.TRUE;
+        })
                 .runSubscriptionOn(Infrastructure.getDefaultWorkerPool())
                 .subscribe().with(
-                        transcribedOpt -> {
-                            if (transcribedOpt.isEmpty()) {
-                                messageSender.sendReaction(from, messageId, "", phoneNumberId);
-                                messageSender.sendTextMessage(from,
-                                        "Não consegui transcrever o áudio. Tente novamente ou envie uma "
-                                                + "mensagem de texto.",
-                                        phoneNumberId);
-                            } else {
-                                replyToPrompt(transcribedOpt.get(), from, phoneNumberId, messageId);
-                            }
+                        ignored -> {
                         },
-                        failure -> {
-                            Log.error("Error processing WhatsApp audio from " + from, failure);
-                            messageSender.sendReaction(from, messageId, "", phoneNumberId);
-                            messageSender.sendTextMessage(from,
-                                    "Desculpe, ocorreu um erro ao processar seu áudio. Tente novamente.",
-                                    phoneNumberId);
-                        });
-    }
-
-    /**
-     * Calls {@link ChatUseCase#chatSync} and sends the complete reply back via WhatsApp.
-     *
-     * @param prompt        text prompt (typed or transcribed)
-     * @param from          recipient's WhatsApp number
-     * @param phoneNumberId business phone number ID from the webhook metadata
-     * @param messageId     identifier of the incoming message (for reactions)
-     */
-    private void replyToPrompt(String prompt, String from, String phoneNumberId, String messageId) {
-        chatUseCase.chatSync(from, prompt)
-                .subscribe().with(
-                        reply -> {
-                            messageSender.sendReaction(from, messageId, "", phoneNumberId);
-                            boolean sent = messageSender.sendTextMessage(from, reply, phoneNumberId);
-                            if (!sent) {
-                                Log.warn("Failed to send WhatsApp reply to " + from
-                                        + " - check whatsapp.phone-number-id and whatsapp.access-token");
-                            }
-                        },
-                        failure -> {
-                            Log.error("Error generating reply for " + from, failure);
-                            messageSender.sendReaction(from, messageId, "", phoneNumberId);
-                            messageSender.sendTextMessage(from,
-                                    "Desculpe, ocorreu um erro. Tente novamente.", phoneNumberId);
-                        });
+                        failure -> Log.error("Error handling WhatsApp message", failure));
     }
 
     /**

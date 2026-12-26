@@ -17,8 +17,8 @@ package dev.orion.bella.adapter.out.security;
 
 import java.util.Base64;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import dev.orion.bella.domain.model.User;
 import dev.orion.bella.domain.port.out.AuthPort;
@@ -54,9 +54,9 @@ public class AuthServiceImpl implements AuthPort {
         JsonNode claims = decodePayload(jwtToken);
         if (!claims.has("c_hash")) {
             throw new IllegalArgumentException(
-                    "Hash not found in JWT token. Available claims: " + claims.fieldNames());
+                    "Hash not found in JWT token. Available claims: " + claims.propertyNames());
         }
-        return claims.get("c_hash").asText();
+        return claims.get("c_hash").asString();
     }
 
     @Override
@@ -64,9 +64,9 @@ public class AuthServiceImpl implements AuthPort {
         JsonNode claims = decodePayload(jwtToken);
         if (!claims.has("email")) {
             throw new IllegalArgumentException(
-                    "Email not found in JWT token. Available claims: " + claims.fieldNames());
+                    "Email not found in JWT token. Available claims: " + claims.propertyNames());
         }
-        return claims.get("email").asText();
+        return claims.get("email").asString();
     }
 
     @Override
@@ -74,14 +74,14 @@ public class AuthServiceImpl implements AuthPort {
         JsonNode claims = decodePayload(jwtToken);
         User user = new User();
         if (claims.has("c_hash")) {
-            user.setOrionUserHash(claims.get("c_hash").asText());
+            user.setOrionUserHash(claims.get("c_hash").asString());
         }
         if (claims.has("email")) {
-            user.setEmail(claims.get("email").asText());
+            user.setEmail(claims.get("email").asString());
         }
         if (user.getOrionUserHash() == null) {
             throw new IllegalArgumentException(
-                    "Hash not found in JWT token. Available claims: " + claims.fieldNames());
+                    "Hash not found in JWT token. Available claims: " + claims.propertyNames());
         }
         return user;
     }

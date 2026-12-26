@@ -1,11 +1,14 @@
 {
-  "extension.description": "Chat with Bella in VS Code, with Orion Users login and attachment of the open project.",
+  "extension.description": "Chat with Bella in VS Code, with Orion Users login, attachment of the open project, and editor or terminal excerpts.",
   "view.chat.name": "Conversation",
   "command.login.title": "Bella: Sign in",
   "command.logout.title": "Bella: Sign out",
   "command.ask.title": "Bella: Ask",
   "command.newConversation.title": "Bella: New conversation",
   "command.attachProject.title": "Bella: Attach project",
+  "command.attachSelection.title": "Add to Bella",
+  "command.attachTerminalSelection.title": "Add to Bella",
+  "command.attachCurrentSelection.title": "Add to Bella",
   "config.apiUrl": "Bella API URL. The default is http://localhost:8080. Change it when the course server is available.",
   "config.orionUsersUrl": "Orion Users URL. The default is http://localhost:8082. Change it when the course server is available."
 }

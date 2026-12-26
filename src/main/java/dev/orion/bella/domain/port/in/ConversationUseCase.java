@@ -20,8 +20,8 @@ import java.util.Optional;
 
 import dev.orion.bella.domain.model.Chat;
 import dev.orion.bella.domain.model.MessageSource;
+import dev.orion.bella.domain.model.ReplyStream;
 import dev.orion.bella.domain.model.User;
-import io.smallrye.mutiny.Multi;
 
 /**
  * Driving port for the authenticated (web/Orion Users) conversation flow: multiple
@@ -94,9 +94,9 @@ public interface ConversationUseCase {
      * @param user           the authenticated user
      * @param conversationId the target conversation, which must belong to the user
      * @param prompt         the student's message
-     * @return a multi that emits the assistant response as plain text chunks
+     * @return a stream that emits the assistant response as plain text chunks
      */
-    Multi<String> chat(User user, String conversationId, String prompt);
+    ReplyStream chat(User user, String conversationId, String prompt);
 
     /**
      * Accepts a prompt and an optional editor-project snapshot, then streams the
@@ -108,9 +108,9 @@ public interface ConversationUseCase {
      * @param prompt            the student's message
      * @param workspaceContext  optional project snapshot from the VS Code extension
      * @param activeFile        optional path of the file the student is editing
-     * @return a multi that emits the assistant response as plain text chunks
+     * @return a stream that emits the assistant response as plain text chunks
      */
-    default Multi<String> chat(User user, String conversationId, String prompt,
+    default ReplyStream chat(User user, String conversationId, String prompt,
             String workspaceContext, String activeFile) {
         return chat(user, conversationId, prompt);
     }
@@ -125,9 +125,9 @@ public interface ConversationUseCase {
      * @param workspaceContext  optional project snapshot from the VS Code extension
      * @param activeFile        optional path of the file the student is editing
      * @param source            channel that produced the prompt ({@code WEB} or {@code VSCODE})
-     * @return a multi that emits the assistant response as plain text chunks
+     * @return a stream that emits the assistant response as plain text chunks
      */
-    default Multi<String> chat(User user, String conversationId, String prompt,
+    default ReplyStream chat(User user, String conversationId, String prompt,
             String workspaceContext, String activeFile, MessageSource source) {
         return chat(user, conversationId, prompt, workspaceContext, activeFile);
     }

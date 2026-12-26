@@ -18,7 +18,6 @@ package dev.orion.bella.adapter.in.rest.dto;
 import java.util.List;
 
 import dev.orion.bella.domain.model.Chat;
-import dev.orion.bella.domain.model.Message;
 
 /**
  * Response body for {@code GET /bella/memory}: the persisted message history of a
@@ -36,7 +35,7 @@ public class MemoryResponse {
     public String conversationId;
 
     /** Messages in chronological order. */
-    public List<Message> messages;
+    public List<MessageResponse> messages;
 
     /**
      * Builds a memory response from the given conversation.
@@ -48,7 +47,7 @@ public class MemoryResponse {
         MemoryResponse response = new MemoryResponse();
         response.userId = chat.getUser() != null ? chat.getUser().getOrionUserHash() : null;
         response.conversationId = chat.getId();
-        response.messages = chat.getMessages();
+        response.messages = chat.getMessages().stream().map(MessageResponse::from).toList();
         return response;
     }
 
