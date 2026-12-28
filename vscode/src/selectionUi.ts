@@ -34,7 +34,7 @@ export function registerSelectionUi(
   status.name = t('selection.addToChat');
 
   const refresh = (): void => {
-    status.text = '$(comment)';
+    status.text = '$(orion-bella)';
     status.tooltip = t('selection.addToChat');
     if (!vscode.window.state.focused || chat.hasProjectAttachment()) {
       status.hide();

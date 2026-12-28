@@ -60,6 +60,15 @@
         }
       ]
     },
+    "icons": {
+      "orion-bella": {
+        "description": "Bella",
+        "default": {
+          "fontPath": "media/orion-bella-favicon.woff",
+          "fontCharacter": "\\E001"
+        }
+      }
+    },
     "commands": [
       {
         "command": "bella.login",
@@ -84,17 +93,17 @@
       {
         "command": "bella.attachSelection",
         "title": "%command.attachSelection.title%",
-        "icon": "$(comment)"
+        "icon": "$(orion-bella)"
       },
       {
         "command": "bella.attachTerminalSelection",
         "title": "%command.attachTerminalSelection.title%",
-        "icon": "$(comment)"
+        "icon": "$(orion-bella)"
       },
       {
         "command": "bella.attachCurrentSelection",
         "title": "%command.attachCurrentSelection.title%",
-        "icon": "$(comment)"
+        "icon": "$(orion-bella)"
       }
     ],
     "menus": {
