@@ -38,7 +38,7 @@ These calls live under `/bella` and require a valid Orion Users JWT. The user id
 
 `POST /bella/chatbot` sends the student's message and streams the reply as server-sent events. The same classifier used on WhatsApp chooses the programming tutor or the administrative assistant, then searches only the matching corpus.
 
-The website sends `conversationId` and `prompt`. The VS Code extension may also send `workspaceContext` and `activeFile` when the student attaches the open project with `\project`. Those fields are optional. Bella stores only the typed prompt.
+The website sends `conversationId` and `prompt`. The VS Code extension may also send `workspaceContext` and `activeFile` when the student attaches the open project with `\project` or a code or terminal excerpt. Those fields are optional. The website stores the typed prompt. The VS Code extension stores the chip label together with the typed prompt. Bella does not store the project files or the selected text.
 
 `GET /bella/memory` returns the conversation history.
 

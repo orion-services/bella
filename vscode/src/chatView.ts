@@ -167,6 +167,10 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     this.view?.webview.postMessage({ type: 'prefill', text });
   }
 
+  insertComposerText(text: string): void {
+    this.view?.webview.postMessage({ type: 'insertText', text });
+  }
+
   private postState(): void {
     this.view?.webview.postMessage({
       type: 'state',
@@ -213,9 +217,11 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     <button id="logout" class="link-button" type="button">${escapeHtml(strings.logout)}</button>
   </div>
   <button id="login" type="button">${escapeHtml(strings.login)}</button>
-  <div id="attachments" class="attachments" hidden></div>
   <form id="composer" class="composer" hidden>
-    <textarea id="prompt" placeholder="${escapeHtml(strings.placeholder)}" rows="3"></textarea>
+    <div class="composer-box">
+      <div id="attachments" class="attachments" hidden></div>
+      <textarea id="prompt" placeholder="${escapeHtml(strings.placeholder)}" rows="3"></textarea>
+    </div>
     <button id="send" type="button">${escapeHtml(strings.send)}</button>
   </form>
   <script nonce="${nonce}" src="${katexScript}"></script>

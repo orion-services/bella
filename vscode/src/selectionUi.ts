@@ -1,74 +1,94 @@
 import * as vscode from 'vscode';
 import { ChatViewProvider } from './chatView';
 import { t } from './i18n';
-import { AddToChatOverlay } from './overlay';
-import { collectEditorSelection, setTerminalSelectionHint } from './selection';
+import {
+  collectEditorSelection,
+  currentTerminalSelectionText,
+  terminalSelectionApiAvailable
+} from './selection';
+
+const TERMINAL_SELECTION_POLL_MS = 250;
 
 let dismissConsumedSelection: (() => void) | undefined;
+let refreshAddToBellaButtonState: (() => void) | undefined;
 
 export function dismissAddToBellaButton(): void {
   dismissConsumedSelection?.();
+}
+
+export function refreshAddToBellaButton(): void {
+  refreshAddToBellaButtonState?.();
 }
 
 export function registerSelectionUi(
   context: vscode.ExtensionContext,
   chat: ChatViewProvider
 ): void {
-  let lastPane: 'editor' | 'terminal' = 'editor';
-  let terminalSelected = false;
+  let lastPane: 'editor' | 'terminal' = paneFromWorkbench();
   let dismissedEditorKey: string | undefined;
+  let dismissedTerminalText: string | undefined;
   let terminalDismissed = false;
 
-  const overlay = new AddToChatOverlay(
-    context.extensionPath,
-    () => {
-      overlay.hide();
-      void Promise.resolve(vscode.commands.executeCommand('bella.attachCurrentSelection')).then((attached) => {
-        if (attached) {
-          dismissConsumedSelection?.();
-          return;
-        }
-        refresh();
-      });
-    },
-    (selected) => {
-      terminalSelected = selected;
-      setTerminalSelectionHint(selected);
-      if (selected) {
-        lastPane = 'terminal';
-        terminalDismissed = false;
-      }
-      refresh();
-    }
-  );
+  const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
+  status.command = 'bella.attachCurrentSelection';
+  status.name = t('selection.addToChat');
 
   const refresh = (): void => {
+    status.text = '$(comment)';
+    status.tooltip = t('selection.addToChat');
     if (!vscode.window.state.focused || chat.hasProjectAttachment()) {
-      overlay.hide();
+      status.hide();
       return;
     }
     const editor = collectEditorSelection();
     const editorKey = editorSelectionKey();
     const editorAvailable = Boolean(editor && editorKey && editorKey !== dismissedEditorKey);
-    const terminalAvailable = terminalSelected && !terminalDismissed;
+    const terminalText = currentTerminalSelectionText();
+    if (terminalText && terminalText !== dismissedTerminalText) {
+      terminalDismissed = false;
+    }
+    const terminalAvailable = terminalSelectionApiAvailable()
+      ? Boolean(terminalText) && !terminalDismissed
+      : Boolean(vscode.window.activeTerminal) && lastPane === 'terminal' && !terminalDismissed;
     if (!editorAvailable && !terminalAvailable) {
-      overlay.hide();
+      status.hide();
       return;
     }
-    const pane = terminalAvailable && (!editorAvailable || lastPane === 'terminal') ? 'terminal' : 'editor';
-    overlay.show(t('selection.addToChat'), shortcutLabel(), pane);
+    status.show();
+  };
+
+  const markEditor = (): void => {
+    lastPane = 'editor';
+    refresh();
+  };
+
+  const markTerminal = (): void => {
+    lastPane = 'terminal';
+    terminalDismissed = false;
+    refresh();
+  };
+
+  const syncTerminalTab = (): void => {
+    const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+    if (tab?.input instanceof vscode.TabInputTerminal) {
+      markTerminal();
+      return;
+    }
+    refresh();
   };
 
   dismissConsumedSelection = () => {
     dismissedEditorKey = editorSelectionKey();
-    terminalDismissed = terminalSelected;
-    overlay.hide();
+    dismissedTerminalText = currentTerminalSelectionText();
+    terminalDismissed = Boolean(dismissedTerminalText) || lastPane === 'terminal';
+    status.hide();
   };
 
-  overlay.start();
+  const poll = setInterval(refresh, TERMINAL_SELECTION_POLL_MS);
 
   context.subscriptions.push(
-    overlay,
+    status,
+    { dispose: () => clearInterval(poll) },
     vscode.window.onDidChangeTextEditorSelection(() => {
       lastPane = 'editor';
       const key = editorSelectionKey();
@@ -77,13 +97,53 @@ export function registerSelectionUi(
       }
       refresh();
     }),
-    vscode.window.onDidChangeActiveTextEditor(refresh),
-    vscode.window.onDidChangeActiveTerminal(refresh),
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      if (editor) {
+        markEditor();
+        return;
+      }
+      if (vscode.window.activeTerminal) {
+        markTerminal();
+        return;
+      }
+      refresh();
+    }),
+    vscode.window.onDidChangeActiveTerminal((terminal) => {
+      if (terminal) {
+        markTerminal();
+        return;
+      }
+      if (lastPane === 'terminal') {
+        lastPane = paneFromWorkbench();
+      }
+      refresh();
+    }),
+    vscode.window.onDidOpenTerminal(() => {
+      markTerminal();
+    }),
+    vscode.window.onDidChangeTerminalState(refresh),
+    vscode.window.tabGroups.onDidChangeTabs(syncTerminalTab),
+    vscode.window.tabGroups.onDidChangeTabGroups(syncTerminalTab),
     vscode.window.onDidChangeWindowState(refresh),
-    { dispose: () => { dismissConsumedSelection = undefined; } }
+    { dispose: () => {
+      dismissConsumedSelection = undefined;
+      refreshAddToBellaButtonState = undefined;
+    } }
   );
 
+  refreshAddToBellaButtonState = refresh;
   refresh();
+}
+
+function paneFromWorkbench(): 'editor' | 'terminal' {
+  const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+  if (tab?.input instanceof vscode.TabInputTerminal) {
+    return 'terminal';
+  }
+  if (!vscode.window.activeTextEditor && vscode.window.activeTerminal) {
+    return 'terminal';
+  }
+  return 'editor';
 }
 
 function editorSelectionKey(): string | undefined {
@@ -99,8 +159,4 @@ function editorSelectionKey(): string | undefined {
     selection.end.line,
     selection.end.character
   ].join(':');
-}
-
-function shortcutLabel(): string {
-  return process.platform === 'darwin' ? '⌘⌥A' : 'Ctrl+Alt+A';
 }

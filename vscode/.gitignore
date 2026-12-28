@@ -1,6 +1,4 @@
 node_modules/
 out/
 media/katex/
-media/overlay-mac
-media/overlay-mac.app/
 *.vsix

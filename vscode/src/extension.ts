@@ -10,9 +10,10 @@ import {
   collectCurrentSelections,
   collectEditorSelection,
   collectTerminalSelection,
-  formatAttachments
+  formatAttachments,
+  pastedTextMatchesCurrentSelection
 } from './selection';
-import { dismissAddToBellaButton, registerSelectionUi } from './selectionUi';
+import { dismissAddToBellaButton, refreshAddToBellaButton, registerSelectionUi } from './selectionUi';
 import { collectProjectSnapshot, parseAsk } from './workspace';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -56,6 +57,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
     if (message.type === 'removeAttachment' && message.kind) {
       chat.removeAttachment(message.kind);
+      refreshAddToBellaButton();
       return;
     }
     if (message.type === 'newConversation') {
@@ -66,6 +68,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
           await handleError(error, session, api, chat);
         }
       }
+      return;
+    }
+    if (message.type === 'pasteSelection' && message.text) {
+      await pasteSelection(session, api, chat, message.text);
       return;
     }
     if (message.type === 'send' && message.text) {
@@ -195,10 +201,11 @@ async function ask(
       activeFile = activeFile ?? attachments.find((item) => item.kind === 'code')?.file;
     }
 
+    const visiblePrompt = userVisiblePrompt(attachProject, prompt, attachments);
     const userSequence = chat.messageCount();
     chat.addMessage({
       role: 'user',
-      text: userVisiblePrompt(attachProject, prompt, attachments),
+      text: visiblePrompt,
       sequence: userSequence,
       copied: false,
       liked: false
@@ -212,7 +219,7 @@ async function ask(
     });
 
     let reply = '';
-    await api.streamChat(conversationId, prompt, workspaceContext, activeFile, (chunk) => {
+    await api.streamChat(conversationId, visiblePrompt, workspaceContext, activeFile, (chunk) => {
       reply += chunk;
       chat.updateLast(reply);
     });
@@ -220,6 +227,7 @@ async function ask(
       chat.updateLast(t('chat.noReply'));
     }
     chat.clearAttachments();
+    refreshAddToBellaButton();
     await refreshConversations(session, api, chat);
   } catch (error) {
     await handleError(error, session, api, chat);
@@ -242,6 +250,7 @@ function attachProject(chat: ChatViewProvider): void {
     vscode.window.showWarningMessage(t('error.selectionBlocksProject'));
     return;
   }
+  refreshAddToBellaButton();
   chat.focusInput();
 }
 
@@ -290,6 +299,30 @@ async function attachCurrentSelections(chat: ChatViewProvider): Promise<boolean>
   dismissAddToBellaButton();
   chat.focusInput();
   return true;
+}
+
+async function pasteSelection(
+  session: SessionStore,
+  api: BellaApi,
+  chat: ChatViewProvider,
+  text: string
+): Promise<void> {
+  if (!(await ensureLoggedIn(session, api, chat))) {
+    chat.insertComposerText(text);
+    return;
+  }
+  const attachment = await pastedTextMatchesCurrentSelection(text);
+  if (!attachment) {
+    chat.insertComposerText(text);
+    return;
+  }
+  if (!chat.upsertAttachment(attachment)) {
+    vscode.window.showWarningMessage(t('error.projectBlocksSelection'));
+    chat.insertComposerText(text);
+    return;
+  }
+  dismissAddToBellaButton();
+  chat.focusInput();
 }
 
 function userVisiblePrompt(attachProject: boolean, prompt: string, attachments: ChatAttachment[]): string {

@@ -83,15 +83,18 @@
       },
       {
         "command": "bella.attachSelection",
-        "title": "%command.attachSelection.title%"
+        "title": "%command.attachSelection.title%",
+        "icon": "$(comment)"
       },
       {
         "command": "bella.attachTerminalSelection",
-        "title": "%command.attachTerminalSelection.title%"
+        "title": "%command.attachTerminalSelection.title%",
+        "icon": "$(comment)"
       },
       {
         "command": "bella.attachCurrentSelection",
-        "title": "%command.attachCurrentSelection.title%"
+        "title": "%command.attachCurrentSelection.title%",
+        "icon": "$(comment)"
       }
     ],
     "menus": {
@@ -102,11 +105,30 @@
           "group": "bella"
         }
       ],
+      "editor/title": [
+        {
+          "command": "bella.attachSelection",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        },
+        {
+          "command": "bella.attachTerminalSelection",
+          "when": "resourceScheme == 'vscode-terminal' && terminalTextSelected",
+          "group": "navigation"
+        }
+      ],
       "terminal/context": [
         {
           "command": "bella.attachTerminalSelection",
           "when": "terminalTextSelected",
           "group": "3_edit"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "bella.attachTerminalSelection",
+          "when": "view == terminal && terminalTextSelected",
+          "group": "navigation"
         }
       ],
       "commandPalette": [
@@ -150,7 +172,7 @@
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./ && node ./scripts/copy-katex.js && node ./scripts/compile-overlay.js",
+    "compile": "tsc -p ./ && node ./scripts/copy-katex.js",
     "watch": "npm run compile && tsc -watch -p ./",
     "package": "vsce package",
     "package:ovsx": "vsce package"

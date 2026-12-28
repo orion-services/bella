@@ -6,17 +6,33 @@ const MAX_SELECTION_CHARS = 20_000;
 const CLIPBOARD_SENTINEL = '__bella_terminal_selection__';
 
 let clipboardChain: Promise<void> = Promise.resolve();
-let terminalSelectionHint = false;
-
-export function setTerminalSelectionHint(selected: boolean): void {
-  terminalSelectionHint = selected;
-}
 
 export interface ChatAttachment {
   kind: 'code' | 'terminal' | 'project';
   label: string;
   text: string;
   file?: string;
+}
+
+export function terminalSelectionApiAvailable(): boolean {
+  const terminal = vscode.window.activeTerminal ?? vscode.window.terminals[0];
+  try {
+    return Boolean(terminal && 'selection' in terminal);
+  } catch {
+    return false;
+  }
+}
+
+export function currentTerminalSelectionText(): string | undefined {
+  try {
+    const terminal = vscode.window.activeTerminal as (vscode.Terminal & { selection?: unknown }) | undefined;
+    if (!terminal || !('selection' in terminal) || typeof terminal.selection !== 'string') {
+      return undefined;
+    }
+    return terminal.selection.trim() ? terminal.selection : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function collectEditorSelection(): ChatAttachment | undefined {
@@ -63,13 +79,44 @@ export async function collectCurrentSelections(): Promise<ChatAttachment[]> {
   if (editor) {
     attachments.push(editor);
   }
-  if (terminalSelectionHint) {
-    const terminal = await collectTerminalSelection();
-    if (terminal) {
-      attachments.push(terminal);
-    }
+  const terminal = await collectTerminalSelection();
+  if (terminal) {
+    attachments.push(terminal);
   }
   return attachments;
+}
+
+export function editorSelectionText(): string | undefined {
+  const editor = vscode.window.activeTextEditor;
+  if (!editor || editor.selection.isEmpty) {
+    return undefined;
+  }
+  const raw = editor.document.getText(editor.selection);
+  return raw.trim() ? raw : undefined;
+}
+
+export async function pastedTextMatchesCurrentSelection(pasted: string): Promise<ChatAttachment | undefined> {
+  const editorText = editorSelectionText();
+  if (editorText && sameSelectionText(pasted, editorText)) {
+    return collectEditorSelection();
+  }
+  const terminal = await collectTerminalSelection();
+  if (terminal && sameSelectionText(pasted, terminal.text)) {
+    return terminal;
+  }
+  return undefined;
+}
+
+function sameSelectionText(left: string, right: string): boolean {
+  const normalizedLeft = normalizeSelectionText(left);
+  const normalizedRight = normalizeSelectionText(right);
+  return normalizedLeft === normalizedRight
+    || normalizedLeft === normalizeSelectionText(clip(right))
+    || normalizeSelectionText(clip(left)) === normalizedRight;
+}
+
+function normalizeSelectionText(text: string): string {
+  return text.replace(/\r\n/g, '\n');
 }
 
 export function formatAttachments(attachments: ChatAttachment[]): string {

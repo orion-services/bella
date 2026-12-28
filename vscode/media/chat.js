@@ -19,7 +19,7 @@ let busy = false;
 let locale = 'pt-BR';
 let strings = {
   attachProject: 'Anexar projeto',
-  attachSelection: 'Adicionar ao chat',
+  attachSelection: 'Adicionar à Bella',
   conversations: 'Conversas',
   newConversation: 'Nova conversa',
   logout: 'Sair',
@@ -56,6 +56,14 @@ input.addEventListener('keydown', (event) => {
     send();
   }
 });
+input.addEventListener('paste', (event) => {
+  const text = event.clipboardData ? event.clipboardData.getData('text/plain') : '';
+  if (!text) {
+    return;
+  }
+  event.preventDefault();
+  vscode.postMessage({ type: 'pasteSelection', text });
+});
 
 window.addEventListener('message', (event) => {
   const message = event.data;
@@ -69,6 +77,9 @@ window.addEventListener('message', (event) => {
     input.value = message.text || '';
     input.focus();
   }
+  if (message.type === 'insertText') {
+    insertComposerText(message.text || '');
+  }
 });
 
 vscode.postMessage({ type: 'ready' });
@@ -80,6 +91,19 @@ function send() {
   }
   input.value = '';
   vscode.postMessage({ type: 'send', text });
+}
+
+function insertComposerText(text) {
+  if (!text || input.disabled) {
+    return;
+  }
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? input.value.length;
+  input.value = input.value.slice(0, start) + text + input.value.slice(end);
+  const caret = start + text.length;
+  input.selectionStart = caret;
+  input.selectionEnd = caret;
+  input.focus();
 }
 
 function render(state) {
