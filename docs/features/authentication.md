@@ -28,4 +28,4 @@ These entry points stay public:
 
 The Vue routes for login, registration, password recovery, and two-factor settings call Orion Users directly. After a successful sign-in, the app keeps the token and sends it on later Bella requests.
 
-The VS Code extension signs in with email and password, and with the two-factor code when the account requires it. It stores the JWT in the editor secret storage. If Bella answers `401`, the extension asks the student to sign in again.
+The VS Code extension signs in with email and password, and with the two-factor code when the account requires it. It stores the JWT in the editor secret storage. If Bella answers `401`, the extension asks the student to sign in again. Registration, Google sign-in, and password recovery stay on the website.

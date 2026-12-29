@@ -4,13 +4,15 @@ Bella is the virtual assistant of professor Rodrigo Prestes Machado, in the Sist
 
 She currently covers Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas. She explains concepts and helps students reason through errors. For graded work, she guides the reasoning and does not hand over a finished solution.
 
+The chat, commands, and settings follow the editor language: Portuguese, English, or Spanish.
+
 ![Bella chat in the VS Code secondary sidebar](media/screenshots/chat.png)
 
 ## Features
 
 - Chat in the secondary sidebar, with streamed Markdown replies, tables, links, and LaTeX
 - Sign-in with [Orion Users](https://github.com/orion-services/users): email, password, and a six-digit code when the account uses two-factor authentication
-- The same conversations shown on the Bella website
+- The same conversations shown on the Bella website, with like and copy on each reply
 - Optional project attach: when Bella needs to see the code, send `\project` or use **Attach project**, which adds a chip inside the message box
 - Optional selection attach: select code or terminal text and use **Add to Bella**, the same gesture as attaching a selection in Cursor
 
@@ -22,13 +24,13 @@ She currently covers Construção de Páginas Web II, Programação para Web II,
 
 ## Install
 
-Until the extension is published, install a packaged `.vsix`:
+Search for **Bella** by publisher **orion-services** in the Extensions view, on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=orion-services.bella-vscode), or on [Open VSX](https://open-vsx.org).
+
+To install a packaged `.vsix` during development:
 
 1. Build or obtain `bella-vscode-0.1.0.vsix`.
 2. In VS Code, open the Command Palette and run **Extensions: Install from VSIX...**.
 3. Reload the window if asked.
-
-After publication, search for **Bella** by publisher **orion-services** in the Visual Studio Marketplace or on [Open VSX](https://open-vsx.org).
 
 ## Getting started
 
@@ -37,7 +39,18 @@ After publication, search for **Bella** by publisher **orion-services** in the V
 3. Open an existing conversation or start a new one.
 4. Type a question and send it.
 
-**Bella: Ask** focuses the chat box. **Bella: New conversation** starts a fresh conversation. **Bella: Sign out** clears the stored session.
+After a reply, use the like and copy buttons on the assistant message. **Conversations** lists the saved conversations. **New conversation** starts a fresh one. **Sign out** clears the stored session.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| **Bella: Sign in** | Opens the email and password prompts |
+| **Bella: Sign out** | Clears the stored session |
+| **Bella: Ask** | Focuses the chat box |
+| **Bella: New conversation** | Starts a fresh conversation |
+| **Bella: Attach project** | Adds the open folder as a chip in the message box |
+| **Add to Bella** | Attaches the current editor selection, the current terminal selection, or both |
 
 ## Attach the open project
 
@@ -77,6 +90,7 @@ These defaults match local development. They do not point at a public course ser
 - `\project` sends a snapshot of text files from the open folder to that same API. The snapshot is used for that turn. The stored conversation keeps the chip label and the typed prompt, not the project files.
 - An attached code or terminal selection is sent on that same API field for that turn only. The stored conversation keeps the chip label and the typed prompt, not the selected text.
 - To read a terminal selection, the extension copies the selected terminal text and then restores the previous clipboard contents.
+- The extension does not collect telemetry.
 
 ## Limitations
 
@@ -99,7 +113,7 @@ npm install
 npm run package
 ```
 
-The same package can be built on macOS, Windows, or Linux and published later to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher, store tokens, and a public course server URL.
+The same package can be built on macOS, Windows, or Linux and published to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher, store tokens, and a public course server URL.
 
 ## License
 
