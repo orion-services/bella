@@ -1,5 +1,5 @@
 ####
-# Production stack for bella — meant to run on a single EC2 instance.
+# Production stack for bella — meant to run on one EC2 instance per environment.
 #
 # Services:
 #   caddy        - reverse proxy, automatic HTTPS (Let's Encrypt) for DOMAIN
@@ -38,6 +38,9 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Absolute path: CI runs compose from the runner checkout, and docs-site
+      # is gitignored. The built site lives in /opt/bella/docs-site.
+      - /opt/bella/docs-site:/srv/docs:ro
       - caddy_data:/data
       - caddy_config:/config
     environment:

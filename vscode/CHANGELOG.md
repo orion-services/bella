@@ -17,3 +17,4 @@
 - Attach a terminal selection from the chat link, the terminal context menu, or the shortcut
 - Follow the editor language in Portuguese, English, or Spanish
 - Configure the Bella API and Orion Users URLs
+- Default to the course server at `https://bella.orion-services.dev`

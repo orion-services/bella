@@ -52,6 +52,9 @@ gcp-oauth.keys.json
 
 # Jekyll documentation site
 docs/_site/
+docs/.bundle/
+docs/vendor/
+docs-site/
 docs/.jekyll-cache/
 docs/.jekyll-metadata
 docs/vendor/
@@ -61,4 +64,6 @@ infra/terraform/.terraform/
 infra/terraform/terraform.tfvars
 infra/terraform/*.tfstate
 infra/terraform/*.tfstate.*
+infra/terraform/terraform.tfstate.d/
 infra/terraform/crash.log
+infra/terraform/tfplan

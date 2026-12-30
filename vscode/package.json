@@ -168,12 +168,12 @@
       "properties": {
         "bella.apiUrl": {
           "type": "string",
-          "default": "http://localhost:8080",
+          "default": "https://bella.orion-services.dev",
           "description": "%config.apiUrl%"
         },
         "bella.orionUsersUrl": {
           "type": "string",
-          "default": "http://localhost:8082",
+          "default": "https://bella.orion-services.dev/orion-users",
           "description": "%config.orionUsersUrl%"
         }
       }

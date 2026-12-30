@@ -6,19 +6,38 @@ nav_order: 1
 
 # Orion Bellatrix
 
-Orion Bellatrix (Bella) is the virtual assistant of professor Rodrigo Prestes Machado, in the Sistemas para Internet program at IFRS, Porto Alegre campus. She currently covers Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas.
+<div class="bella-hero">
+<img src="{{ '/assets/images/logo.png' | relative_url }}" alt="Bella mascot" />
+<p>Bella is the study companion of professor Rodrigo Prestes Machado, in the Sistemas para Internet program at IFRS, Porto Alegre campus. She helps you learn Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas, find official answers about the program, and book office hours. She guides the work. She does not hand over a finished solution.</p>
+</div>
 
-Students talk to her on the website, on WhatsApp, or in Visual Studio Code. A classifier reads each message and routes it to the right assistant: a programming tutor, or a document assistant that answers from official program documents and the professor's public pages.
+Open Bella at [https://bella.orion-services.dev](https://bella.orion-services.dev).
 
-In the same chat, students can study the three courses, ask about the program and the professor, and book an online meeting with the professor.
+<div class="bella-cta" markdown="1">
+  [Open Bella](https://bella.orion-services.dev){: .btn .btn-primary }
+  [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=orion-services.bella-vscode){: .btn }
+  [Open VSX](https://open-vsx.org/extension/orion-services/bella-vscode){: .btn }
+</div>
 
-## Purpose
+{: .warning }
+> WhatsApp is already in the Bella codebase, but she is not using that channel at the moment. Talk to her on the website or in Visual Studio Code.
 
-Bella is a study chatbot that helps students learn programming and find their way through the program. She helps them understand the material, not skip it, and she gives reliable answers about how the program works.
+## Start in the place you already study
 
-**Learning without shortcuts.** While studying, students can ask Bella to explain a concept, find the cause of an error, or suggest practice. For graded work, she guides the reasoning but never hands over a finished solution, so the learning stays with the student.
-
-**Answers they can trust.** In the same conversation, students can ask about dates, workload, and rules. These answers come only from official program documents, so students don't have to guess or rely on word of mouth.
+<div class="bella-channels">
+<div class="bella-card">
+<p><strong>Website</strong></p>
+<p>Sign in, open a conversation, and study in the browser.</p>
+</div>
+<div class="bella-card">
+<p><strong>VS Code</strong></p>
+<p>Keep the chat beside your code. Attach the project or a selected excerpt when Bella needs to see it.</p>
+</div>
+<div class="bella-card">
+<p><strong>Study with a plan</strong></p>
+<p>On an exercise, Bella builds a plan with you and asks the next useful question.</p>
+</div>
+</div>
 
 ## How it works
 
@@ -41,24 +60,56 @@ flowchart LR
   router --> admin
 ```
 
-The website is a Vue 3 app with Vuetify. Sign-in uses [Orion Users](https://github.com/orion-services/users), with email and password, Google, and two-factor authentication. The server is Quarkus. Bella checks the Orion Users JWT; she does not issue tokens.
+WhatsApp appears in this flow because the channel exists in the system. It is not in use right now.
 
-<p align="center">
-  <img src="{{ '/screenshots/login.png' | relative_url }}" width="220" alt="Sign in" />
-  <img src="{{ '/screenshots/conversations.png' | relative_url }}" width="220" alt="Conversations" />
-  <img src="{{ '/screenshots/chat.png' | relative_url }}" width="220" alt="Chat" />
+## Study with a plan
+
+When you bring an exercise, Bella does not skip to the answer. She helps you build a plan, one step at a time:
+
+```mermaid
+flowchart LR
+  understand[Understand the problem]
+  split[Break it into steps]
+  testPlan[Plan how to test]
+  follow[Follow the attempt]
+  review[Evaluate the result]
+  understand --> split
+  split --> testPlan
+  testPlan --> follow
+  follow --> review
+```
+
+She asks what the problem wants, how you would split it, and how you will know a step works. If you get stuck, she gives a more concrete hint. The learning stays with you.
+
+## See Bella in action
+
+<div class="bella-shots">
+  <figure>
+    <img src="{{ '/screenshots/login.png' | relative_url }}" alt="Sign in to Bella" />
+    <figcaption>Sign in and start a conversation</figcaption>
+  </figure>
+  <figure>
+    <img src="{{ '/screenshots/conversations.png' | relative_url }}" alt="Saved conversations" />
+    <figcaption>Come back to the same conversations</figcaption>
+  </figure>
+  <figure>
+    <img src="{{ '/screenshots/chat.png' | relative_url }}" alt="Chat with Bella" />
+    <figcaption>Ask, read, and keep studying</figcaption>
+  </figure>
+</div>
+
+<p class="bella-shot-wide" align="center">
+  <img src="{{ '/screenshots/vscode-chat.png' | relative_url }}" alt="Bella chat in the VS Code secondary sidebar" />
 </p>
 
-## Technology stack
+## Why students use her
 
-- **Java 25** and **Quarkus**, with an optional GraalVM native image
-- **Vue 3**, Vuetify, and Vite for the student app
-- A Visual Studio Code extension with a chat in the editor sidebar
-- **PostgreSQL** with pgvector for retrieval, and **Redis** for the recent conversation window
-- OpenAI for chat (`gpt-6-luna` for the teacher and the other services; the teacher uses the default chat model and the other services use the named `simple` model) and embeddings (`text-embedding-3-small`)
-- WhatsApp Cloud API, with Whisper for voice notes
-- Google Calendar, through an MCP server, for office hours
+**Learning without shortcuts.** Ask for an explanation, the cause of an error, or practice. On graded work, she stays with the reasoning.
 
-## Features
+**Answers they can trust.** Dates, workload, and rules come from official program documents and the professor's public pages.
 
-The [Features]({% link features/features.md %}) section describes each capability: the programming tutor, the administrative assistant, the web chat, VS Code, WhatsApp, authentication, and scheduling.
+**Office hours in the same chat.** Book, look up, move, or cancel a Google Meet with the professor.
+
+Bella runs as a course service for this program: a web app, a VS Code extension, and assistants that search the right course or program material for each question.
+
+The [Features]({% link features/features.md %}) pages show each part of that experience.

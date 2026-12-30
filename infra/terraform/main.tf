@@ -1,5 +1,7 @@
 ####
-# Low-cost, single-EC2-instance infrastructure for bella.
+# Low-cost, single-EC2-instance infrastructure for one bella environment.
+# Apply twice (workspaces scaffolding and main) to run Scaffolding and main
+# on separate machines. See docs/aws.md.
 #
 # Everything (app + Postgres/pgvector + Redis) runs as Docker Compose services on
 # one Graviton (ARM) EC2 instance. Production chat and embeddings call OpenAI;

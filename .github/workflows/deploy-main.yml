@@ -1,0 +1,68 @@
+####
+# Deploys bella to the main EC2 instance (sa-east-1) on every push to `main`.
+# That instance has no custom domain; Caddy serves the sslip.io hostname of
+# its Elastic IP. It stays up until Scaffolding becomes main.
+#
+# Runs on a self-hosted GitHub Actions runner registered automatically on that
+# instance at boot by infra/terraform/user_data.sh.tftpl (see docs/aws.md).
+# The runner label must stay distinct from the Scaffolding instance so a push
+# to main cannot land on the student server.
+#
+# Requires /opt/bella/.env on the instance (see docs/aws.md). `-p bella` pins
+# the Compose project name so this run reuses the same containers/volumes as
+# the initial manual deploy.
+####
+name: Deploy main to AWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, bella-main]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check Docker buildx
+        run: |
+          docker buildx version
+          ver=$(docker buildx version | awk '{print $2}' | sed 's/^v//')
+          # compose --build needs >= 0.17.0
+          printf '%s\n' "$ver" | awk -F. '{
+            if ($1 > 0 || ($1 == 0 && $2 >= 17)) exit 0;
+            exit 1
+          }' || {
+            echo "docker buildx $ver is too old (need >= 0.17.0)" >&2
+            exit 1
+          }
+
+      - name: Validate Compose configuration
+        run: docker compose -p bella --env-file /opt/bella/.env config --quiet
+
+      - name: Build documentation site
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/docs-site"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/docs:/docs" \
+            -v "$GITHUB_WORKSPACE/docs-site:/out" \
+            -w /docs \
+            ruby:3.3-bookworm \
+            bash -lc 'bundle config set --local path vendor/bundle && bundle install && bundle exec jekyll build --config _config.yml,_config_prod.yml --destination /out'
+          mkdir -p /opt/bella/docs-site
+          find /opt/bella/docs-site -mindepth 1 -delete
+          cp -a "$GITHUB_WORKSPACE/docs-site/." /opt/bella/docs-site/
+
+      - name: Deploy application services
+        run: docker compose -p bella --env-file /opt/bella/.env up -d --build bella orion-users
+
+      # Caddy does not automatically reload a bind-mounted Caddyfile. Recreate
+      # it on every deploy so proxy route changes become effective.
+      - name: Reload reverse proxy
+        run: docker compose -p bella --env-file /opt/bella/.env up -d --force-recreate caddy

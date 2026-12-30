@@ -20,7 +20,7 @@ The chat, commands, and settings follow the editor language: Portuguese, English
 
 - Visual Studio Code 1.106 or newer
 - A Bella account created on the website. Registration, Google sign-in, and password recovery stay on the website
-- Access to the Bella API and to Orion Users. The extension defaults to a local development server. Point the settings below at the course server when that server is available
+- Access to the Bella API and to Orion Users. The extension defaults to the course server at `https://bella.orion-services.dev`. For a local server, change the settings below
 
 ## Install
 
@@ -78,10 +78,10 @@ Each excerpt is truncated at 20,000 characters.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `bella.apiUrl` | `http://localhost:8080` | Bella API URL |
-| `bella.orionUsersUrl` | `http://localhost:8082` | Orion Users URL |
+| `bella.apiUrl` | `https://bella.orion-services.dev` | Bella API URL |
+| `bella.orionUsersUrl` | `https://bella.orion-services.dev/orion-users` | Orion Users URL |
 
-These defaults match local development. They do not point at a public course server yet. When that server is available, set both URLs in Settings. In production, Orion Users is typically served under the same host as Bella, at `/orion-users`.
+These defaults point at the course server. For local development, set `bella.apiUrl` to `http://localhost:8080` and `bella.orionUsersUrl` to `http://localhost:8082`.
 
 ## Privacy
 
@@ -104,7 +104,7 @@ These defaults match local development. They do not point at a public course ser
 1. Start Bella (`./mvnw quarkus:dev`) and Orion Users.
 2. In `vscode/`, run `npm install` and `npm run compile`.
 3. Open the `vscode` folder and launch the Extension Development Host.
-4. If needed, set `bella.apiUrl` and `bella.orionUsersUrl`.
+4. For a local server, set `bella.apiUrl` to `http://localhost:8080` and `bella.orionUsersUrl` to `http://localhost:8082`.
 
 To package a `.vsix` without publishing:
 
@@ -113,7 +113,7 @@ npm install
 npm run package
 ```
 
-The same package can be built on macOS, Windows, or Linux and published to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher, store tokens, and a public course server URL.
+The same package can be built on macOS, Windows, or Linux and published to the Visual Studio Marketplace and to Open VSX. Publication needs the `orion-services` publisher and store tokens.
 
 ## License
 

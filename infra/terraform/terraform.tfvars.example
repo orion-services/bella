@@ -8,7 +8,7 @@
 
 # Self-hosted GitHub Actions runner (registered automatically at boot).
 # github_repo              = "orion-services/bella"
-# github_runner_labels     = "bella-prod"
+# github_runner_labels     = "bella-scaffolding"
 # github_pat_ssm_parameter = "/bella/github-runner-pat"
 
 # Only set this if you need SSH in addition to (or instead of) SSM Session

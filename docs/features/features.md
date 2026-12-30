@@ -7,14 +7,14 @@ nav_order: 2
 
 # Features
 
-Bella is one conversation with two assistants behind it, plus the channels students already use.
+Bella is one conversation. You study the courses, ask about the program, and book office hours without leaving the chat.
 
-| Feature | What it does |
+| Feature | What you get |
 | --- | --- |
-| [Programming tutor]({% link features/programming-tutor.md %}) | Explains the three courses currently covered and helps students reason through errors, without finishing graded work. |
-| [Administrative assistant]({% link features/administrative-assistant.md %}) | Answers questions about the program and the professor from official documents and public pages. |
-| [Web chat]({% link features/web-chat.md %}) | Vue app with streamed replies and saved conversations. |
-| [VS Code]({% link features/vscode.md %}) | Chat in the editor sidebar, with sign-in, project attach, and selection attach. |
-| [WhatsApp]({% link features/whatsapp.md %}) | Same tutors on WhatsApp, including voice notes. |
-| [Authentication]({% link features/authentication.md %}) | Sign-in through Orion Users. Bella only checks the JWT. |
-| [Scheduling]({% link features/scheduling.md %}) | Books, moves, and cancels a Google Meet with the teacher. |
+| [Programming tutor]({% link features/programming-tutor.md %}) | Help with the three courses, including a study plan for exercises. |
+| [Administrative assistant]({% link features/administrative-assistant.md %}) | Official answers about the program and the professor. |
+| [Web chat]({% link features/web-chat.md %}) | Conversations on [bella.orion-services.dev](https://bella.orion-services.dev). |
+| [VS Code]({% link features/vscode.md %}) | The same chat beside your code, from the Marketplace or Open VSX. |
+| [WhatsApp]({% link features/whatsapp.md %}) | Channel present in the code. Bella is not using it at the moment. |
+| [Authentication]({% link features/authentication.md %}) | Sign in with your course account. |
+| [Scheduling]({% link features/scheduling.md %}) | Book a Google Meet with the professor. |

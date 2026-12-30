@@ -1,0 +1,109 @@
+.bella-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 0 0 1.5rem;
+}
+
+.bella-hero img {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bella-hero p {
+  margin: 0;
+}
+
+.bella-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.bella-cta .btn {
+  margin: 0;
+}
+
+.bella-channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.bella-card {
+  border: 1px solid #d0d7de;
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  background: #f6f8fa;
+}
+
+.bella-card p:first-child {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.bella-card p {
+  margin: 0;
+}
+
+.bella-shots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.bella-shots figure {
+  margin: 0;
+  text-align: center;
+}
+
+.bella-shots img {
+  max-width: 220px;
+  height: auto;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.bella-shots figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.bella-shot-wide img {
+  max-width: 100%;
+  width: 720px;
+  height: auto;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.language-mermaid,
+.mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0 1.25rem;
+  overflow-x: auto;
+}
+
+.language-mermaid svg,
+.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .bella-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bella-shots img {
+    max-width: 100%;
+  }
+}

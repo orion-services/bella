@@ -5,20 +5,29 @@ nav_exclude: true
 render_with_liquid: false
 ---
 
-# Deploy do bella na AWS (infra de baixo custo, EC2 única)
+# Deploy do bella na AWS (infra de baixo custo, uma EC2 por ambiente)
 
-Este guia cobre o deploy do bella em uma única instância EC2, rodando o app,
-Postgres+pgvector e Redis via Docker Compose, com HTTPS automático via Caddy.
-É a opção mais barata: sem RDS, ElastiCache ou ALB. Em produção o chat e os
-embeddings usam a API da OpenAI (`gpt-6-luna` no professor e nos demais serviços, com o professor no modelo padrão e os demais no modelo nomeado `simple`, e `text-embedding-3-small`), o
-mesmo esquema do modo de desenvolvimento — não é preciso rodar um LLM local
-na instância.
+Este guia cobre o deploy do bella em EC2, rodando o app, Postgres+pgvector e
+Redis via Docker Compose, com HTTPS automático via Caddy. Há duas instâncias
+enquanto `Scaffolding` e `main` coexistirem:
+
+- **Scaffolding** (`project_name=bella`, runner `bella-scaffolding`): servidor
+  dos alunos em `bella.orion-services.dev`.
+- **main** (`project_name=bella-main`, runner `bella-main`): instância
+  temporária sem domínio próprio; o Caddy usa o hostname `sslip.io` do
+  Elastic IP. Será desligada quando `Scaffolding` virar `main`.
+
+Cada ambiente é uma máquina só: sem RDS, ElastiCache ou ALB. Em produção o
+chat e os embeddings usam a API da OpenAI (`gpt-6-luna` no professor e nos
+demais serviços, com o professor no modelo padrão e os demais no modelo
+nomeado `simple`, e `text-embedding-3-small`), o mesmo esquema do modo de
+desenvolvimento — não é preciso rodar um LLM local na instância.
 
 A infraestrutura é criada na região **São Paulo (`sa-east-1`)**, e o app roda
 em **Java 25** (Amazon Corretto 25 no host para o build, imagem
 `ubi9/openjdk-25-runtime` no container).
 
-Custo aproximado (região `sa-east-1`): uma `t4g.small` (2 vCPU / 2 GiB). O
+Custo aproximado (região `sa-east-1`): cada `t4g.small` (2 vCPU / 2 GiB). O
 compute dessa família entra no trial da AWS de até 750 horas/mês até 31 de
 dezembro de 2026, então uma instância 24/7 fica sem cobrança de CPU nesse
 período. A instância usa crédito de CPU `standard`: passou da linha de base, a
@@ -27,7 +36,8 @@ mesma máquina fica em torno de US$ 20/mês sob demanda (ou cerca de US$ 11/mês
 com Reserved de 1 ano). Os 50 GiB de EBS gp3 (20 GiB de root + 30 GiB de
 dados) ficam em torno de US$ 5 a 7/mês. O IPv4 público em uso custa cerca de
 US$ 0,005/hora (~US$ 3,60/mês), associado ou não a um Elastic IP. Piso com o
-site no ar o tempo todo, até o fim de 2026: disco + IPv4, cerca de US$ 9/mês.
+site no ar o tempo todo, até o fim de 2026: disco + IPv4, cerca de US$ 9/mês
+por instância. Duas instâncias dobram disco e IPv4.
 
 ## Pré-requisitos
 
@@ -65,22 +75,33 @@ registrar o runner depois.
 
 ## 1. Provisionar a infraestrutura com Terraform
 
+Aplique o mesmo módulo duas vezes, com workspaces e states separados, para um
+`destroy` de um ambiente não apagar o outro:
+
 ```bash
 cd infra/terraform
 terraform init
-terraform plan
-terraform apply
+
+terraform workspace select scaffolding || terraform workspace new scaffolding
+terraform plan  -var-file=scaffolding.tfvars
+terraform apply -var-file=scaffolding.tfvars
+terraform output
+
+terraform workspace select main || terraform workspace new main
+terraform plan  -var-file=main.tfvars
+terraform apply -var-file=main.tfvars
+terraform output
 ```
 
-Isso cria, em `sa-east-1`:
+Cada apply cria, em `sa-east-1`:
 - 1 instância EC2 `t4g.small` (Amazon Linux 2023, ARM/Graviton, crédito de CPU `standard`) com Docker, Compose, buildx e Amazon Corretto 25
 - Security Group com apenas as portas 80 e 443 abertas (sem porta 22 — acesso administrativo via SSM)
 - IAM role com a policy `AmazonSSMManagedInstanceCore` (acesso via Session Manager) e permissão de leitura somente no parâmetro `/bella/github-runner-pat`
-- Runner self-hosted do GitHub Actions (label `bella-prod`) instalado como serviço em `/opt/actions-runner`
+- Runner self-hosted do GitHub Actions (`bella-scaffolding` ou `bella-main`) instalado como serviço em `/opt/actions-runner`
 - Volume EBS extra (30 GiB) para dados do Postgres/Redis e para as imagens Docker
 - Elastic IP associado à instância
 
-Ao final, anote os outputs:
+Ao final de cada apply, anote os outputs:
 
 ```bash
 terraform output
@@ -92,10 +113,14 @@ Para customizar (tipo de instância, região, tamanho de disco), copie
 
 ## 2. Apontar o DNS
 
-Crie um registro `A` no seu provedor de DNS apontando o domínio/subdomínio
-escolhido (ex.: `bella.example.com`) para o `public_ip` retornado pelo
-Terraform. Aguarde a propagação antes do passo 4 (o Caddy precisa resolver o
-domínio para emitir o certificado Let's Encrypt).
+Só a instância de **Scaffolding** entra no DNS. No Netlify DNS de
+`orion-services.dev`, crie um registro `A` `bella` apontando para o
+`public_ip` da workspace `scaffolding`. Não altere o apex, `www` nem `users`.
+Aguarde a propagação antes do passo 4 (o Caddy precisa resolver o domínio
+para emitir o certificado Let's Encrypt).
+
+A instância de **main** não recebe domínio próprio. Use o output
+`sslip_domain` dessa workspace como `DOMAIN` no `.env`.
 
 ### Não quero um domínio próprio — pode ser uma URL gerada?
 
@@ -134,13 +159,16 @@ Dentro da sessão SSM (já como `ec2-user` após `sudo su - ec2-user` ou usando
 
 ```bash
 cd /opt/bella
-git clone https://github.com/orion-services/bella.git .
+# Scaffolding: git clone -b Scaffolding ...
+# main:        git clone -b main ...
+git clone -b Scaffolding https://github.com/orion-services/bella.git .
 cp .env.example .env
 nano .env   # preencha DOMAIN, ACME_EMAIL, POSTGRES_PASSWORD, WHATSAPP_*, OPENAI_API_KEY
 ```
 
 Variáveis obrigatórias em `.env`:
-- `DOMAIN` — o domínio apontado no passo 2 (ex.: `bella.example.com`)
+- `DOMAIN` — `bella.orion-services.dev` na instância de Scaffolding; o
+  `sslip_domain` da workspace `main` na instância de main
 - `ACME_EMAIL` — e-mail usado pelo Caddy no registro do Let's Encrypt
 - `POSTGRES_PASSWORD` — senha forte para o banco (compartilhado entre `bella` e `orion-users`)
 - `OPENAI_API_KEY` — modelo de chat (`gpt-6-luna`) e embeddings (`text-embedding-3-small`) em produção; gere em
@@ -214,8 +242,9 @@ Usando o `WHATSAPP_VERIFY_TOKEN` definido no `.env`.
 
 ## 8. CI/CD com GitHub Actions
 
-Todo **push na branch `main` faz rebuild e restart automático do container
-`bella` na EC2**.
+Push na branch **`Scaffolding`** faz rebuild da instância com domínio.
+Push na branch **`main`** faz rebuild da instância `sslip.io`. Cada máquina
+tem o próprio runner e o próprio label, para um push não cair no host errado.
 
 A abordagem usada é um **self-hosted runner do GitHub Actions rodando na
 própria instância EC2** — o workflow executa localmente na máquina, com as
@@ -230,12 +259,13 @@ O runner é registrado sozinho no primeiro boot da instância pelo
 1. lê o PAT do parâmetro SSM `/bella/github-runner-pat` (passo 0);
 2. troca o PAT por um token de registro de curta duração na API do GitHub;
 3. baixa a versão mais recente do runner Linux ARM64 em `/opt/actions-runner`;
-4. registra o runner em `orion-services/bella` com o label `bella-prod` e o
-   instala como serviço systemd (sobrevive a reboots).
+4. registra o runner em `orion-services/bella` com o label da workspace
+   (`bella-scaffolding` ou `bella-main`) e o instala como serviço systemd
+   (sobrevive a reboots).
 
 Para conferir: **Settings** do repositório -> **Actions** -> **Runners** deve
-listar o runner `bella-<hostname>` como *Idle*. Na instância, o log fica em
-`/var/log/bella-user-data.log`.
+listar `bella-<hostname>` e `bella-main-<hostname>` como *Idle*. Na instância,
+o log fica em `/var/log/<project_name>-user-data.log`.
 
 Repositório, labels e nome do parâmetro são configuráveis pelas variáveis
 `github_repo`, `github_runner_labels` e `github_pat_ssm_parameter` do
@@ -253,16 +283,24 @@ volume de dados e pula o registro se o runner já estiver configurado.
 
 ### 8.2 Workflow
 
-Já existe em [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml):
-dispara em todo push na `main` (ou manualmente, em **Actions -> Deploy to AWS
--> Run workflow**), valida a configuração do Compose, reconstrói `bella` e
-`orion-users` e recria o `caddy` para carregar eventuais mudanças no
-`Caddyfile`. O workflow reutiliza o `.env` já configurado manualmente em
-`/opt/bella/.env` (passo 4) — o `.env` nunca entra no repositório nem em secrets
-do GitHub. O caminho fixo é necessário porque o `actions/checkout` limpa
-arquivos não versionados no diretório de trabalho do runner a cada execução
-(o `.env`, sendo `.gitignore`d, seria apagado se estivesse dentro do checkout).
-O `-p bella` garante que o CI atualiza os mesmos containers/volumes do deploy
+Há três workflows:
+
+- [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml): push em
+  `Scaffolding` (ou **Actions -> Deploy Scaffolding to AWS**), runner
+  `bella-scaffolding`.
+- [`.github/workflows/deploy-main.yml`](../.github/workflows/deploy-main.yml):
+  push em `main` (ou **Actions -> Deploy main to AWS**), runner `bella-main`.
+- [`.github/workflows/publish-vscode.yml`](../.github/workflows/publish-vscode.yml):
+  publica a extensão só a partir de `Scaffolding`, com os secrets `VSCE_PAT` e
+  `OPEN_VSX_TOKEN`.
+
+Os deploys validam o Compose, reconstroem `bella` e `orion-users` e recriam o
+`caddy`. Reutilizam o `.env` já configurado manualmente em `/opt/bella/.env`
+(passo 4) — o `.env` nunca entra no repositório nem em secrets do GitHub. O
+caminho fixo é necessário porque o `actions/checkout` limpa arquivos não
+versionados no diretório de trabalho do runner a cada execução (o `.env`,
+sendo `.gitignore`d, seria apagado se estivesse dentro do checkout). O
+`-p bella` garante que o CI atualiza os mesmos containers/volumes do deploy
 manual, mesmo rodando de um diretório diferente (o runner faz checkout em seu
 próprio `_work/`, não em `/opt/bella`).
 
@@ -270,8 +308,8 @@ próprio `_work/`, não em `/opt/bella`).
 
 Um self-hosted runner executa o código de qualquer push na branch que ele
 observa, com as credenciais da própria máquina. Mantenha *branch protection*
-na `main` (exigindo PR revisado antes do merge) para não expor a instância a
-código não confiável de pushes diretos.
+em `Scaffolding` e em `main` (exigindo PR revisado antes do merge) para não
+expor as instâncias a código não confiável de pushes diretos.
 
 ## Operação do dia a dia
 
@@ -281,7 +319,7 @@ código não confiável de pushes diretos.
 | Reiniciar um serviço | `docker compose -p bella restart bella` |
 | Atualizar toda a aplicação (deploy manual) | `git pull && docker compose -p bella --env-file /opt/bella/.env up -d --build bella orion-users && docker compose -p bella --env-file /opt/bella/.env up -d --force-recreate caddy` |
 | Parar tudo | `docker compose -p bella down` |
-| Destruir a infra AWS | `cd infra/terraform && terraform destroy` |
+| Destruir um ambiente AWS | `cd infra/terraform && terraform workspace select scaffolding` (ou `main`) e então `terraform destroy -var-file=scaffolding.tfvars` (ou `main.tfvars`) |
 
 ## Exportar a tabela `message` para CSV
 
@@ -328,4 +366,5 @@ saída manualmente — só vale para volumes pequenos de dados.
 ## Fora do escopo deste guia (próximos passos sugeridos)
 
 - **Backups**: snapshots automáticos do volume EBS de dados (`aws_ebs_volume.data`) ou `pg_dump` agendado
-- **Alta disponibilidade**: essa arquitetura é uma única instância — sem redundância. Para HA seria necessário migrar para RDS + ElastiCache + múltiplas instâncias/ECS, com custo bem maior
+- **Alta disponibilidade**: cada ambiente é uma única instância — sem redundância. Para HA seria necessário migrar para RDS + ElastiCache + múltiplas instâncias/ECS, com custo bem maior
+- **Desligar `main`**: quando `Scaffolding` virar `main`, destruir a workspace `main`

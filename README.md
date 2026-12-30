@@ -48,7 +48,7 @@ The website is a Vue 3 app with Vuetify. The VS Code extension has its own chat 
 
 ## Documentation
 
-The documentation site lives in [`docs/`](docs/index.md). It presents the project and its [features](docs/features/features.md):
+The documentation site lives in [`docs/`](docs/index.md) and is published at [bella.orion-services.dev/docs](https://bella.orion-services.dev/docs). It presents the project and its [features](docs/features/features.md):
 
 - [Programming tutor](docs/features/programming-tutor.md)
 - [Administrative assistant](docs/features/administrative-assistant.md)
@@ -251,4 +251,4 @@ Without GraalVM, build inside a container:
 
 Run it with `./target/bella-1.0.0-runner`.
 
-Production runs on a single EC2 instance in São Paulo (`sa-east-1`). See [docs/aws.md](docs/aws.md).
+Production for students runs from the `Scaffolding` branch on an EC2 instance in São Paulo (`sa-east-1`) at [bella.orion-services.dev](https://bella.orion-services.dev). The `main` branch deploys to a second instance without a custom domain. See [docs/aws.md](docs/aws.md).

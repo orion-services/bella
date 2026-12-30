@@ -1,5 +1,6 @@
 ####
-# Deploys bella to the production EC2 instance (sa-east-1) on every push to `main`.
+# Deploys bella to the Scaffolding EC2 instance (sa-east-1) on every push to
+# `Scaffolding`. That instance is the student server at bella.orion-services.dev.
 #
 # Runs on a self-hosted GitHub Actions runner registered automatically on that
 # instance at boot by infra/terraform/user_data.sh.tftpl (see docs/aws.md,
@@ -23,20 +24,20 @@
 # (see the "frontend" and "jvm-build" stages), so `docker compose ... --build` alone
 # is enough.
 ####
-name: Deploy to AWS
+name: Deploy Scaffolding to AWS
 
 on:
   push:
-    branches: [main]
+    branches: [Scaffolding]
   workflow_dispatch:
 
 concurrency:
-  group: deploy-production
+  group: deploy-scaffolding
   cancel-in-progress: false
 
 jobs:
   deploy:
-    runs-on: [self-hosted, bella-prod]
+    runs-on: [self-hosted, bella-scaffolding]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -56,6 +57,19 @@ jobs:
 
       - name: Validate Compose configuration
         run: docker compose -p bella --env-file /opt/bella/.env config --quiet
+
+      - name: Build documentation site
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/docs-site"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/docs:/docs" \
+            -v "$GITHUB_WORKSPACE/docs-site:/out" \
+            -w /docs \
+            ruby:3.3-bookworm \
+            bash -lc 'bundle config set --local path vendor/bundle && bundle install && bundle exec jekyll build --config _config.yml,_config_prod.yml --destination /out'
+          mkdir -p /opt/bella/docs-site
+          find /opt/bella/docs-site -mindepth 1 -delete
+          cp -a "$GITHUB_WORKSPACE/docs-site/." /opt/bella/docs-site/
 
       - name: Deploy application services
         run: docker compose -p bella --env-file /opt/bella/.env up -d --build bella orion-users

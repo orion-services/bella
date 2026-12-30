@@ -74,9 +74,9 @@ variable "github_repo" {
 }
 
 variable "github_runner_labels" {
-  description = "Comma-separated labels for the self-hosted runner. Must match `runs-on` in .github/workflows/deploy.yml."
+  description = "Comma-separated labels for the self-hosted runner. Must match `runs-on` in the deploy workflow of the branch this instance serves (`bella-scaffolding` or `bella-main`)."
   type        = string
-  default     = "bella-prod"
+  default     = "bella-scaffolding"
 }
 
 variable "github_pat_ssm_parameter" {

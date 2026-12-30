@@ -11,3 +11,14 @@ aux_links:
     - "https://github.com/orion-services/bella"
 
 footer_content: "Copyright &copy; 2026 <a href='https://orion-services.dev'>Orion Services</a>. Distributed by Apache 2.0 license."
+
+mermaid:
+  version: "11.17.2"
+
+callouts:
+  warning:
+    title: Warning
+    color: red
+  note:
+    title: Note
+    color: purple
