@@ -283,16 +283,19 @@ volume de dados e pula o registro se o runner já estiver configurado.
 
 ### 8.2 Workflow
 
-Há três workflows:
+Há ações separadas para o servidor e para a extensão:
 
-- [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml): push em
-  `Scaffolding` (ou **Actions -> Deploy Scaffolding to AWS**), runner
-  `bella-scaffolding`.
+- [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
+  (**Publish AWS**): push em `Scaffolding` (ou **Actions -> Publish AWS**),
+  runner `bella-scaffolding`. Publica o backend, o frontend web e o site em
+  `/docs`.
 - [`.github/workflows/deploy-main.yml`](../.github/workflows/deploy-main.yml):
   push em `main` (ou **Actions -> Deploy main to AWS**), runner `bella-main`.
-- [`.github/workflows/publish-vscode.yml`](../.github/workflows/publish-vscode.yml):
-  publica a extensão só a partir de `Scaffolding`, com os secrets `VSCE_PAT` e
-  `OPEN_VSX_TOKEN`.
+- [`.github/workflows/publish-vscode.yml`](../.github/workflows/publish-vscode.yml)
+  (**Publish VS Code extension**): só dispara em **Actions -> Publish VS Code
+  extension**, na branch `Scaffolding`. Publica no Marketplace e no Open VSX
+  com os secrets `VSCE_PAT` e `OPEN_VSX_TOKEN`. Um push em `Scaffolding` não
+  envia a extensão às lojas.
 
 Os deploys validam o Compose, reconstroem `bella` e `orion-users` e recriam o
 `caddy`. Reutilizam o `.env` já configurado manualmente em `/opt/bella/.env`

@@ -1,6 +1,8 @@
 ####
-# Deploys bella to the Scaffolding EC2 instance (sa-east-1) on every push to
+# Publishes bella to the Scaffolding EC2 instance (sa-east-1) on every push to
 # `Scaffolding`. That instance is the student server at bella.orion-services.dev.
+# This workflow updates the backend, the web frontend, and the documentation
+# site. It does not publish the VS Code extension.
 #
 # Runs on a self-hosted GitHub Actions runner registered automatically on that
 # instance at boot by infra/terraform/user_data.sh.tftpl (see docs/aws.md,
@@ -24,7 +26,7 @@
 # (see the "frontend" and "jvm-build" stages), so `docker compose ... --build` alone
 # is enough.
 ####
-name: Deploy Scaffolding to AWS
+name: Publish AWS
 
 on:
   push:

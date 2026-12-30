@@ -1,7 +1,10 @@
 ####
-# Publishes the Bella VS Code extension from Scaffolding to the Visual Studio
-# Marketplace and Open VSX. main does not publish the extension: the store
-# build must point at https://bella.orion-services.dev.
+# Publishes the Bella VS Code extension to the Visual Studio Marketplace and
+# Open VSX. This workflow is separate from the AWS deploy: a push that updates
+# the backend, the web app, or the docs does not publish the extension.
+#
+# Run it from Actions -> Publish VS Code extension, on branch Scaffolding.
+# The store build must point at https://bella.orion-services.dev.
 #
 # Required repository secrets:
 #   VSCE_PAT         — Marketplace personal access token for publisher orion-services
@@ -10,11 +13,6 @@
 name: Publish VS Code extension
 
 on:
-  push:
-    branches: [Scaffolding]
-    paths:
-      - vscode/**
-      - .github/workflows/publish-vscode.yml
   workflow_dispatch:
 
 concurrency:
@@ -22,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  package:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,16 +42,49 @@ jobs:
       - name: Package extension
         run: npm run package
 
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: bella-vscode
+          path: vscode/bella-vscode-*.vsix
+          if-no-files-found: error
+
+  marketplace:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download VSIX
+        uses: actions/download-artifact@v4
+        with:
+          name: bella-vscode
+
       - name: Publish to Visual Studio Marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
+          if [ -z "$VSCE_PAT" ]; then
+            echo "Repository secret VSCE_PAT is missing." >&2
+            exit 1
+          fi
           vsix=$(ls bella-vscode-*.vsix | head -n 1)
-          npx vsce publish --packagePath "$vsix" -p "$VSCE_PAT"
+          npx --yes @vscode/vsce publish --packagePath "$vsix" -p "$VSCE_PAT"
+
+  open-vsx:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download VSIX
+        uses: actions/download-artifact@v4
+        with:
+          name: bella-vscode
 
       - name: Publish to Open VSX
         env:
           OPEN_VSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN }}
         run: |
+          if [ -z "$OPEN_VSX_TOKEN" ]; then
+            echo "Repository secret OPEN_VSX_TOKEN is missing." >&2
+            exit 1
+          fi
           vsix=$(ls bella-vscode-*.vsix | head -n 1)
-          npx ovsx publish "$vsix" -p "$OPEN_VSX_TOKEN"
+          npx --yes ovsx publish "$vsix" -p "$OPEN_VSX_TOKEN"
