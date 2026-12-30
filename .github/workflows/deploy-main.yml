@@ -50,11 +50,13 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/docs-site"
           docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
             -v "$GITHUB_WORKSPACE/docs:/docs" \
             -v "$GITHUB_WORKSPACE/docs-site:/out" \
             -w /docs \
             ruby:3.3-bookworm \
-            bash -lc 'bundle config set --local path vendor/bundle && bundle install && bundle exec jekyll build --config _config.yml,_config_prod.yml --destination /out'
+            bash -lc 'bundle config set --local path /tmp/vendor/bundle && bundle install && bundle exec jekyll build --config _config.yml,_config_prod.yml --destination /out'
           mkdir -p /opt/bella/docs-site
           find /opt/bella/docs-site -mindepth 1 -delete
           cp -a "$GITHUB_WORKSPACE/docs-site/." /opt/bella/docs-site/
