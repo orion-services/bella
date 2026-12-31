@@ -176,8 +176,8 @@ Variáveis obrigatórias em `.env`:
 - `VITE_ORION_USERS_URL` — **`https://<DOMAIN>/orion-users`** (mesmo domínio/TLS do app,
   ver `Caddyfile`). Precisa do valor final de `DOMAIN` já definido, pois é embutido no
   bundle do frontend no momento do build (`docker compose build`).
-- `QUARKUS_MAILER_FROM` e `QUARKUS_MAILER_USERNAME` — endereço Gmail usado pelo
-  Orion Users (o padrão upstream é `devoriontest@gmail.com`)
+- `QUARKUS_MAILER_FROM` e `QUARKUS_MAILER_USERNAME` — endereço Google Workspace
+  institucional usado pelo Orion Users (o padrão upstream é `devoriontest@gmail.com`)
 - `QUARKUS_MAILER_PASSWORD` — senha de aplicativo do Google (nunca a senha normal
   da conta)
 - `ORION_USERS_EMAIL_VALIDATION_URL` —

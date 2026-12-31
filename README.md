@@ -38,7 +38,7 @@ flowchart LR
   router --> admin
 ```
 
-The website is a Vue 3 app with Vuetify. The VS Code extension has its own chat in the editor sidebar. Students install it from the Visual Studio Marketplace or Open VSX; the sources and the store README live in [`vscode/`](vscode/README.md). Sign in uses [Orion Users](https://github.com/orion-services/users), with email and password, Google, and two factor authentication. The server is Quarkus.
+The website is a Vue 3 app with Vuetify. The VS Code extension has its own chat in the editor sidebar. Students install it from the Visual Studio Marketplace or Open VSX; the sources and the store README live in [`vscode/`](vscode/README.md). Sign in uses [Orion Users](https://github.com/orion-services/users), with email and password, and two-factor authentication. The server is Quarkus.
 
 <p align="center">
   <img src="docs/screenshots/login.png" width="220" alt="Sign in" />
@@ -57,6 +57,8 @@ The documentation site lives in [`docs/`](docs/index.md) and is published at [be
 - [WhatsApp](docs/features/whatsapp.md)
 - [Authentication](docs/features/authentication.md)
 - [Scheduling](docs/features/scheduling.md)
+
+The server, website, WhatsApp channel, and documentation share [`CHANGELOG.md`](CHANGELOG.md). The VS Code extension has [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md). Both start at 0.1.0.
 
 Production deploy is described in [docs/aws.md](docs/aws.md).
 
@@ -249,6 +251,6 @@ Without GraalVM, build inside a container:
 ./mvnw package -Dnative -Dquarkus.native.container-build=true
 ```
 
-Run it with `./target/bella-1.0.0-runner`.
+Run it with `./target/bella-0.1.1-runner`.
 
 Production for students runs from the `Scaffolding` branch on an EC2 instance in São Paulo (`sa-east-1`) at [bella.orion-services.dev](https://bella.orion-services.dev). The `main` branch deploys to a second instance without a custom domain. See [docs/aws.md](docs/aws.md).

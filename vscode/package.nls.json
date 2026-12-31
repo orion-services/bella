@@ -1,14 +1,14 @@
 {
-  "extension.description": "Converse com a Bella no VS Code, com login Orion Users, anexo do projeto aberto e trechos do editor ou do terminal.",
-  "view.chat.name": "Conversa",
-  "command.login.title": "Bella: Entrar",
-  "command.logout.title": "Bella: Sair",
-  "command.ask.title": "Bella: Perguntar",
-  "command.newConversation.title": "Bella: Nova conversa",
-  "command.attachProject.title": "Bella: Anexar projeto",
-  "command.attachSelection.title": "Adicionar à Bella",
-  "command.attachTerminalSelection.title": "Adicionar à Bella",
-  "command.attachCurrentSelection.title": "Adicionar à Bella",
-  "config.apiUrl": "URL da API da Bella. O padrão é https://bella.orion-services.dev. Para um servidor local, use http://localhost:8080.",
-  "config.orionUsersUrl": "URL do Orion Users. O padrão é https://bella.orion-services.dev/orion-users. Para um servidor local, use http://localhost:8082."
+  "extension.description": "Study programming with Bella in VS Code (and other compatible IDEs), with attachment of the open project, and editor or terminal excerpts.",
+  "view.chat.name": "Conversation",
+  "command.login.title": "Bella: Sign in",
+  "command.logout.title": "Bella: Sign out",
+  "command.ask.title": "Bella: Ask",
+  "command.newConversation.title": "Bella: New conversation",
+  "command.attachProject.title": "Bella: Attach project",
+  "command.attachSelection.title": "Add to Bella",
+  "command.attachTerminalSelection.title": "Add to Bella",
+  "command.attachCurrentSelection.title": "Add to Bella",
+  "config.apiUrl": "Bella API URL. The default is https://bella.orion-services.dev. For a local server, use http://localhost:8080.",
+  "config.orionUsersUrl": "Orion Users URL. The default is https://bella.orion-services.dev/orion-users. For a local server, use http://localhost:8082."
 }

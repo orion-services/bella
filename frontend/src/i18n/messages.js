@@ -26,6 +26,7 @@ const en = {
     signInError: 'Error signing in. Please try again.',
     signInCredentialsError: 'Error signing in. Please check your credentials.',
     emailNotValidated: 'Please validate your email before signing in. Check your inbox for the confirmation link.',
+    resendConfirmation: 'Resend confirmation email',
     googleLoadError: 'Error loading Google Identity Services. Check your connection.',
     googleInitError: 'Error initializing Google authentication. Please reload the page.',
     googleClientMissing: 'Google Client ID not configured. Check the .env file and restart the server.',
@@ -53,6 +54,15 @@ const en = {
     submit: 'Send new password',
     success: 'New password sent to your email. Check your inbox.',
     error: 'Error recovering password. Please try again.',
+    backToLogin: 'Back to sign in'
+  },
+  confirmEmail: {
+    title: 'Confirm your email',
+    intro: 'Open the confirmation link sent to your email. After that, you can sign in and chat with Bella.',
+    introWithEmail: 'Open the confirmation link sent to {email}. After that, you can sign in and chat with Bella.',
+    submit: 'Resend confirmation email',
+    success: 'If this account still needs confirmation, a new link was sent. Check your inbox.',
+    error: 'Could not resend the confirmation email. Please try again.',
     backToLogin: 'Back to sign in'
   },
   validation: {
@@ -182,6 +192,7 @@ const pt = {
     signInError: 'Não foi possível entrar. Tente de novo.',
     signInCredentialsError: 'Não foi possível entrar. Confira o e-mail e a senha.',
     emailNotValidated: 'Confirme seu e-mail antes de entrar. Veja o link de confirmação na sua caixa de entrada.',
+    resendConfirmation: 'Reenviar e-mail de confirmação',
     googleLoadError: 'Não foi possível carregar o Google. Verifique sua conexão.',
     googleInitError: 'Não foi possível iniciar o acesso com Google. Recarregue a página.',
     googleClientMissing: 'O acesso com Google não está configurado. Confira o arquivo .env e reinicie o servidor.',
@@ -209,6 +220,15 @@ const pt = {
     submit: 'Enviar nova senha',
     success: 'Nova senha enviada para o seu e-mail. Confira a caixa de entrada.',
     error: 'Não foi possível recuperar a senha. Tente de novo.',
+    backToLogin: 'Voltar para o login'
+  },
+  confirmEmail: {
+    title: 'Confirme seu e-mail',
+    intro: 'Abra o link de confirmação enviado para o seu e-mail. Depois disso, você pode entrar e conversar com a Bella.',
+    introWithEmail: 'Abra o link de confirmação enviado para {email}. Depois disso, você pode entrar e conversar com a Bella.',
+    submit: 'Reenviar e-mail de confirmação',
+    success: 'Se esta conta ainda precisa de confirmação, um novo link foi enviado. Confira a caixa de entrada.',
+    error: 'Não foi possível reenviar o e-mail de confirmação. Tente de novo.',
     backToLogin: 'Voltar para o login'
   },
   validation: {

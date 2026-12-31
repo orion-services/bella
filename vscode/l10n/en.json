@@ -32,7 +32,7 @@
   "auth.twoFactorCode": "6-digit code",
   "auth.invalidCode": "Enter the 6-digit code.",
   "auth.loginFailed": "Could not sign in. Check email and password.",
-  "auth.confirmEmail": "Confirm the account email before signing in.",
+  "auth.confirmEmail": "Confirm the account email on the Bella website before signing in.",
   "auth.sessionStarted": "Bella: signed in.",
   "auth.sessionStartedAs": "Bella: signed in ({0}).",
   "auth.loginFailure": "Login failed.",

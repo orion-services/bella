@@ -53,6 +53,16 @@
               <v-alert v-if="error" type="error" class="mt-4">
                 {{ error }}
               </v-alert>
+              <v-btn
+                v-if="pendingEmail"
+                color="primary"
+                variant="tonal"
+                block
+                class="mt-2"
+                :to="{ path: '/confirm-email', query: { email } }"
+              >
+                {{ $t('auth.resendConfirmation') }}
+              </v-btn>
 
               <v-btn
                 type="submit"
@@ -100,6 +110,7 @@
           v-if="requires2FA"
           :email="email"
           @authenticated="handle2FAAuthenticated"
+          @pending-email="handlePendingEmail"
           @cancel="requires2FA = false"
         />
       </v-col>
@@ -108,7 +119,7 @@
 </template>
 
 <script>
-import { orionUsersService, extractOrionErrorMessage, unvalidatedEmailMessage } from '../services/orionUsers';
+import { orionUsersService, extractOrionErrorMessage, unvalidatedEmailMessage, isEmailNotValidatedError } from '../services/orionUsers';
 import { authService } from '../services/auth';
 import { useAuthStore } from '../stores/auth';
 import TwoFactorAuth from './TwoFactorAuth.vue';
@@ -138,6 +149,7 @@ export default {
       loading: false,
       loadingGoogle: false,
       error: null,
+      pendingEmail: false,
       requires2FA: false,
       googleClientId: trimmedClientId,
       googleScriptLoaded: false,
@@ -184,6 +196,7 @@ export default {
 
       this.loading = true;
       this.error = null;
+      this.pendingEmail = false;
 
       try {
         const response = await orionUsersService.login(this.email, this.password);
@@ -203,6 +216,7 @@ export default {
           const emailValidationError = unvalidatedEmailMessage(user);
           if (emailValidationError) {
             this.error = this.$t(emailValidationError);
+            this.pendingEmail = true;
             return;
           }
           
@@ -238,17 +252,27 @@ export default {
         }
       } catch (error) {
         console.error('Error signing in:', error);
-        this.error = extractOrionErrorMessage(error) || this.$t('auth.signInCredentialsError');
+        if (isEmailNotValidatedError(error)) {
+          this.error = this.$t('auth.emailNotValidated');
+          this.pendingEmail = true;
+        } else {
+          this.error = extractOrionErrorMessage(error) || this.$t('auth.signInCredentialsError');
+        }
       } finally {
         this.loading = false;
       }
     },
 
+    handlePendingEmail() {
+      this.requires2FA = false;
+      this.error = this.$t('auth.emailNotValidated');
+      this.pendingEmail = true;
+    },
+
     async handle2FAAuthenticated(token, user) {
       const emailValidationError = unvalidatedEmailMessage(user);
       if (emailValidationError) {
-        this.requires2FA = false;
-        this.error = this.$t(emailValidationError);
+        this.handlePendingEmail();
         return;
       }
 

@@ -304,6 +304,8 @@ Main application routes:
 
 - `/login` - Login screen (public)
 - `/register` - Registration screen (public)
+- `/confirm-email` - Email confirmation and resend (public)
+- `/recover-password` - Password recovery (public)
 - `/conversations` - Conversation list (protected)
 - `/chat` - Chat interface (protected)
 - `/settings` - User settings (protected)
@@ -321,9 +323,11 @@ Main chat and RAG processing service:
 ### Orion Users (`/users/*`)
 Authentication and user management service:
 - `POST /users/create` - Create user
+- `POST /users/createAuthenticate` - Create user and send the confirmation email (no session until the email is confirmed)
 - `POST /users/login` - Traditional login
 - `POST /users/login/google` - Google login
 - `POST /users/login/2fa` - 2FA login
+- `POST /users/resendValidationEmail` - Resend the confirmation email
 - `POST /users/2fa/settings` - Configure 2FA
 
 ## 🐛 Troubleshooting

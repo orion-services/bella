@@ -5,6 +5,8 @@
 #
 # Run it from Actions -> Publish VS Code extension, on branch Scaffolding.
 # The store build must point at https://bella.orion-services.dev.
+# npm run package rewrites README image URLs to that branch and to vscode/,
+# and points the store Homepage, Repository, and Bugs links at working pages.
 #
 # Required repository secrets:
 #   VSCE_PAT         — Marketplace personal access token for publisher orion-services

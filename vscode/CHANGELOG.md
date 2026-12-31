@@ -1,5 +1,12 @@
 # Change Log
 
+## 0.1.1
+
+- Ask the student to confirm the account email on the Bella website when Orion Users refuses sign-in
+- Show the chat screenshot on the Visual Studio Marketplace and Open VSX pages
+- Describe the extension in English on the store listing, with Portuguese and Spanish in the editor
+- Point the store links to the Bella website, the extension source on `Scaffolding`, and the GitHub issues
+
 ## 0.1.0
 
 - Chat with Bella in the VS Code secondary sidebar

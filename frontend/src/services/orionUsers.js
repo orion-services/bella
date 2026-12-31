@@ -25,6 +25,9 @@ export function extractOrionErrorMessage(error) {
 /** i18n key shown when password login succeeds but the account email is still unconfirmed. */
 export const EMAIL_NOT_VALIDATED_KEY = 'auth.emailNotValidated';
 
+/** Message returned by Orion Users 0.0.8 when the password is correct but the email is pending. */
+export const EMAIL_NOT_VALIDATED_MESSAGE = 'Email not validated';
+
 /**
  * Password login is refused until the account email is confirmed.
  * Google sign-in is left alone: the provider has already verified the address.
@@ -37,6 +40,34 @@ export function unvalidatedEmailMessage(user) {
     return EMAIL_NOT_VALIDATED_KEY;
   }
   return null;
+}
+
+/**
+ * Orion Users 0.0.8 refuses a session until the email is confirmed.
+ * Login then returns HTTP 403 with the message {@code Email not validated}.
+ *
+ * @param {unknown} error axios error or similar
+ * @returns {boolean} true when the account exists but the email is still pending
+ */
+export function isEmailNotValidatedError(error) {
+  const message = extractOrionErrorMessage(error);
+  if (message === EMAIL_NOT_VALIDATED_MESSAGE) {
+    return true;
+  }
+  return error?.response?.status === 403;
+}
+
+/**
+ * {@code POST /users/createAuthenticate} creates the account and returns the user
+ * without a session token until the email is confirmed.
+ *
+ * @param {object | null | undefined} response Orion Users login payload
+ * @returns {boolean} true when the account was created and still needs confirmation
+ */
+export function pendingRegistration(response) {
+  const user = response?.authentication?.user;
+  const token = response?.authentication?.token;
+  return Boolean(user) && !token;
 }
 
 // Orion Users API Service
@@ -138,6 +169,16 @@ export const orionUsersService = {
     formData.append('email', email);
 
     const response = await orionUsersApi.post('/users/recoverPassword', formData);
+    return response.status;
+  },
+
+  // Reenviar o link de confirmação. HTTP 204 mesmo se a conta não existir
+  // ou o e-mail já estiver confirmado.
+  async resendValidationEmail(email) {
+    const formData = new URLSearchParams();
+    formData.append('email', email);
+
+    const response = await orionUsersApi.post('/users/resendValidationEmail', formData);
     return response.status;
   },
 

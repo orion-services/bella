@@ -32,7 +32,7 @@
   "auth.twoFactorCode": "Código de 6 dígitos",
   "auth.invalidCode": "Indica el código de 6 dígitos.",
   "auth.loginFailed": "No fue posible entrar. Revisa el correo y la contraseña.",
-  "auth.confirmEmail": "Confirma el correo de la cuenta antes de entrar.",
+  "auth.confirmEmail": "Confirma el correo de la cuenta en el sitio de Bella antes de entrar.",
   "auth.sessionStarted": "Bella: sesión iniciada.",
   "auth.sessionStartedAs": "Bella: sesión iniciada ({0}).",
   "auth.loginFailure": "Error al iniciar sesión.",

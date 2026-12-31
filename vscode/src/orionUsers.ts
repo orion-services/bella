@@ -49,7 +49,11 @@ async function postForm(path: string, fields: Record<string, string>): Promise<a
   });
   const data = await readBody(response);
   if (!response.ok) {
-    throw new Error(extractOrionError(data) || t('auth.loginFailedStatus', response.status));
+    const message = extractOrionError(data);
+    if (response.status === 403 || message === 'Email not validated') {
+      throw new Error(t('auth.confirmEmail'));
+    }
+    throw new Error(message || t('auth.loginFailedStatus', response.status));
   }
   return data;
 }

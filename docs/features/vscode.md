@@ -9,9 +9,10 @@ nav_order: 4
 
 Keep Bella beside your code. The extension opens a chat in the Visual Studio Code sidebar, with streamed replies, tables, links, and formulas. The same conversations appear on the [website](https://bella.orion-services.dev).
 
-<p class="bella-shot-wide" align="center">
+<figure class="bella-shot-wide">
   <img src="{{ '/screenshots/vscode-chat.png' | relative_url }}" alt="Bella chat in the VS Code secondary sidebar" />
-</p>
+  <figcaption>Chat with Bella in the VS Code sidebar</figcaption>
+</figure>
 
 ## Install
 
@@ -22,7 +23,7 @@ Search for **Bella** by publisher **orion-services**, or open the store page:
   [Open VSX](https://open-vsx.org/extension/orion-services/bella-vscode){: .btn }
 </div>
 
-Create your account on the [Bella website](https://bella.orion-services.dev) first. Then sign in from the editor with email and password, plus the six-digit code if your account uses two-factor authentication.
+Create your account on the [Bella website](https://bella.orion-services.dev) first and confirm the email. Then sign in from the editor with email and password, plus the six-digit code if your account uses two-factor authentication.
 
 ## What you can do
 
@@ -32,4 +33,4 @@ Create your account on the [Bella website](https://bella.orion-services.dev) fir
 - Attach the open project when Bella needs to see your files.
 - Select code or terminal text and add it to the chat.
 
-The chat follows the editor language: Portuguese, English, or Spanish. Registration, Google sign-in, and password recovery stay on the website.
+The chat follows the editor language: Portuguese, English, or Spanish. Registration and password recovery stay on the website.

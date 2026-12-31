@@ -83,7 +83,22 @@ public class AuthServiceImpl implements AuthPort {
             throw new IllegalArgumentException(
                     "Hash not found in JWT token. Available claims: " + claims.propertyNames());
         }
+        requireValidatedEmail(claims);
         return user;
+    }
+
+    /**
+     * Orion Users 0.0.8 issues a JWT only after the account email is confirmed
+     * and includes the {@code emailValid} claim. Tokens without that claim, or
+     * with {@code emailValid} other than {@code true}, are rejected.
+     *
+     * @param claims decoded JWT payload
+     */
+    private static void requireValidatedEmail(JsonNode claims) {
+        JsonNode emailValid = claims.get("emailValid");
+        if (emailValid == null || !emailValid.isBoolean() || !emailValid.asBoolean()) {
+            throw new IllegalArgumentException("Email is not validated in JWT token");
+        }
     }
 
     /**

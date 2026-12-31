@@ -2,7 +2,7 @@
   "name": "bella-vscode",
   "displayName": "Bella",
   "description": "%extension.description%",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "orion-services",
   "icon": "media/bella.png",
   "license": "Apache-2.0",
@@ -11,7 +11,7 @@
     "url": "https://github.com/orion-services/bella.git",
     "directory": "vscode"
   },
-  "homepage": "https://github.com/orion-services/bella/blob/main/vscode/README.md",
+  "homepage": "https://bella.orion-services.dev",
   "bugs": {
     "url": "https://github.com/orion-services/bella/issues"
   },
@@ -183,8 +183,8 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./ && node ./scripts/copy-katex.js",
     "watch": "npm run compile && tsc -watch -p ./",
-    "package": "vsce package",
-    "package:ovsx": "vsce package"
+    "package": "vsce package --githubBranch Scaffolding --baseContentUrl https://github.com/orion-services/bella/blob/Scaffolding/vscode --baseImagesUrl https://github.com/orion-services/bella/raw/Scaffolding/vscode/ && python3 ./scripts/fix-store-links.py",
+    "package:ovsx": "vsce package --githubBranch Scaffolding --baseContentUrl https://github.com/orion-services/bella/blob/Scaffolding/vscode --baseImagesUrl https://github.com/orion-services/bella/raw/Scaffolding/vscode/ && python3 ./scripts/fix-store-links.py"
   },
   "dependencies": {
     "katex": "^0.19.1"

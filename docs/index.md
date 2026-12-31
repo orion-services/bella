@@ -19,9 +19,6 @@ Open Bella at [https://bella.orion-services.dev](https://bella.orion-services.de
   [Open VSX](https://open-vsx.org/extension/orion-services/bella-vscode){: .btn }
 </div>
 
-{: .warning }
-> WhatsApp is already in the Bella codebase, but she is not using that channel at the moment. Talk to her on the website or in Visual Studio Code.
-
 ## Start in the place you already study
 
 <div class="bella-channels">
@@ -98,15 +95,16 @@ She asks what the problem wants, how you would split it, and how you will know a
   </figure>
 </div>
 
-<p class="bella-shot-wide" align="center">
+<figure class="bella-shot-wide">
   <img src="{{ '/screenshots/vscode-chat.png' | relative_url }}" alt="Bella chat in the VS Code secondary sidebar" />
-</p>
+  <figcaption>Chat with Bella in the VS Code sidebar</figcaption>
+</figure>
 
 ## Why students use her
 
 **Learning without shortcuts.** Ask for an explanation, the cause of an error, or practice. On graded work, she stays with the reasoning.
 
-**Answers they can trust.** Dates, workload, and rules come from official program documents and the professor's public pages.
+**Answers they can trust.** Retrieval-augmented generation (RAG) searches the professor's official course pages, [cpw2.rpmhub.dev](https://cpw2.rpmhub.dev), [pw2.rpmhub.dev](https://pw2.rpmhub.dev), and [vvs.rpmhub.dev](https://vvs.rpmhub.dev). Dates, workload, and rules come from the official program documents.
 
 **Office hours in the same chat.** Book, look up, move, or cancel a Google Meet with the professor.
 

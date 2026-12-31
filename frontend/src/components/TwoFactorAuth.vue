@@ -41,7 +41,7 @@
 </template>
 
 <script>
-import { orionUsersService, extractOrionErrorMessage } from '../services/orionUsers';
+import { orionUsersService, extractOrionErrorMessage, isEmailNotValidatedError } from '../services/orionUsers';
 
 export default {
   name: 'TwoFactorAuth',
@@ -51,7 +51,7 @@ export default {
       required: true
     }
   },
-  emits: ['authenticated', 'cancel'],
+  emits: ['authenticated', 'cancel', 'pending-email'],
   data() {
     return {
       code: '',
@@ -81,6 +81,10 @@ export default {
         }
       } catch (error) {
         console.error('Erro ao validar 2FA:', error);
+        if (isEmailNotValidatedError(error)) {
+          this.$emit('pending-email');
+          return;
+        }
         this.error = extractOrionErrorMessage(error) || this.$t('twoFactor.invalidCode');
       } finally {
         this.loading = false;

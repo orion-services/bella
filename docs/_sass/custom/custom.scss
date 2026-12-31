@@ -75,12 +75,25 @@
   font-size: 0.9rem;
 }
 
+.bella-shot-wide {
+  margin: 1rem 0 0.75rem;
+  text-align: center;
+  overflow-x: auto;
+}
+
 .bella-shot-wide img {
-  max-width: 100%;
-  width: 720px;
+  display: block;
+  width: 100%;
+  max-width: 960px;
   height: auto;
+  margin: 0 auto;
   border-radius: 0.5rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.bella-shot-wide figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
 }
 
 .language-mermaid,
@@ -105,5 +118,10 @@
 
   .bella-shots img {
     max-width: 100%;
+  }
+
+  .bella-shot-wide img {
+    width: 720px;
+    max-width: none;
   }
 }

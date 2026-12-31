@@ -108,7 +108,7 @@
 </template>
 
 <script>
-import { orionUsersService, extractOrionErrorMessage } from '../services/orionUsers';
+import { orionUsersService, extractOrionErrorMessage, pendingRegistration } from '../services/orionUsers';
 import { authService } from '../services/auth';
 import { useAuthStore } from '../stores/auth';
 
@@ -197,7 +197,6 @@ export default {
       this.error = null;
 
       try {
-        // Use createAuthenticate for automatic authentication
         const response = await orionUsersService.createAndAuthenticate(
           this.name,
           this.email,
@@ -211,7 +210,12 @@ export default {
           return;
         }
 
-        // Login bem-sucedido
+        // Orion Users 0.0.8 creates the account and waits for email confirmation.
+        if (pendingRegistration(response)) {
+          this.$router.push({ path: '/confirm-email', query: { email: this.email } });
+          return;
+        }
+
         if (response.authentication && response.authentication.token) {
           const token = response.authentication.token;
           const user = response.authentication.user; // User is inside authentication
