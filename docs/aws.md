@@ -163,7 +163,7 @@ cd /opt/bella
 # main:        git clone -b main ...
 git clone -b Scaffolding https://github.com/orion-services/bella.git .
 cp .env.example .env
-nano .env   # preencha DOMAIN, ACME_EMAIL, POSTGRES_PASSWORD, WHATSAPP_*, OPENAI_API_KEY
+nano .env   # preencha DOMAIN, ACME_EMAIL, POSTGRES_PASSWORD, OPENAI_API_KEY, mailer e URLs do Orion Users
 ```
 
 Variáveis obrigatórias em `.env`:
@@ -191,7 +191,12 @@ Variáveis opcionais (deixe em branco/padrão para desabilitar a feature ou usar
   a porta para a internet)
 - `QUARKUS_MAILER_MOCK` (padrão `false`) — use `true` apenas para desabilitar o envio
   real de e-mails
-- `VITE_GOOGLE_CLIENT_ID` — habilita "Entrar com Google" na tela de login
+- `VITE_GOOGLE_CLIENT_ID` — habilita "Entrar com Google" na tela de login. Deixe vazio neste semestre.
+
+O backend verifica o JWT com `src/main/resources/publicKey.pem`. Essa chave
+pública precisa ser a mesma do par RSA usado pelo Orion Users para assinar os
+tokens (`mp.jwt.verify.issuer=orion-users`). Se a chave não coincidir, as
+rotas autenticadas da Bella respondem 401.
 
 ## 5. Build e subida do stack
 
@@ -205,9 +210,10 @@ newgrp docker
 docker compose -p bella up -d --build
 ```
 
-Isso sobe toda a stack, incluindo o `orion-users` (serviço de login/cadastro/2FA,
-construído diretamente de `github.com/orion-services/users`, compartilhando o mesmo
-Postgres do `bella`).
+Isso sobe toda a stack, incluindo o `orion-users` 0.0.8 (serviço de login/cadastro/2FA,
+construído a partir do commit `446a639` de `github.com/orion-services/users`,
+compartilhando o mesmo Postgres do `bella`). O Compose reconstrói `bella` e
+`orion-users` juntos: a API da Bella só aceita JWT com o claim `emailValid`.
 
 O `-p bella` fixa o nome do projeto Compose — importante para que o deploy
 automático via CI (passo 8) reutilize os mesmos containers/volumes, mesmo

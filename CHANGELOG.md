@@ -7,6 +7,7 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 ### Server
 
 - Send registration confirmation and password recovery from the institutional Google Workspace account
+- Build Orion Users from the 0.0.8 commit `446a639`
 - Accept a website or VS Code JWT only when Orion Users marks the account email as confirmed
 
 ### Web
@@ -14,12 +15,14 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 - Ask the student to confirm the email after registration, before opening conversations
 - Show a Portuguese or English message when login is refused because the email is still pending
 - Resend the confirmation email from the website
+- Keep Google sign-in off unless `VITE_GOOGLE_CLIENT_ID` is set
 
 ### Docs
 
 - Describe the institutional sender in the AWS deploy guide and in `.env.example`
 - Describe website sign-in with email and password, and with two-factor authentication
 - Describe email confirmation and confirmation-email resend before the first sign-in
+- Record that Google sign-in stays unused this semester
 
 ## 0.1.0
 

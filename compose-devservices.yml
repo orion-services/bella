@@ -1,5 +1,5 @@
 # Started automatically by `./mvnw quarkus:dev` (Compose Dev Services).
-# Not used in test or prod. Docker Compose clones orion-services/users at build time.
+# Not used in test or prod. Docker Compose clones orion-services/users 0.0.8 at build time.
 # Bella keeps its own Postgres and Redis Dev Services; this Postgres is only for users.
 name: bella-devservices
 
@@ -24,7 +24,7 @@ services:
   orion-users:
     image: bella-orion-users:dev
     build:
-      context: https://github.com/orion-services/users.git#main
+      context: https://github.com/orion-services/users.git#446a639709e67bc8b2f9113dfd8ad5b8a3a535f0
     ports:
       - "${ORION_USERS_HOST_PORT:-8082}:8080"
     environment:

@@ -18,7 +18,7 @@ npm run dev
 # Access http://localhost:5173
 ```
 
-**⚠️ Important:** Do not forget to create the `.env` file with the required variables, especially `VITE_GOOGLE_CLIENT_ID` if you want to use Google login.
+**⚠️ Important:** Create the `.env` file with `VITE_ORION_USERS_URL`. Leave `VITE_GOOGLE_CLIENT_ID` empty unless you want the Google button.
 
 ## 🛠️ Technologies Used
 
@@ -165,9 +165,9 @@ cd ..
 
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
-| `VITE_API_BASE_URL` | RAG backend API base URL | `http://localhost:8081` | No |
+| `VITE_API_BASE_URL` | Bella API base URL | `http://localhost:8080` | No |
 | `VITE_ORION_USERS_URL` | Orion Users service URL (authentication) | `http://localhost:8082` | No |
-| `VITE_GOOGLE_CLIENT_ID` | Google Client ID for social authentication | - | Yes (for Google login) |
+| `VITE_GOOGLE_CLIENT_ID` | Google Client ID for social authentication | empty (hides the button) | No |
 
 ### Complete `.env` File Example
 
@@ -189,7 +189,7 @@ VITE_ORION_USERS_URL=http://localhost:8082
 # ============================================
 
 # Google Client ID for social authentication
-# REQUIRED to enable Google login
+# Optional. Leave empty to hide Google login
 # Expected format: xxxxx-xxxxx.apps.googleusercontent.com
 # 
 # How to obtain:
@@ -204,7 +204,7 @@ VITE_ORION_USERS_URL=http://localhost:8082
 # 5. Copy the generated Client ID and paste below
 #
 # Leave empty if you do not want to use Google login
-VITE_GOOGLE_CLIENT_ID=123456789-abcdefghijklmnop.apps.googleusercontent.com
+VITE_GOOGLE_CLIENT_ID=
 ```
 
 **Note:** For other environments (staging/production), adjust values as needed.
@@ -252,7 +252,7 @@ Main chat interface that manages:
 #### Login.vue / Register.vue
 User authentication with support for:
 - Traditional login (email/password)
-- Social login with Google (requires `VITE_GOOGLE_CLIENT_ID`)
+- Social login with Google (optional, needs `VITE_GOOGLE_CLIENT_ID`)
 - Two-factor authentication (2FA)
 
 #### ConversationList.vue
@@ -271,9 +271,8 @@ The frontend supports multiple authentication methods:
 - Two-factor authentication (2FA) support
 
 ### 2. Social Login (Google)
-- Authentication via Google Identity Services
-- Requires `VITE_GOOGLE_CLIENT_ID` configuration
-- Integration with Google One Tap and custom button
+- Optional. The button stays hidden while `VITE_GOOGLE_CLIENT_ID` is empty
+- Authentication via Google Identity Services when a Client ID is configured
 
 ### 3. Two-Factor Authentication (2FA)
 - Configurable per user
@@ -285,11 +284,11 @@ The frontend supports multiple authentication methods:
 ```text
 User accesses /login
     ↓
-Chooses method: Traditional or Google
+Signs in with email and password, or with Google when it is configured
     ↓
-Authenticates on backend (Orion Users)
+Authenticates on Orion Users
     ↓
-Receives JWT token
+Password registration waits for email confirmation before a JWT is stored
     ↓
 Token stored (localStorage + Pinia store)
     ↓

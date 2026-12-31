@@ -130,17 +130,8 @@ export default {
     TwoFactorAuth
   },
   data() {
-    // Debug: verify if environment variable is being loaded
-    const rawClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    const trimmedClientId = (rawClientId || '').trim();
-    
-    console.log('🔍 Debug Login Component:');
-    console.log('  import.meta.env.VITE_GOOGLE_CLIENT_ID (raw):', rawClientId);
-    console.log('  import.meta.env.VITE_GOOGLE_CLIENT_ID (trimmed):', trimmedClientId);
-    console.log('  Type:', typeof rawClientId);
-    console.log('  Length:', trimmedClientId.length);
-    console.log('  All VITE_* variables:', Object.keys(import.meta.env).filter(k => k.startsWith('VITE_')));
-    
+    const trimmedClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+
     return {
       valid: false,
       email: '',
@@ -173,16 +164,12 @@ export default {
       ];
     },
     isGoogleEnabled() {
-      const enabled = !!this.googleClientId && this.googleClientId.length > 0;
-      console.log('🔍 isGoogleEnabled:', enabled, '| googleClientId:', this.googleClientId ? `"${this.googleClientId.substring(0, 20)}..."` : '(vazio)');
-      return enabled;
+      return !!this.googleClientId && this.googleClientId.length > 0;
     }
   },
   mounted() {
     if (this.isGoogleEnabled) {
       this.waitForGoogleScript();
-    } else {
-      console.warn('Google Client ID not configured. Google Sign In disabled.');
     }
   },
   methods: {
@@ -225,9 +212,6 @@ export default {
             ...user,
             id: user.hash || user.email // Usar hash como id, ou email como fallback
           } : null;
-          
-          console.log('Login successful. Token:', token ? 'received' : 'not received');
-          console.log('User:', userData);
           
           // Update authService (localStorage)
           authService.setToken(token);
@@ -282,9 +266,6 @@ export default {
         id: user.hash || user.email // Usar hash como id, ou email como fallback
       } : null;
       
-      console.log('2FA authenticated. Token:', token ? 'received' : 'not received');
-      console.log('User:', userData);
-      
       // Atualizar authService (localStorage)
       authService.setToken(token);
       if (userData) {
@@ -334,7 +315,6 @@ export default {
 
     initializeGoogleSignIn() {
       if (!this.isGoogleEnabled) {
-        console.warn('Google Client ID not configured');
         return;
       }
 
@@ -351,7 +331,6 @@ export default {
           cancel_on_tap_outside: true
         });
         this.googleInitialized = true;
-        console.log('Google Sign In initialized successfully');
       } catch (error) {
         console.error('Error initializing Google Sign In:', error);
         this.error = this.$t('auth.googleInitError');
@@ -366,7 +345,6 @@ export default {
 
       // If not initialized, try to initialize first
       if (!this.googleInitialized) {
-        console.log('Google Sign In not initialized. Attempting to initialize...');
         if (typeof window.google === 'undefined' || !window.google.accounts) {
           // Script has not loaded yet, wait
           this.error = this.$t('auth.googleWaiting');
@@ -496,9 +474,6 @@ export default {
             ...user,
             id: user.hash || user.email
           } : null;
-          
-          console.log('Google login successful. Token:', jwtToken ? 'received' : 'not received');
-          console.log('User:', userData);
           
           // Atualizar authService (localStorage)
           authService.setToken(jwtToken);
