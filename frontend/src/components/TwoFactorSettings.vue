@@ -102,6 +102,28 @@
                   :label="$t('twoFactor.requireSocial')"
                 ></v-checkbox>
 
+                <v-text-field
+                  v-model="settingsPassword"
+                  :label="$t('twoFactor.confirmPassword')"
+                  required
+                  prepend-inner-icon="mdi-lock"
+                  :type="showSettingsPassword ? 'text' : 'password'"
+                  :rules="passwordRules"
+                  autocomplete="current-password"
+                >
+                  <template #append-inner>
+                    <v-btn
+                      icon
+                      variant="text"
+                      size="small"
+                      :aria-label="showSettingsPassword ? $t('auth.hidePassword') : $t('auth.showPassword')"
+                      @click="showSettingsPassword = !showSettingsPassword"
+                    >
+                      <v-icon aria-hidden="true">{{ showSettingsPassword ? 'mdi-eye' : 'mdi-eye-off' }}</v-icon>
+                    </v-btn>
+                  </template>
+                </v-text-field>
+
                 <v-btn
                   :disabled="!settingsFormValid || loadingSettings"
                   :loading="loadingSettings"
@@ -130,10 +152,12 @@ export default {
       twoFAEnabled: false, // TODO: Check actual 2FA status
       qrFormValid: false,
       validateFormValid: false,
-      settingsFormValid: true,
+      settingsFormValid: false,
       qrEmail: '',
       qrPassword: '',
+      settingsPassword: '',
       showPassword: false,
+      showSettingsPassword: false,
       qrCodeUrl: null,
       validationCode: '',
       require2FAForBasicLogin: false,
@@ -211,6 +235,7 @@ export default {
         );
 
         if (response.authentication && response.authentication.token) {
+          authService.saveAuthentication(response.authentication);
           // 2FA enabled successfully
           this.twoFAEnabled = true;
           this.message = this.$t('twoFactor.enabledSuccess');
@@ -231,6 +256,11 @@ export default {
     },
 
     async updateSettings() {
+      const { valid } = await this.$refs.settingsForm.validate();
+      if (!valid) {
+        return;
+      }
+
       this.loadingSettings = true;
       this.message = null;
 
@@ -243,9 +273,11 @@ export default {
           email,
           this.require2FAForBasicLogin,
           this.require2FAForSocialLogin,
-          token
+          token,
+          this.settingsPassword
         );
 
+        this.settingsPassword = '';
         this.message = this.$t('twoFactor.settingsSaved');
         this.messageType = 'success';
       } catch (error) {

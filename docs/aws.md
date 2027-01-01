@@ -184,6 +184,11 @@ Variáveis obrigatórias em `.env`:
 - `ORION_USERS_EMAIL_VALIDATION_URL` —
   **`https://<DOMAIN>/orion-users/users/validateEmail`**, link público incluído nos
   e-mails de confirmação
+- `USERS_CORS_ORIGINS` — origem do site, **`https://<DOMAIN>`**. O Compose usa esse
+  valor quando a variável fica vazia. Sem ela, o navegador não consegue entrar.
+- `ORION_USERS_PASSWORD_RESET_URL` —
+  **`https://<DOMAIN>/orion-users/users/resetPassword`**, página aberta pelo link
+  de redefinição de senha
 
 Variáveis opcionais (deixe em branco/padrão para desabilitar a feature ou usar o default):
 - `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`
@@ -211,8 +216,8 @@ newgrp docker
 docker compose -p bella up -d --build
 ```
 
-Isso sobe toda a stack, incluindo o `orion-users` 0.0.8 (serviço de login/cadastro/2FA,
-construído a partir do commit `446a639` de `github.com/orion-services/users`,
+Isso sobe toda a stack, incluindo o `orion-users` 0.0.9 (serviço de login/cadastro/2FA,
+construído a partir do commit `0c0b396` de `github.com/orion-services/users`,
 compartilhando o mesmo Postgres do `bella`). O Compose reconstrói `bella` e
 `orion-users` juntos: a API da Bella só aceita JWT com o claim `emailValid`.
 

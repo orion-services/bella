@@ -54,7 +54,7 @@
 </template>
 
 <script>
-import { orionUsersService, extractOrionErrorMessage } from '../services/orionUsers';
+import { orionUsersService, extractOrionErrorMessage, isRateLimitedError } from '../services/orionUsers';
 
 export default {
   name: 'RecoverPassword',
@@ -93,8 +93,10 @@ export default {
         this.success = true;
       } catch (error) {
         console.error('Error recovering password:', error);
-        // Always show the same success copy so the form does not reveal whether the email exists.
-        if (error.response && error.response.status >= 400 && error.response.status < 500) {
+        if (isRateLimitedError(error)) {
+          this.error = this.$t('auth.tooManyAttempts');
+        } else if (error.response && error.response.status >= 400 && error.response.status < 500) {
+          // Same success copy so the form does not reveal whether the email exists.
           this.success = true;
         } else {
           this.error = extractOrionErrorMessage(error) || this.$t('recover.error');

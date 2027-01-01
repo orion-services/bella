@@ -213,31 +213,16 @@ export default {
           return;
         }
 
-        // Orion Users 0.0.8 creates the account and waits for email confirmation.
+        // Orion Users creates the account and waits for email confirmation.
         if (pendingRegistration(response)) {
           this.$router.push({ path: '/confirm-email', query: { email: this.email } });
           return;
         }
 
         if (response.authentication && response.authentication.token) {
-          const token = response.authentication.token;
-          const user = response.authentication.user; // User is inside authentication
-          
-          // Create user object with id based on hash
-          const userData = user ? {
-            ...user,
-            id: user.hash || user.email // Usar hash como id, ou email como fallback
-          } : null;
-          
-          // Update authService (localStorage)
-          authService.setToken(token);
-          if (userData) {
-            authService.setUser(userData);
-          }
-          
-          // Update authStore (Pinia) to sync with navigation guard
+          const userData = authService.saveAuthentication(response.authentication);
           const authStore = useAuthStore();
-          authStore.setToken(token);
+          authStore.saveAuthentication(response.authentication);
           if (userData) {
             authStore.setUser(userData);
           }
@@ -438,24 +423,9 @@ export default {
 
         // Login successful (social login creates user automatically if not exists)
         if (response.authentication && response.authentication.token) {
-          const jwtToken = response.authentication.token;
-          const user = response.authentication.user; // User is inside authentication
-          
-          // Create user object with id based on hash
-          const userData = user ? {
-            ...user,
-            id: user.hash || user.email
-          } : null;
-          
-          // Update authService (localStorage)
-          authService.setToken(jwtToken);
-          if (userData) {
-            authService.setUser(userData);
-          }
-          
-          // Atualizar authStore (Pinia)
+          const userData = authService.saveAuthentication(response.authentication);
           const authStore = useAuthStore();
-          authStore.setToken(jwtToken);
+          authStore.saveAuthentication(response.authentication);
           if (userData) {
             authStore.setUser(userData);
           }

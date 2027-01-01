@@ -23,7 +23,10 @@ export interface Conversation {
 }
 
 export class BellaApi {
-  constructor(private readonly getToken: () => Promise<string | undefined>) {}
+  constructor(
+    private readonly getToken: () => Promise<string | undefined>,
+    private readonly refreshSession: () => Promise<boolean>
+  ) {}
 
   async listConversations(userId: string): Promise<Conversation[]> {
     const data = await this.json(`/bella/users/${encodeURIComponent(userId)}/conversations`);
@@ -69,7 +72,7 @@ export class BellaApi {
     if (activeFile) {
       body.activeFile = activeFile;
     }
-    const response = await fetch(`${apiUrl()}/bella/chatbot`, {
+    let response = await fetch(`${apiUrl()}/bella/chatbot`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -78,6 +81,18 @@ export class BellaApi {
       },
       body: JSON.stringify(body)
     });
+    if (response.status === 401 && (await this.refreshSession())) {
+      const renewed = await this.requireToken();
+      response = await fetch(`${apiUrl()}/bella/chatbot`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${renewed}`,
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream'
+        },
+        body: JSON.stringify(body)
+      });
+    }
     await this.ensureOk(response);
     await readSse(response, onMessage);
   }
@@ -98,7 +113,7 @@ export class BellaApi {
 
   private async json(path: string, init: RequestInit = {}): Promise<any> {
     const token = await this.requireToken();
-    const response = await fetch(`${apiUrl()}${path}`, {
+    let response = await fetch(`${apiUrl()}${path}`, {
       ...init,
       headers: {
         Authorization: `Bearer ${token}`,
@@ -106,6 +121,17 @@ export class BellaApi {
         ...(init.headers || {})
       }
     });
+    if (response.status === 401 && (await this.refreshSession())) {
+      const renewed = await this.requireToken();
+      response = await fetch(`${apiUrl()}${path}`, {
+        ...init,
+        headers: {
+          Authorization: `Bearer ${renewed}`,
+          'Content-Type': 'application/json',
+          ...(init.headers || {})
+        }
+      });
+    }
     await this.ensureOk(response);
     if (response.status === 204) {
       return null;

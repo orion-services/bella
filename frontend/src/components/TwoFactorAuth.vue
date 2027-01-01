@@ -43,14 +43,18 @@
 </template>
 
 <script>
-import { orionUsersService, extractOrionErrorMessage, isEmailNotValidatedError } from '../services/orionUsers';
+import { orionUsersService, extractOrionErrorMessage, isEmailNotValidatedError, isRateLimitedError } from '../services/orionUsers';
 
 export default {
   name: 'TwoFactorAuth',
   props: {
-    email: {
+    challengeToken: {
       type: String,
       required: true
+    },
+    social: {
+      type: Boolean,
+      default: false
     }
   },
   emits: ['authenticated', 'cancel', 'pending-email'],
@@ -72,12 +76,12 @@ export default {
       this.error = null;
 
       try {
-        const response = await orionUsersService.loginWith2FA(this.email, this.code);
+        const response = this.social
+          ? await orionUsersService.loginWithGoogle2FA(this.challengeToken, this.code)
+          : await orionUsersService.loginWith2FA(this.challengeToken, this.code);
 
         if (response.authentication && response.authentication.token) {
-          // User is inside authentication, not in response.user
-          const user = response.authentication.user;
-          this.$emit('authenticated', response.authentication.token, user);
+          this.$emit('authenticated', response.authentication);
         } else {
           this.error = this.$t('twoFactor.invalidCode');
         }
@@ -85,6 +89,10 @@ export default {
         console.error('Erro ao validar 2FA:', error);
         if (isEmailNotValidatedError(error)) {
           this.$emit('pending-email');
+          return;
+        }
+        if (isRateLimitedError(error)) {
+          this.error = this.$t('auth.tooManyAttempts');
           return;
         }
         this.error = extractOrionErrorMessage(error) || this.$t('twoFactor.invalidCode');

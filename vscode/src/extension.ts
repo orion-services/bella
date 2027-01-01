@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { BellaApi, isUserMessage, messageText } from './api';
-import { loginWithDialogs, logout } from './auth';
+import { freshAccessToken, loginWithBrowser, logout, refreshSession, registerAuthCallback } from './auth';
 import { ChatViewProvider } from './chatView';
 import { UnauthorizedError } from './errors';
 import { initI18n, t } from './i18n';
@@ -21,13 +21,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   initI18n(context.extensionPath);
   await confirmServerUrls();
   const session = new SessionStore(context);
-  const api = new BellaApi(() => session.getToken());
+  registerAuthCallback(context);
+  const api = new BellaApi(
+    () => freshAccessToken(session),
+    () => refreshSession(session)
+  );
   const chat = new ChatViewProvider(context.extensionUri);
 
   chat.onMessage = async (message) => {
     if (message.type === 'ready') {
-      chat.setLoggedIn(Boolean(await session.getToken()));
-      if (await session.getToken()) {
+      chat.setLoggedIn(await session.hasSession());
+      if (await session.hasSession()) {
         await restoreConversation(session, api, chat);
       }
       return;
@@ -36,7 +40,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (!(await confirmServerUrls())) {
         return;
       }
-      const ok = await loginWithDialogs(session);
+      const ok = await loginWithBrowser(session);
       chat.setLoggedIn(ok);
       if (ok) {
         await restoreConversation(session, api, chat);
@@ -102,7 +106,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     })
   );
 
-  const loggedIn = Boolean(await session.getToken());
+  const loggedIn = await session.hasSession();
   await vscode.commands.executeCommand('setContext', 'bella.loggedIn', loggedIn);
   chat.setLoggedIn(loggedIn);
 
@@ -111,7 +115,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (!(await confirmServerUrls())) {
         return;
       }
-      const ok = await loginWithDialogs(session);
+      const ok = await loginWithBrowser(session);
       chat.setLoggedIn(ok);
       if (ok) {
         await restoreConversation(session, api, chat);
@@ -350,14 +354,14 @@ async function ensureLoggedIn(
   api: BellaApi,
   chat: ChatViewProvider
 ): Promise<boolean> {
-  if (await session.getToken()) {
+  if (await session.hasSession()) {
     chat.setLoggedIn(true);
     return true;
   }
   if (!(await confirmServerUrls())) {
     return false;
   }
-  const ok = await loginWithDialogs(session);
+  const ok = await loginWithBrowser(session);
   chat.setLoggedIn(ok);
   if (ok) {
     await restoreConversation(session, api, chat);
@@ -548,7 +552,7 @@ async function handleError(
     if (!(await confirmServerUrls())) {
       return;
     }
-    const ok = await loginWithDialogs(session);
+    const ok = await loginWithBrowser(session);
     chat.setLoggedIn(ok);
     if (ok) {
       await restoreConversation(session, api, chat);

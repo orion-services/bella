@@ -6,6 +6,7 @@
 - Ignore a server URL that comes from the workspace and keep the user setting
 - Skip secret files and `.gitignore` matches when attaching the project, and show the file list before sending
 - Use a random nonce in the chat Content Security Policy
+- Sign in through the browser with Orion Users PKCE, and renew the session with the refresh token
 
 ## 0.1.1
 

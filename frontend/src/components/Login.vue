@@ -115,7 +115,8 @@
         <!-- Componente 2FA se necessário -->
         <TwoFactorAuth
           v-if="requires2FA"
-          :email="email"
+          :challenge-token="challengeToken"
+          :social="twoFactorSocial"
           @authenticated="handle2FAAuthenticated"
           @pending-email="handlePendingEmail"
           @cancel="requires2FA = false"
@@ -126,7 +127,7 @@
 </template>
 
 <script>
-import { orionUsersService, extractOrionErrorMessage, unvalidatedEmailMessage, isEmailNotValidatedError } from '../services/orionUsers';
+import { orionUsersService, extractOrionErrorMessage, unvalidatedEmailMessage, isEmailNotValidatedError, isRateLimitedError } from '../services/orionUsers';
 import { authService } from '../services/auth';
 import { useAuthStore } from '../stores/auth';
 import TwoFactorAuth from './TwoFactorAuth.vue';
@@ -150,6 +151,8 @@ export default {
       error: null,
       pendingEmail: false,
       requires2FA: false,
+      challengeToken: '',
+      twoFactorSocial: false,
       googleClientId: trimmedClientId,
       googleScriptLoaded: false,
       googleInitialized: false
@@ -193,6 +196,8 @@ export default {
 
         // Check if 2FA is required
         if (response.requires2FA) {
+          this.challengeToken = response.challengeToken || '';
+          this.twoFactorSocial = false;
           this.requires2FA = true;
           this.loading = false;
           return;
@@ -200,7 +205,6 @@ export default {
 
         // Login bem-sucedido
         if (response.authentication && response.authentication.token) {
-          const token = response.authentication.token;
           const user = response.authentication.user; // User is inside authentication
 
           const emailValidationError = unvalidatedEmailMessage(user);
@@ -209,22 +213,10 @@ export default {
             this.pendingEmail = true;
             return;
           }
-          
-          // Create user object with id based on hash
-          const userData = user ? {
-            ...user,
-            id: user.hash || user.email // Usar hash como id, ou email como fallback
-          } : null;
-          
-          // Update authService (localStorage)
-          authService.setToken(token);
-          if (userData) {
-            authService.setUser(userData);
-          }
-          
-          // Update authStore (Pinia) to sync with navigation guard
+
+          const userData = authService.saveAuthentication(response.authentication);
           const authStore = useAuthStore();
-          authStore.setToken(token);
+          authStore.saveAuthentication(response.authentication);
           if (userData) {
             authStore.setUser(userData);
           }
@@ -242,6 +234,8 @@ export default {
         if (isEmailNotValidatedError(error)) {
           this.error = this.$t('auth.emailNotValidated');
           this.pendingEmail = true;
+        } else if (isRateLimitedError(error)) {
+          this.error = this.$t('auth.tooManyAttempts');
         } else {
           this.error = extractOrionErrorMessage(error) || this.$t('auth.signInCredentialsError');
         }
@@ -252,32 +246,22 @@ export default {
 
     handlePendingEmail() {
       this.requires2FA = false;
+      this.challengeToken = '';
       this.error = this.$t('auth.emailNotValidated');
       this.pendingEmail = true;
     },
 
-    async handle2FAAuthenticated(token, user) {
+    async handle2FAAuthenticated(authentication) {
+      const user = authentication?.user;
       const emailValidationError = unvalidatedEmailMessage(user);
       if (emailValidationError) {
         this.handlePendingEmail();
         return;
       }
 
-      // Create user object with id based on hash
-      const userData = user ? {
-        ...user,
-        id: user.hash || user.email // Usar hash como id, ou email como fallback
-      } : null;
-      
-      // Atualizar authService (localStorage)
-      authService.setToken(token);
-      if (userData) {
-        authService.setUser(userData);
-      }
-      
-      // Atualizar authStore (Pinia) para sincronizar com o guard de navegação
+      const userData = authService.saveAuthentication(authentication);
       const authStore = useAuthStore();
-      authStore.setToken(token);
+      authStore.saveAuthentication(authentication);
       if (userData) {
         authStore.setUser(userData);
       }
@@ -462,6 +446,8 @@ export default {
 
         // Check if 2FA is required
         if (response.requires2FA) {
+          this.challengeToken = response.challengeToken || '';
+          this.twoFactorSocial = true;
           this.requires2FA = true;
           this.loadingGoogle = false;
           return;
@@ -469,24 +455,9 @@ export default {
 
         // Login bem-sucedido
         if (response.authentication && response.authentication.token) {
-          const jwtToken = response.authentication.token;
-          const user = response.authentication.user; // User is inside authentication
-          
-          // Create user object with id based on hash
-          const userData = user ? {
-            ...user,
-            id: user.hash || user.email
-          } : null;
-          
-          // Atualizar authService (localStorage)
-          authService.setToken(jwtToken);
-          if (userData) {
-            authService.setUser(userData);
-          }
-          
-          // Atualizar authStore (Pinia)
+          const userData = authService.saveAuthentication(response.authentication);
           const authStore = useAuthStore();
-          authStore.setToken(jwtToken);
+          authStore.saveAuthentication(response.authentication);
           if (userData) {
             authStore.setUser(userData);
           }

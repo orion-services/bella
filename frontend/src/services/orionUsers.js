@@ -25,7 +25,7 @@ export function extractOrionErrorMessage(error) {
 /** i18n key shown when password login succeeds but the account email is still unconfirmed. */
 export const EMAIL_NOT_VALIDATED_KEY = 'auth.emailNotValidated';
 
-/** Message returned by Orion Users 0.0.8 when the password is correct but the email is pending. */
+/** Message returned by Orion Users when the password is correct but the email is pending. */
 export const EMAIL_NOT_VALIDATED_MESSAGE = 'Email not validated';
 
 /**
@@ -43,7 +43,7 @@ export function unvalidatedEmailMessage(user) {
 }
 
 /**
- * Orion Users 0.0.8 refuses a session until the email is confirmed.
+ * Orion Users refuses a session until the email is confirmed.
  * Login then returns HTTP 403 with the message {@code Email not validated}.
  *
  * @param {unknown} error axios error or similar
@@ -55,6 +55,14 @@ export function isEmailNotValidatedError(error) {
     return true;
   }
   return error?.response?.status === 403;
+}
+
+/**
+ * @param {unknown} error axios error or similar
+ * @returns {boolean} true when Orion Users refused the attempt because of the rate limit
+ */
+export function isRateLimitedError(error) {
+  return error?.response?.status === 429;
 }
 
 /**
@@ -76,7 +84,7 @@ export function pendingRegistration(response) {
 // real do serviço. O default local é a porta publicada pelo docker compose
 // (ORION_USERS_HOST_PORT); 8080 é o Bella e devolve 405 para /users/*.
 const orionUsersUrlFromEnv = import.meta.env?.VITE_ORION_USERS_URL;
-const ORION_USERS_URL =
+export const ORION_USERS_URL =
   orionUsersUrlFromEnv !== undefined
     ? orionUsersUrlFromEnv
     : 'http://localhost:8082';
@@ -130,13 +138,22 @@ export const orionUsersService = {
     return response.data;
   },
 
-  // Login com 2FA
-  async loginWith2FA(email, code) {
+  // Login com 2FA. O desafio vem do login com senha e vale uma vez.
+  async loginWith2FA(challengeToken, code) {
+    return this.finishTwoFactor('/users/login/2fa', challengeToken, code);
+  },
+
+  // O desafio do login com Google só vale em /users/login/google/2fa.
+  async loginWithGoogle2FA(challengeToken, code) {
+    return this.finishTwoFactor('/users/login/google/2fa', challengeToken, code);
+  },
+
+  async finishTwoFactor(path, challengeToken, code) {
     const formData = new URLSearchParams();
-    formData.append('email', email);
+    formData.append('challengeToken', challengeToken);
     formData.append('code', code);
-    
-    const response = await orionUsersApi.post('/users/login/2fa', formData);
+
+    const response = await orionUsersApi.post(path, formData);
     return response.data;
   },
 
@@ -163,7 +180,7 @@ export const orionUsersService = {
     return response.data;
   },
 
-  // Recuperar senha: o serviço gera uma senha nova e envia por e-mail (HTTP 204).
+  // Recuperar senha: o serviço envia um link de uso único e responde HTTP 204.
   async recoverPassword(email) {
     const formData = new URLSearchParams();
     formData.append('email', email);
@@ -182,8 +199,8 @@ export const orionUsersService = {
     return response.status;
   },
 
-  // Atualizar configurações 2FA
-  async update2FASettings(email, require2FAForBasicLogin, require2FAForSocialLogin, token) {
+  // Atualizar configurações 2FA. A senha atual confirma a alteração.
+  async update2FASettings(email, require2FAForBasicLogin, require2FAForSocialLogin, token, password) {
     const formData = new URLSearchParams();
     formData.append('email', email);
     if (require2FAForBasicLogin !== undefined) {
@@ -192,7 +209,10 @@ export const orionUsersService = {
     if (require2FAForSocialLogin !== undefined) {
       formData.append('require2FAForSocialLogin', require2FAForSocialLogin);
     }
-    
+    if (password) {
+      formData.append('password', password);
+    }
+
     const response = await orionUsersApi.post('/users/2fa/settings', formData, {
       headers: {
         'Authorization': `Bearer ${token}`
