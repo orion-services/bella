@@ -38,6 +38,9 @@ export default defineConfig(({ mode }) => {
         '@': fileURLToPath(new URL('./src', import.meta.url))
       }
     },
+    define: {
+      __INTLIFY_JIT_COMPILATION__: true
+    },
     build: {
       outDir: '../src/main/resources/META-INF/resources',
       emptyOutDir: true,

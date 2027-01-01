@@ -20,6 +20,7 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 - Re-encode `+` in email confirmation links before they reach Orion Users
 - Improve keyboard access, contrast, headings, and chat announcements for WCAG 2.2 AA
 - Disable the public phone chat and unsigned WhatsApp webhook, sanitize assistant HTML, and add security headers
+- Keep the website loading under the new security headers
 - Publish the student documentation in Portuguese, with first steps, scheduling rules, privacy, and a docs 404 page
 - Finish two-factor sign-in with the challenge from the password step, renew the 15-minute session, and sign out on Orion Users
 - Send a password reset link instead of a new password, and ask for the current password before changing two-factor settings
