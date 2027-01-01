@@ -1,13 +1,14 @@
 ---
 layout: default
 title: WhatsApp
-parent: Features
-nav_order: 4
+parent: Funcionalidades
+nav_order: 11
+nav_exclude: true
 ---
 
 # WhatsApp
 
 {: .warning }
-> WhatsApp is already in the Bella codebase, but she is not using that channel at the moment.
+> O WhatsApp já existe no código da Bella, mas ela não está usando esse canal no momento.
 
-The project includes a WhatsApp path for the same tutors, including voice notes. Until that channel is turned on, talk to Bella on the [website](https://bella.orion-services.dev) or in [VS Code]({% link features/vscode.md %}).
+O projeto inclui um caminho de WhatsApp para as mesmas tutoras, inclusive notas de voz. Enquanto esse canal estiver desligado, fale com a Bella no [site](https://bella.orion-services.dev) ou no [VS Code]({% link features/vscode.md %}).

@@ -5,6 +5,20 @@
 {$DOMAIN} {
 	# Orion Users (login/registration/2FA), same TLS cert/domain as the app itself.
 	# VITE_ORION_USERS_URL in prod must be https://{$DOMAIN}/orion-users (see docker-compose.yml).
+	# Confirmation links that contain "+" in the email arrive with a space
+	# unless the sender encoded it. Put the plus back before Orion Users sees it.
+	@validateEmail path /orion-users/users/validateEmail
+	handle @validateEmail {
+		uri query email {query.email.replace " " "+"}
+		uri strip_prefix /orion-users
+		reverse_proxy orion-users:8080
+	}
+
+	@orionAdmin path /orion-users/q /orion-users/q/* /orion-users/dashboard /orion-users/dashboard/*
+	handle @orionAdmin {
+		respond 404
+	}
+
 	handle_path /orion-users/* {
 		reverse_proxy orion-users:8080
 	}
@@ -17,6 +31,10 @@
 		root * /srv/docs
 		try_files {path} {path}.html {path}/index.html
 		file_server
+		handle_errors {
+			rewrite * /404.html
+			file_server
+		}
 	}
 
 	handle {
@@ -27,5 +45,11 @@
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; img-src 'self' data: https:; connect-src 'self' https://bella.orion-services.dev; frame-src https://accounts.google.com; frame-ancestors 'none'; base-uri 'self'"
+		-Server
 	}
 }

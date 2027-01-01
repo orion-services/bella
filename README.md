@@ -12,7 +12,7 @@ Bella is a study chatbot that helps students learn programming and find their wa
 
 ## How it works
 
-Students talk to Bella on the website, on WhatsApp, or in Visual Studio Code. A classifier reads each message and routes it to the right assistant:
+Students talk to Bella on the website or in Visual Studio Code. WhatsApp is in the codebase and is not available to students at the moment. A classifier reads each message and routes it to the right assistant:
 
 - **Tutor:** programming questions on the three courses she currently covers, including JavaScript, Vue, Quarkus, JWT, JUnit, and exercises. She explains the idea and helps the student reason through it, but does not complete assignments.
 - **Document assistant:** questions about the pedagogical project, the curriculum, the academic calendar, the rules, and the professor. It answers only from official documents and the professor's public pages.
@@ -23,16 +23,13 @@ In the same chat, students can also book, look up, move, or cancel an online mee
 flowchart LR
   student[Student]
   web[Website]
-  whatsapp[WhatsApp]
   vscode[VS Code]
   router[Classifier]
   teacher[Programming tutor]
   admin[Course assistant]
   student --> web
-  student --> whatsapp
   student --> vscode
   web --> router
-  whatsapp --> router
   vscode --> router
   router --> teacher
   router --> admin
@@ -50,13 +47,15 @@ The website is a Vue 3 app with Vuetify. The VS Code extension has its own chat 
 
 The documentation site lives in [`docs/`](docs/index.md) and is published at [bella.orion-services.dev/docs](https://bella.orion-services.dev/docs). It presents the project and its [features](docs/features/features.md):
 
+- [Getting started](docs/features/getting-started.md)
 - [Programming tutor](docs/features/programming-tutor.md)
 - [Administrative assistant](docs/features/administrative-assistant.md)
 - [Web chat](docs/features/web-chat.md)
 - [VS Code](docs/features/vscode.md)
-- [WhatsApp](docs/features/whatsapp.md)
 - [Authentication](docs/features/authentication.md)
 - [Scheduling](docs/features/scheduling.md)
+- [Privacy](docs/features/privacy.md)
+- [FAQ](docs/features/faq.md)
 
 The server, website, WhatsApp channel, and documentation share [`CHANGELOG.md`](CHANGELOG.md). The VS Code extension has [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md). Both start at 0.1.0.
 

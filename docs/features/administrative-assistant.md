@@ -1,16 +1,22 @@
 ---
 layout: default
-title: Administrative assistant
-parent: Features
-nav_order: 2
+title: Assistente administrativa
+parent: Funcionalidades
+nav_order: 3
 ---
 
-# Administrative assistant
+# Assistente administrativa
 
-Ask about the Sistemas para Internet program, the academic calendar, or professor Rodrigo Prestes Machado in the same chat. This assistant answers from official program documents and the professor's public pages. It does not teach programming and it does not write exercise code.
+Pergunte sobre o curso de Sistemas para Internet, o calendário acadêmico ou o professor Rodrigo Prestes Machado na mesma conversa. Esta assistente responde com os documentos oficiais do curso e com as páginas públicas do professor. Ela não ensina programação e não escreve código de exercício.
 
-You can ask about syllabus, workload, prerequisites, deadlines, absences, internships, complementary activities, and graduation requirements. You can also ask about the professor's profile, courses, projects, and publications.
+Você pode perguntar sobre ementa, carga horária, pré-requisitos, prazos, faltas, estágio, atividades complementares e requisitos de formatura. Também pode perguntar sobre o perfil do professor, as disciplinas, os projetos e as publicações.
 
-If the documents do not contain the fact, the assistant says so and points you to the teacher or the class channels. It does not invent a date, a grade, a deadline, or a rule.
+Exemplos:
 
-Programming help stays with the [programming tutor]({% link features/programming-tutor.md %}). Class dates and official deadlines are calendar questions. Booking a meeting with the professor is [Scheduling]({% link features/scheduling.md %}).
+- “Qual é a carga horária de Programação para Web II?”
+- “Quais são os pré-requisitos do estágio?”
+- “Onde estão as páginas do professor?”
+
+Se os documentos não tiverem o fato, a assistente diz isso e indica o professor ou os canais da turma. Ela não inventa data, nota, prazo ou regra.
+
+A ajuda de programação fica com a [tutora de programação]({% link features/programming-tutor.md %}). Datas de aula e prazos oficiais são perguntas de calendário. Marcar uma reunião com o professor é [Atendimento]({% link features/scheduling.md %}).

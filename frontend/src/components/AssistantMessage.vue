@@ -2,6 +2,7 @@
   <div class="assistant-message-block">
     <div
       class="assistant-message-content markdown-content"
+      :lang="replyLang"
       v-html="renderedHtml"
     ></div>
     <div v-if="showCopy" class="assistant-message-actions">
@@ -10,9 +11,9 @@
         variant="text"
         size="small"
         :color="liked ? 'primary' : undefined"
-        :disabled="liked"
         :class="{ 'like-button--liked': liked }"
-        :aria-label="liked ? $t('chat.liked') : $t('chat.like')"
+        :aria-label="liked ? $t('chat.unlike') : $t('chat.like')"
+        :aria-pressed="liked ? 'true' : 'false'"
         @click="$emit('like')"
       >
         <v-icon aria-hidden="true">{{ liked ? 'mdi-thumb-up' : 'mdi-thumb-up-outline' }}</v-icon>
@@ -60,6 +61,13 @@ export default {
   computed: {
     renderedHtml() {
       return renderMarkdown(this.content);
+    },
+    replyLang() {
+      const text = this.content || '';
+      if (/[áàâãéêíóôõúç]|(\bnão\b|\bvocê\b|\bpara\b)/i.test(text)) {
+        return 'pt-BR';
+      }
+      return undefined;
     }
   },
   mounted() {

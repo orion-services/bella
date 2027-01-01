@@ -1,33 +1,55 @@
 ---
 layout: default
-title: Web chat
-parent: Features
-nav_order: 3
+title: Chat no site
+parent: Funcionalidades
+nav_order: 5
 ---
 
-# Web chat
+# Chat no site
 
-The website is the simplest way to talk to Bella: [https://bella.orion-services.dev](https://bella.orion-services.dev).
+O site é o jeito mais simples de falar com a Bella: [https://bella.orion-services.dev](https://bella.orion-services.dev).
 
 <div class="bella-cta" markdown="1">
-  [Open Bella](https://bella.orion-services.dev){: .btn .btn-primary }
+  [Abrir a Bella](https://bella.orion-services.dev){: .btn .btn-primary }
 </div>
 
 <div class="bella-shots">
   <figure>
-    <img src="{{ '/screenshots/login.png' | relative_url }}" alt="Sign in" />
-    <figcaption>Sign in</figcaption>
+    <a target="_blank" rel="noopener noreferrer" href="{{ '/screenshots/login.png' | relative_url }}">
+      <img src="{{ '/screenshots/login.png' | relative_url }}" alt="Tela de entrar" />
+    </a>
+    <figcaption>Entrar. Clique para ampliar.</figcaption>
   </figure>
   <figure>
-    <img src="{{ '/screenshots/conversations.png' | relative_url }}" alt="Conversations" />
-    <figcaption>Your conversations</figcaption>
+    <a target="_blank" rel="noopener noreferrer" href="{{ '/screenshots/conversations.png' | relative_url }}">
+      <img src="{{ '/screenshots/conversations.png' | relative_url }}" alt="Lista de conversas" />
+    </a>
+    <figcaption>Suas conversas. Clique para ampliar.</figcaption>
   </figure>
   <figure>
-    <img src="{{ '/screenshots/chat.png' | relative_url }}" alt="Chat" />
-    <figcaption>Study in the chat</figcaption>
+    <a target="_blank" rel="noopener noreferrer" href="{{ '/screenshots/chat.png' | relative_url }}">
+      <img src="{{ '/screenshots/chat.png' | relative_url }}" alt="Conversa com a Bella" />
+    </a>
+    <figcaption>Estudar no chat. Clique para ampliar.</figcaption>
   </figure>
 </div>
 
-After [sign-in]({% link features/authentication.md %}), you can start a conversation, come back to an earlier one, and keep studying. Bella's reply streams in as Markdown, including tables, links, and formulas. You can like or copy an answer.
+Depois de [entrar]({% link features/authentication.md %}), você começa uma conversa, volta a uma anterior e continua o estudo. A resposta aparece aos poucos, em Markdown, com tabelas, links e fórmulas. Você pode curtir ou copiar uma resposta. A curtida pode ser desfeita.
 
-The same conversation can cover a programming question, a question about the program, and office hours. Bella chooses the right assistant for each message.
+A mesma conversa pode ter uma dúvida de programação, uma pergunta sobre o curso e um pedido de atendimento. A Bella escolhe a assistente certa para cada mensagem.
+
+## Conversas
+
+- **Nova conversa** abre um chat vazio, com sugestões de pergunta.
+- A busca no topo da lista filtra pelo título.
+- O lápis renomeia a conversa. O título também muda sozinho depois da primeira pergunta, se ainda estiver como “Nova conversa”.
+- A lixeira apaga a conversa.
+- Em uma resposta, o joinha curte ou desfaz a curtida, e o ícone de cópia copia o texto.
+- O ícone de tema no cabeçalho troca entre claro e escuro.
+- A engrenagem abre as configurações. Lá ficam a autenticação em dois fatores e o link da documentação.
+
+Exemplos:
+
+- “Explique o que é um seletor CSS.”
+- “Qual é a carga horária da disciplina?”
+- “Quero marcar um atendimento na sexta.”

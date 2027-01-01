@@ -1,28 +1,34 @@
 ---
 layout: default
-title: Programming tutor
-parent: Features
-nav_order: 1
+title: Tutora de programação
+parent: Funcionalidades
+nav_order: 2
 ---
 
-# Programming tutor
+# Tutora de programação
 
-The programming tutor is Bella herself. She covers Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas. She explains the idea behind the code. She does not complete assignments.
+A tutora de programação é a própria Bella. Ela cobre Construção de Páginas Web II, Programação para Web II e Validação e Verificação de Sistemas. Ela explica a ideia por trás do código. Ela não faz o trabalho por você.
 
-Ask her to unpack a concept, find the cause of an error, or practice. When the course pages support the answer, she points to the source.
+Peça para ela explicar um conceito, achar a causa de um erro ou praticar. Quando as páginas do curso sustentam a resposta, ela aponta a fonte.
 
-## Study with a plan
+Exemplos:
 
-On an exercise, Bella builds a plan with you:
+- “O que muda entre `let` e `const`?”
+- “Por que este `fetch` não atualiza a página?”
+- “Me ajuda a planejar este exercício, sem entregar a solução.”
 
-1. Understand the problem in your own words.
-2. Break it into steps.
-3. Decide how you will test each step.
-4. Follow the attempt when you come back with code or an error.
-5. Evaluate whether the result holds, including the special cases.
+## Estudo com um plano
 
-She asks the next useful question. If you stall, she offers a more concrete hint. She does not hand over the finished solution, the letter of a multiple-choice item, or code meant to be submitted as your own.
+Em um exercício, a Bella monta um plano com você:
 
-In [VS Code]({% link features/vscode.md %}), she can ask you to attach the open project or a selected excerpt when she needs to see the code.
+1. Entender o problema com as suas palavras.
+2. Dividir em passos.
+3. Decidir como testar cada passo.
+4. Acompanhar a tentativa quando você voltar com código ou com um erro.
+5. Avaliar se o resultado se sustenta, inclusive nos casos especiais.
 
-Questions about the pedagogical project, the calendar, grades, and the professor go to the [administrative assistant]({% link features/administrative-assistant.md %}). Booking office hours stays with Bella: see [Scheduling]({% link features/scheduling.md %}).
+Ela faz a próxima pergunta útil. Se você travar, ela oferece uma dica mais concreta. Ela não entrega a solução pronta, a letra de uma questão de múltipla escolha, nem código para ser entregue como se fosse seu.
+
+No [VS Code]({% link features/vscode.md %}), ela pode pedir para você anexar o projeto aberto ou um trecho selecionado quando precisar ver o código.
+
+Perguntas sobre o projeto pedagógico, o calendário, as notas e o professor vão para a [assistente administrativa]({% link features/administrative-assistant.md %}). Marcar atendimento continua com a Bella: veja [Atendimento]({% link features/scheduling.md %}).

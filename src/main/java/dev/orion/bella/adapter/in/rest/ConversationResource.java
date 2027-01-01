@@ -260,7 +260,7 @@ public class ConversationResource {
         try {
             user = authenticatedUser();
         } catch (WebApplicationException e) {
-            return Multi.createFrom().item("Token de autenticação não encontrado");
+            throw e;
         }
         MessageSource source = chatbotSource(request.source);
         Log.info("Chatbot POST - Conversation: " + request.conversationId);
@@ -275,8 +275,7 @@ public class ConversationResource {
                         return Multi.createFrom().item(msg);
                     });
         } catch (SecurityException | NoSuchElementException e) {
-            String msg = e instanceof SecurityException ? "Acesso negado à conversa" : "Conversa não encontrada";
-            return Multi.createFrom().item(msg);
+            throw new WebApplicationException("Conversa não encontrada", Response.Status.NOT_FOUND);
         }
     }
 
@@ -324,12 +323,14 @@ public class ConversationResource {
     @RolesAllowed("user")
     @Blocking
     public Response markMessageLiked(@PathParam("conversationId") String conversationId,
-            @PathParam("sequence") int sequence) {
+            @PathParam("sequence") int sequence,
+            @QueryParam("liked") Boolean liked) {
         User user = authenticatedUser();
-        Log.info("Marking message " + sequence + " as liked in conversation " + conversationId);
+        boolean nextLiked = liked == null || liked;
+        Log.info("Setting liked=" + nextLiked + " on message " + sequence + " in conversation " + conversationId);
         try {
             handleOwnership(() -> {
-                conversationUseCase.markAgentMessageLiked(conversationId, user.getOrionUserHash(), sequence);
+                conversationUseCase.setAgentMessageLiked(conversationId, user.getOrionUserHash(), sequence, nextLiked);
                 return null;
             });
         } catch (IllegalArgumentException e) {
@@ -349,10 +350,8 @@ public class ConversationResource {
     private <T> T handleOwnership(java.util.function.Supplier<T> operation) {
         try {
             return operation.get();
-        } catch (NoSuchElementException e) {
-            throw new WebApplicationException(e.getMessage(), Response.Status.NOT_FOUND);
-        } catch (SecurityException e) {
-            throw new WebApplicationException(e.getMessage(), Response.Status.FORBIDDEN);
+        } catch (NoSuchElementException | SecurityException e) {
+            throw new WebApplicationException("Conversa não encontrada", Response.Status.NOT_FOUND);
         }
     }
 

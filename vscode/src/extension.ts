@@ -14,10 +14,12 @@ import {
   pastedTextMatchesCurrentSelection
 } from './selection';
 import { dismissAddToBellaButton, refreshAddToBellaButton, registerSelectionUi } from './selectionUi';
-import { collectProjectSnapshot, parseAsk } from './workspace';
+import { collectProjectSnapshot, confirmProjectSnapshot, parseAsk } from './workspace';
+import { confirmServerUrls } from './config';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   initI18n(context.extensionPath);
+  await confirmServerUrls();
   const session = new SessionStore(context);
   const api = new BellaApi(() => session.getToken());
   const chat = new ChatViewProvider(context.extensionUri);
@@ -31,6 +33,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return;
     }
     if (message.type === 'login') {
+      if (!(await confirmServerUrls())) {
+        return;
+      }
       const ok = await loginWithDialogs(session);
       chat.setLoggedIn(ok);
       if (ok) {
@@ -103,6 +108,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   context.subscriptions.push(
     vscode.commands.registerCommand('bella.login', async () => {
+      if (!(await confirmServerUrls())) {
+        return;
+      }
       const ok = await loginWithDialogs(session);
       chat.setLoggedIn(ok);
       if (ok) {
@@ -190,6 +198,9 @@ async function ask(
     let activeFile: string | undefined;
     if (attachProject) {
       const snapshot = await collectProjectSnapshot();
+      if (!(await confirmProjectSnapshot(snapshot))) {
+        return;
+      }
       workspaceContext = snapshot.workspaceContext;
       activeFile = snapshot.activeFile;
     }
@@ -342,6 +353,9 @@ async function ensureLoggedIn(
   if (await session.getToken()) {
     chat.setLoggedIn(true);
     return true;
+  }
+  if (!(await confirmServerUrls())) {
+    return false;
   }
   const ok = await loginWithDialogs(session);
   chat.setLoggedIn(ok);
@@ -531,6 +545,9 @@ async function handleError(
     await logout(session);
     chat.setLoggedIn(false);
     vscode.window.showWarningMessage(t('error.sessionExpired'));
+    if (!(await confirmServerUrls())) {
+      return;
+    }
     const ok = await loginWithDialogs(session);
     chat.setLoggedIn(ok);
     if (ok) {

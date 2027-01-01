@@ -57,5 +57,9 @@
   "selection.terminalHeader": "Seleção do terminal ({0})",
   "workspace.defaultPrompt": "O aluno anexou o projeto aberto.",
   "workspace.truncatedSnapshot": "[snapshot truncado: nem todos os arquivos ou o conteúdo completo foram enviados]",
-  "workspace.truncatedFile": "[arquivo truncado]"
+  "workspace.truncatedFile": "[arquivo truncado]",
+  "workspace.confirmSend": "Enviar {0} arquivos do projeto para a Bella?",
+  "workspace.sendFiles": "Enviar arquivos",
+  "config.insecureUrl": "A Bella só aceita URLs HTTPS, ou HTTP em localhost.",
+  "config.workspaceUrlIgnored": "Este workspace tentou mudar o servidor da Bella para {0}. Esse endereço foi ignorado."
 }

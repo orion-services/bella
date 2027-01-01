@@ -40,7 +40,8 @@ public final class MutinyReplyStreams {
         if (multi == null) {
             return ReplyStream.failed(new IllegalStateException("Assistant returned no stream"));
         }
-        return subscriber -> multi.subscribe().with(
+        Multi<String> shifted = multi.emitOn(Infrastructure.getDefaultWorkerPool());
+        return subscriber -> shifted.subscribe().with(
                 subscriber::onChunk,
                 subscriber::onError,
                 subscriber::onComplete);
@@ -69,6 +70,6 @@ public final class MutinyReplyStreams {
             public void onError(Throwable error) {
                 emitter.fail(error);
             }
-        })).emitOn(Infrastructure.getDefaultWorkerPool());
+        }));
     }
 }

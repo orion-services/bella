@@ -117,6 +117,21 @@ class ConversationServiceTest {
     }
 
     /**
+     * Ensures a like can be removed after it was saved.
+     */
+    @Test
+    void setAgentMessageLiked_clearsFlag() {
+        Chat chat = ownedChat();
+
+        service.setAgentMessageLiked(chat.getId(), "hash", 1, true);
+        service.setAgentMessageLiked(chat.getId(), "hash", 1, false);
+
+        AgentMessage reply = (AgentMessage) repository.findConversationById(chat.getId()).orElseThrow()
+                .getMessages().get(1);
+        assertFalse(reply.isLiked());
+    }
+
+    /**
      * Ensures a user message cannot be marked as liked.
      */
     @Test

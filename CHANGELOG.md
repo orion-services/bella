@@ -2,6 +2,21 @@
 
 This file covers the Bella server, the website, WhatsApp, and the documentation. The VS Code extension has its own log in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md). Both start at 0.1.0.
 
+## Unreleased
+
+### Web
+
+- Show a landing page at `/` with what Bella is and links to sign in, register, and the documentation
+- Use the same password rules on sign-in and registration
+- Show a not-found page for unknown addresses
+- Give each page its own browser title
+- Add a language switch in the header
+- Keep conversation actions usable on a narrow screen, show a missing-conversation message, and allow removing a like
+- Re-encode `+` in email confirmation links before they reach Orion Users
+- Improve keyboard access, contrast, headings, and chat announcements for WCAG 2.2 AA
+- Disable the public phone chat and unsigned WhatsApp webhook, sanitize assistant HTML, and add security headers
+- Publish the student documentation in Portuguese, with first steps, scheduling rules, privacy, and a docs 404 page
+
 ## 0.1.1
 
 ### Server

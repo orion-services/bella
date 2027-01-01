@@ -1,10 +1,10 @@
 <template>
-  <v-container class="fill-height" fluid>
+  <v-container class="fill-height auth-page" fluid>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="8" md="6" lg="4">
         <v-card>
           <v-card-title class="text-h5 text-center pa-4">
-            {{ $t('auth.loginTitle') }}
+            <h1 class="text-h5">{{ $t('auth.loginTitle') }}</h1>
           </v-card-title>
           <v-card-text>
             <v-form ref="form" v-model="valid" lazy-validation @submit.prevent="login">
@@ -15,6 +15,7 @@
                 required
                 prepend-inner-icon="mdi-email"
                 type="email"
+                autocomplete="username"
               ></v-text-field>
 
               <v-text-field
@@ -25,6 +26,8 @@
                 prepend-inner-icon="mdi-lock"
                 :type="showPassword ? 'text' : 'password'"
                 hide-details="auto"
+                autocomplete="current-password"
+                aria-describedby="login-password-hint"
                 @keydown.enter.prevent="login"
               >
                 <template #append-inner>
@@ -40,13 +43,13 @@
                 </template>
               </v-text-field>
 
-              <div class="d-flex justify-end mt-1">
+              <div class="d-flex justify-end mt-3">
                 <v-btn text to="/recover-password" class="px-0" density="compact">
                   {{ $t('auth.forgotPassword') }}
                 </v-btn>
               </div>
 
-              <div class="text-caption text-medium-emphasis px-1">
+              <div id="login-password-hint" class="text-caption text-medium-emphasis px-1 mt-2">
                 {{ $t('auth.passwordHintLogin') }}
               </div>
 
@@ -64,9 +67,10 @@
                 {{ $t('auth.resendConfirmation') }}
               </v-btn>
 
+              <p v-if="!valid" class="text-caption mt-2 mb-0">{{ $t('auth.submitHint') }}</p>
               <v-btn
                 type="submit"
-                :disabled="!valid || loading"
+                :disabled="loading"
                 :loading="loading"
                 color="primary"
                 block
@@ -97,9 +101,12 @@
               </template>
             </v-form>
           </v-card-text>
-          <v-card-actions>
+          <v-card-actions class="auth-actions">
+            <v-btn variant="text" href="/docs/" target="_blank" rel="noopener noreferrer">
+              {{ $t('landing.docs') }}
+            </v-btn>
             <v-spacer></v-spacer>
-            <v-btn text to="/register">
+            <v-btn text to="/register" class="auth-switch">
               {{ $t('auth.noAccount') }}
             </v-btn>
           </v-card-actions>
@@ -123,6 +130,7 @@ import { orionUsersService, extractOrionErrorMessage, unvalidatedEmailMessage, i
 import { authService } from '../services/auth';
 import { useAuthStore } from '../stores/auth';
 import TwoFactorAuth from './TwoFactorAuth.vue';
+import { passwordRules as sharedPasswordRules } from '../services/passwordPolicy';
 
 export default {
   name: 'Login',
@@ -155,13 +163,7 @@ export default {
       ];
     },
     passwordRules() {
-      return [
-        v => !!v || this.$t('validation.passwordRequired'),
-        v => !v || (v && v.length >= 8) || this.$t('validation.passwordMin'),
-        v => !v || (v && /[A-Z]/.test(v)) || this.$t('validation.passwordUpper'),
-        v => !v || (v && /[0-9]/.test(v)) || this.$t('validation.passwordNumber'),
-        v => !v || (v && /[^A-Za-z0-9]/.test(v)) || this.$t('validation.passwordSpecial')
-      ];
+      return sharedPasswordRules((key) => this.$t(key));
     },
     isGoogleEnabled() {
       return !!this.googleClientId && this.googleClientId.length > 0;
@@ -177,7 +179,8 @@ export default {
       if (this.loading) {
         return;
       }
-      if (!this.$refs.form.validate()) {
+      const { valid } = await this.$refs.form.validate();
+      if (!valid) {
         return;
       }
 

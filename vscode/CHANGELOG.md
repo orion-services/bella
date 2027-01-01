@@ -1,5 +1,12 @@
 # Change Log
 
+## Unreleased
+
+- Require HTTPS for the Bella and Orion Users URLs, except localhost
+- Ignore a server URL that comes from the workspace and keep the user setting
+- Skip secret files and `.gitignore` matches when attaching the project, and show the file list before sending
+- Use a random nonce in the chat Content Security Policy
+
 ## 0.1.1
 
 - Ask the student to confirm the account email on the Bella website when Orion Users refuses sign-in

@@ -64,10 +64,15 @@
 }
 
 .bella-shots img {
-  max-width: 220px;
+  max-width: min(100%, 420px);
   height: auto;
   border-radius: 0.5rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.bella-shots a,
+.bella-shot-wide a {
+  display: inline-block;
 }
 
 .bella-shots figcaption {
@@ -110,18 +115,29 @@
   height: auto;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 800px) {
   .bella-hero {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .bella-shots img {
+  .bella-hero img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .bella-shots,
+  .bella-channels {
+    grid-template-columns: 1fr;
+  }
+
+  .bella-shots img,
+  .bella-shot-wide img {
+    width: 100%;
     max-width: 100%;
   }
 
-  .bella-shot-wide img {
-    width: 720px;
-    max-width: none;
+  .mermaid {
+    justify-content: flex-start;
   }
 }

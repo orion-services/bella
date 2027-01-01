@@ -1,5 +1,8 @@
 const en = {
   app: {
+    skipToContent: 'Skip to main content',
+    home: 'Bella home',
+    language: 'Switch language',
     useLightTheme: 'Use light theme',
     useDarkTheme: 'Use dark theme',
     register: 'Register',
@@ -8,11 +11,39 @@ const en = {
     settings: 'Settings',
     logout: 'Sign out'
   },
+  titles: {
+    landing: 'Home',
+    login: 'Sign in',
+    register: 'Create account',
+    recover: 'Recover password',
+    confirmEmail: 'Confirm email',
+    conversations: 'My conversations',
+    chat: 'Chat',
+    settings: 'Settings',
+    twoFactor: 'Two-factor authentication',
+    notFound: 'Page not found'
+  },
+  landing: {
+    title: 'Study with Bella',
+    intro: 'Bella is the study companion for Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas at IFRS.',
+    how: 'She explains concepts, helps you find the cause of an error, and answers questions about the program from official documents. On graded work she guides the reasoning and does not hand over a finished solution.',
+    createAccount: 'Create account',
+    signIn: 'Sign in',
+    docs: 'Documentation',
+    whoTitle: 'Who it is for',
+    who: 'Students in the Sistemas para Internet program at IFRS, Porto Alegre campus. Create an account, confirm your email, then open a conversation.'
+  },
+  notFound: {
+    title: 'Page not found',
+    body: 'This address does not exist. Go back to the home page to continue.',
+    back: 'Back to home'
+  },
   auth: {
     loginTitle: 'Sign in',
     email: 'Email',
     password: 'Password',
-    passwordHintLogin: 'Password must be at least 8 characters, including an uppercase letter, a number and a special character',
+    passwordHintLogin: 'Password must be at least 8 characters, including an uppercase letter, a lowercase letter and a special character',
+    submitHint: 'Fill in a valid email and password to sign in.',
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     signIn: 'Sign in',
@@ -41,6 +72,7 @@ const en = {
     name: 'Name',
     confirmPassword: 'Confirm Password',
     passwordHint: 'Password must be at least 8 characters, including an uppercase letter, a lowercase letter and a special character',
+    submitHint: 'Fill in name, a valid email, and matching passwords to register.',
     submit: 'Register',
     withGoogle: 'Register with Google',
     hasAccount: 'Already have an account? Sign in',
@@ -50,9 +82,9 @@ const en = {
   },
   recover: {
     title: 'Recover password',
-    intro: "Enter your email and we'll send you a new password.",
+    intro: 'Enter your email. If an account exists, we will send a new password. That new password replaces the current one. Sign in with it and change it after you recover access.',
     submit: 'Send new password',
-    success: 'New password sent to your email. Check your inbox.',
+    success: 'If an account exists for this email, a new password was sent. Check your inbox.',
     error: 'Error recovering password. Please try again.',
     backToLogin: 'Back to sign in'
   },
@@ -86,6 +118,7 @@ const en = {
     new: 'New Conversation',
     search: 'Search conversations',
     empty: "You don't have any conversations yet. Create a new conversation to get started!",
+    noResults: 'No conversations match this search.',
     loading: 'Loading conversations',
     close: 'Close',
     createdAt: 'Created at',
@@ -119,12 +152,24 @@ const en = {
     copyError: 'Could not copy the reply. Please try again.',
     like: 'Like reply',
     liked: 'Reply liked',
-    likeError: 'Could not save your like. Please try again.'
+    unlike: 'Remove like',
+    likeError: 'Could not save your like. Please try again.',
+    notFound: 'This conversation was not found.',
+    backToConversations: 'Back to conversations',
+    logLabel: 'Conversation messages',
+    welcome: 'Hi, I am Bella. Ask about the courses, the program, or office hours.',
+    suggestRecursion: 'Explain what recursion is',
+    suggestVue: 'Why does my v-for not update the list?',
+    suggestHours: 'What is the workload of PW2?',
+    suggestExam: 'When is the next exam?',
+    suggestMeet: 'I want to book office hours with the professor'
   },
   settings: {
     title: 'Settings',
     twoFactorTitle: 'Two-Factor Authentication',
-    twoFactorSubtitle: 'Configure additional security for your account'
+    twoFactorSubtitle: 'Configure additional security for your account',
+    docsTitle: 'Documentation',
+    docsSubtitle: 'How to use Bella, office hours, and privacy'
   },
   twoFactor: {
     title: 'Two-Factor Authentication',
@@ -166,6 +211,9 @@ const en = {
 
 const pt = {
   app: {
+    skipToContent: 'Ir para o conteúdo principal',
+    home: 'Início da Bella',
+    language: 'Trocar idioma',
     useLightTheme: 'Usar tema claro',
     useDarkTheme: 'Usar tema escuro',
     register: 'Registrar',
@@ -174,11 +222,39 @@ const pt = {
     settings: 'Configurações',
     logout: 'Sair'
   },
+  titles: {
+    landing: 'Início',
+    login: 'Entrar',
+    register: 'Criar conta',
+    recover: 'Recuperar senha',
+    confirmEmail: 'Confirmar e-mail',
+    conversations: 'Minhas conversas',
+    chat: 'Conversa',
+    settings: 'Configurações',
+    twoFactor: 'Autenticação em dois fatores',
+    notFound: 'Página não encontrada'
+  },
+  landing: {
+    title: 'Estude com a Bella',
+    intro: 'A Bella é a companheira de estudos de Construção de Páginas Web II, Programação para Web II e Validação e Verificação de Sistemas no IFRS.',
+    how: 'Ela explica conceitos, ajuda a achar a causa de um erro e responde dúvidas sobre o curso a partir de documentos oficiais. Em trabalho avaliado, ela guia o raciocínio e não entrega a solução pronta.',
+    createAccount: 'Criar conta',
+    signIn: 'Entrar',
+    docs: 'Documentação',
+    whoTitle: 'Para quem é',
+    who: 'Alunos de Sistemas para Internet do IFRS, campus Porto Alegre. Crie uma conta, confirme o e-mail e abra uma conversa.'
+  },
+  notFound: {
+    title: 'Página não encontrada',
+    body: 'Este endereço não existe. Volte para a página inicial para continuar.',
+    back: 'Voltar ao início'
+  },
   auth: {
     loginTitle: 'Entrar',
     email: 'E-mail',
     password: 'Senha',
-    passwordHintLogin: 'A senha precisa ter pelo menos 8 caracteres, com uma letra maiúscula, um número e um caractere especial',
+    passwordHintLogin: 'A senha precisa ter pelo menos 8 caracteres, com letra maiúscula, letra minúscula e um caractere especial',
+    submitHint: 'Preencha um e-mail válido e a senha para entrar.',
     showPassword: 'Mostrar senha',
     hidePassword: 'Ocultar senha',
     signIn: 'Entrar',
@@ -207,6 +283,7 @@ const pt = {
     name: 'Nome',
     confirmPassword: 'Confirmar senha',
     passwordHint: 'A senha precisa ter pelo menos 8 caracteres, com letra maiúscula, letra minúscula e um caractere especial',
+    submitHint: 'Preencha o nome, um e-mail válido e as senhas iguais para cadastrar.',
     submit: 'Cadastrar',
     withGoogle: 'Cadastrar com Google',
     hasAccount: 'Já tem uma conta? Entrar',
@@ -216,9 +293,9 @@ const pt = {
   },
   recover: {
     title: 'Recuperar senha',
-    intro: 'Informe seu e-mail. Vamos enviar uma nova senha.',
+    intro: 'Informe seu e-mail. Se existir uma conta, enviaremos uma nova senha. Essa senha substitui a atual. Entre com ela e troque depois de recuperar o acesso.',
     submit: 'Enviar nova senha',
-    success: 'Nova senha enviada para o seu e-mail. Confira a caixa de entrada.',
+    success: 'Se existir uma conta com este e-mail, uma nova senha foi enviada. Confira a caixa de entrada.',
     error: 'Não foi possível recuperar a senha. Tente de novo.',
     backToLogin: 'Voltar para o login'
   },
@@ -252,6 +329,7 @@ const pt = {
     new: 'Nova conversa',
     search: 'Buscar conversas',
     empty: 'Você ainda não tem conversas. Crie uma para começar.',
+    noResults: 'Nenhuma conversa corresponde a esta busca.',
     loading: 'Carregando conversas',
     close: 'Fechar',
     createdAt: 'Criada em',
@@ -285,12 +363,24 @@ const pt = {
     copyError: 'Não foi possível copiar a resposta. Tente de novo.',
     like: 'Curtir resposta',
     liked: 'Resposta curtida',
-    likeError: 'Não foi possível salvar a curtida. Tente de novo.'
+    unlike: 'Desfazer curtida',
+    likeError: 'Não foi possível salvar a curtida. Tente de novo.',
+    notFound: 'Esta conversa não foi encontrada.',
+    backToConversations: 'Voltar para as conversas',
+    logLabel: 'Mensagens da conversa',
+    welcome: 'Oi, eu sou a Bella. Pergunte sobre as disciplinas, o curso ou o atendimento.',
+    suggestRecursion: 'Explique o que é recursão',
+    suggestVue: 'Por que meu v-for não atualiza a lista?',
+    suggestHours: 'Qual a carga horária de PW2?',
+    suggestExam: 'Quando é a próxima prova?',
+    suggestMeet: 'Quero marcar um atendimento com o professor'
   },
   settings: {
     title: 'Configurações',
     twoFactorTitle: 'Autenticação em dois fatores',
-    twoFactorSubtitle: 'Configure uma proteção extra para a conta'
+    twoFactorSubtitle: 'Configure uma proteção extra para a conta',
+    docsTitle: 'Documentação',
+    docsSubtitle: 'Como usar a Bella, atendimento e privacidade'
   },
   twoFactor: {
     title: 'Autenticação em dois fatores',

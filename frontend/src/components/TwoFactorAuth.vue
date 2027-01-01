@@ -11,6 +11,8 @@
         required
         prepend-inner-icon="mdi-shield-lock"
         maxlength="6"
+        autocomplete="one-time-code"
+        inputmode="numeric"
         @keyup.enter="validate"
       ></v-text-field>
 

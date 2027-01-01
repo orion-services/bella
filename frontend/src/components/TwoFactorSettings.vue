@@ -145,6 +145,12 @@ export default {
       messageType: 'info'
     };
   },
+  mounted() {
+    const user = authService.getUser();
+    if (user?.email) {
+      this.qrEmail = user.email;
+    }
+  },
   computed: {
     emailRules() {
       return [
@@ -166,7 +172,8 @@ export default {
   },
   methods: {
     async generateQRCode() {
-      if (!this.$refs.qrForm.validate()) {
+      const { valid } = await this.$refs.qrForm.validate();
+      if (!valid) {
         return;
       }
 
@@ -188,7 +195,8 @@ export default {
     },
 
     async validateCode() {
-      if (!this.$refs.validateForm.validate()) {
+      const { valid } = await this.$refs.validateForm.validate();
+      if (!valid) {
         return;
       }
 

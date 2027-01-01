@@ -57,5 +57,9 @@
   "selection.terminalHeader": "Terminal selection ({0})",
   "workspace.defaultPrompt": "The student attached the open project.",
   "workspace.truncatedSnapshot": "[snapshot truncated: not all files or full contents were sent]",
-  "workspace.truncatedFile": "[file truncated]"
+  "workspace.truncatedFile": "[file truncated]",
+  "workspace.confirmSend": "Send {0} project files to Bella?",
+  "workspace.sendFiles": "Send files",
+  "config.insecureUrl": "Bella only accepts HTTPS URLs, or HTTP on localhost.",
+  "config.workspaceUrlIgnored": "This workspace tried to change the Bella server to {0}. That address was ignored."
 }

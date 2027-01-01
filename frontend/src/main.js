@@ -43,7 +43,12 @@ const vuetify = createVuetify({
   theme: {
     defaultTheme: initialTheme(),
     themes: {
-      light: { colors: brandColors },
+      light: {
+        colors: brandColors,
+        variables: {
+          'medium-emphasis-opacity': 0.78
+        }
+      },
       dark: {
         colors: {
           ...brandColors,
@@ -61,6 +66,14 @@ const pinia = createPinia();
 // Guard de autenticação
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
+
+  if (to.name === 'Landing') {
+    const token = localStorage.getItem('jwt_token');
+    if (token || authStore.isAuthenticated) {
+      next('/conversations');
+      return;
+    }
+  }
   
   // Verificar se a rota requer autenticação
   if (to.meta.requiresAuth) {
@@ -99,6 +112,21 @@ app.use(pinia);
 app.use(router);
 app.use(i18n);
 app.use(vuetify);
+
+let firstNavigation = true;
+router.afterEach((to) => {
+  const key = to.meta.titleKey;
+  const page = key ? i18n.global.t(key) : '';
+  document.title = page ? `${page} · Bella` : 'Bella';
+  if (firstNavigation) {
+    firstNavigation = false;
+    return;
+  }
+  const main = document.getElementById('main-content');
+  if (main && typeof main.focus === 'function') {
+    main.focus();
+  }
+});
 
 app.mount('#app');
 

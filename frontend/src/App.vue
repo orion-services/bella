@@ -1,13 +1,22 @@
 <template>
   <v-app>
-    <v-app-bar color="primary">
+    <a class="skip-link" href="#main-content">{{ $t('app.skipToContent') }}</a>
+    <v-app-bar color="primary" class="app-bar">
       <v-app-bar-title>
-        <span class="app-bar-brand">
+        <router-link to="/" class="app-bar-brand" :aria-label="$t('app.home')">
           <img :src="appIcon" alt="" class="app-bar-logo" />
-          <span>Orion Bella</span>
-        </span>
+          <span class="app-bar-name">Orion Bella</span>
+        </router-link>
       </v-app-bar-title>
       <v-spacer></v-spacer>
+      <v-btn
+        variant="text"
+        class="locale-btn"
+        :aria-label="$t('app.language')"
+        @click="toggleLocale"
+      >
+        {{ localeLabel }}
+      </v-btn>
       <v-btn
         icon
         :aria-label="isDark ? $t('app.useLightTheme') : $t('app.useDarkTheme')"
@@ -15,10 +24,20 @@
       >
         <v-icon aria-hidden="true">{{ isDark ? 'mdi-weather-sunny' : 'mdi-weather-night' }}</v-icon>
       </v-btn>
-      <v-btn v-if="!isAuthenticated" to="/register" icon :aria-label="$t('app.register')">
+      <v-btn
+        v-if="!isAuthenticated && $route.path !== '/register'"
+        to="/register"
+        icon
+        :aria-label="$t('app.register')"
+      >
         <v-icon aria-hidden="true">mdi-account-plus</v-icon>
       </v-btn>
-      <v-btn v-if="!isAuthenticated" to="/login" icon :aria-label="$t('app.signIn')">
+      <v-btn
+        v-if="!isAuthenticated && $route.path !== '/login'"
+        to="/login"
+        icon
+        :aria-label="$t('app.signIn')"
+      >
         <v-icon aria-hidden="true">mdi-login</v-icon>
       </v-btn>
       <v-btn v-if="isAuthenticated" to="/conversations" icon :aria-label="$t('app.conversations')">
@@ -31,7 +50,7 @@
         <v-icon aria-hidden="true">mdi-logout</v-icon>
       </v-btn>
     </v-app-bar>
-    <v-main class="fill-height" style="height: calc(100vh - 64px); overflow: hidden;">
+    <v-main id="main-content" class="fill-height" tabindex="-1" style="height: calc(100vh - 64px); overflow: auto;">
       <router-view style="height: 100%;"></router-view>
     </v-main>
   </v-app>
@@ -40,6 +59,8 @@
 <script>
 import { useTheme } from 'vuetify';
 import { useAuthStore } from './stores/auth';
+import { setLocale } from './i18n';
+import { htmlLang } from './i18n/locale';
 import appIcon from './assets/icon2.png';
 
 export default {
@@ -55,6 +76,9 @@ export default {
     },
     isDark() {
       return this.theme.global.current.value.dark;
+    },
+    localeLabel() {
+      return this.$i18n.locale === 'pt' ? 'EN' : 'PT';
     }
   },
   methods: {
@@ -62,6 +86,17 @@ export default {
       const next = this.isDark ? 'light' : 'dark';
       this.theme.global.name.value = next;
       localStorage.setItem('bella-theme', next);
+    },
+    toggleLocale() {
+      const next = this.$i18n.locale === 'pt' ? 'en' : 'pt';
+      setLocale(next);
+      document.documentElement.lang = htmlLang(next);
+      if (this.$vuetify?.locale) {
+        this.$vuetify.locale.current = next;
+      }
+      const key = this.$route.meta.titleKey;
+      const page = key ? this.$t(key) : '';
+      document.title = page ? `${page} · Bella` : 'Bella';
     },
     logout() {
       const authStore = useAuthStore();
@@ -77,12 +112,48 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
 }
 
 .app-bar-logo {
   height: 40px;
   width: auto;
   display: block;
+  flex-shrink: 0;
+}
+
+.app-bar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.locale-btn {
+  min-width: 2.5rem;
+  font-weight: 600;
+}
+
+.app-bar :deep(.v-toolbar-title) {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  overflow: visible;
+}
+
+@media (max-width: 600px) {
+  .app-bar-logo {
+    height: 32px;
+  }
+
+  .app-bar-name {
+    font-size: 0.95rem;
+  }
+
+  .app-bar :deep(.v-btn--icon) {
+    width: 36px;
+    height: 36px;
+  }
 }
 </style>
-
