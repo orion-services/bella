@@ -10,9 +10,9 @@
         variant="text"
         size="small"
         :color="liked ? 'primary' : undefined"
-        :disabled="liked"
         :class="{ 'like-button--liked': liked }"
-        :aria-label="liked ? $t('chat.liked') : $t('chat.like')"
+        :aria-label="liked ? $t('chat.unlike') : $t('chat.like')"
+        :aria-pressed="liked ? 'true' : 'false'"
         @click="$emit('like')"
       >
         <v-icon aria-hidden="true">{{ liked ? 'mdi-thumb-up' : 'mdi-thumb-up-outline' }}</v-icon>

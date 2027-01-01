@@ -2,7 +2,13 @@
   <div class="chat-wrapper">
     <!-- Messages area -->
     <div class="messages-container" ref="chatContainer">
-      <div v-if="error" class="mb-4">
+      <div v-if="notFound" class="mb-4">
+        <v-alert type="warning">
+          <p class="mb-3">{{ $t('chat.notFound') }}</p>
+          <v-btn color="primary" to="/conversations">{{ $t('chat.backToConversations') }}</v-btn>
+        </v-alert>
+      </div>
+      <div v-else-if="error" class="mb-4">
         <v-alert type="error" dismissible @click:close="error = null">
           <div class="d-flex align-center">
             <span>{{ error }}</span>
@@ -24,7 +30,21 @@
         <v-progress-circular indeterminate color="primary" aria-hidden="true"></v-progress-circular>
         <div class="mt-2 text-body-2">{{ $t('chat.initializing') }}</div>
       </div>
-      <div v-else ref="messagesContent">
+      <div v-else-if="!notFound" ref="messagesContent">
+        <div v-if="messages.length === 0" class="chat-welcome">
+          <p>{{ $t('chat.welcome') }}</p>
+          <div class="chat-suggestions">
+            <v-btn
+              v-for="suggestion in suggestions"
+              :key="suggestion"
+              variant="tonal"
+              size="small"
+              @click="useSuggestion(suggestion)"
+            >
+              {{ suggestion }}
+            </v-btn>
+          </div>
+        </div>
         <div 
           v-for="(message, index) in messages" 
           :key="index" 
@@ -69,7 +89,7 @@
         dense
         hide-details
         @keyup.enter="sendMessage"
-        :disabled="isLoading || initializing || !conversationId"
+        :disabled="isLoading || initializing || !conversationId || notFound"
         class="input-field"
       ></v-text-field>
       <v-btn
@@ -77,7 +97,7 @@
         icon
         :aria-label="$t('chat.send')"
         @click="sendMessage"
-        :disabled="!prompt.trim() || isLoading || initializing || !conversationId"
+        :disabled="!prompt.trim() || isLoading || initializing || !conversationId || notFound"
         :loading="isLoading"
         class="send-button"
       >
@@ -103,6 +123,15 @@ export default {
       if (!this.isLoading) return false;
       const last = this.messages[this.messages.length - 1];
       return last && last.type === 'assistant' && !last.content;
+    },
+    suggestions() {
+      return [
+        this.$t('chat.suggestRecursion'),
+        this.$t('chat.suggestVue'),
+        this.$t('chat.suggestHours'),
+        this.$t('chat.suggestExam'),
+        this.$t('chat.suggestMeet')
+      ];
     }
   },
   data() {
@@ -113,7 +142,9 @@ export default {
       initializing: true,
       error: null,
       conversationId: null,
-      userId: null
+      conversationTitle: '',
+      userId: null,
+      notFound: false
     };
   },
   async mounted() {
@@ -182,21 +213,40 @@ export default {
     },
 
     async likeMessage(message) {
-      if (message.liked) {
-        return;
-      }
-
-      message.liked = true;
+      const nextLiked = !message.liked;
+      message.liked = nextLiked;
       if (message.sequence == null || !this.conversationId) {
         return;
       }
 
       try {
-        await apiService.markMessageLiked(this.conversationId, message.sequence);
+        await apiService.markMessageLiked(this.conversationId, message.sequence, nextLiked);
       } catch (error) {
         console.error('Error saving liked flag:', error);
-        message.liked = false;
+        message.liked = !nextLiked;
         this.error = this.$t('chat.likeError');
+      }
+    },
+
+    useSuggestion(text) {
+      this.prompt = text;
+      this.sendMessage();
+    },
+
+    defaultTitles() {
+      return ['New Conversation', 'Nova conversa', this.$t('conversations.new')];
+    },
+
+    async maybeRenameFromPrompt(prompt) {
+      if (!this.conversationId || !this.defaultTitles().includes(this.conversationTitle)) {
+        return;
+      }
+      const title = prompt.length > 60 ? `${prompt.slice(0, 57)}...` : prompt;
+      try {
+        await apiService.updateConversationTitle(this.conversationId, title);
+        this.conversationTitle = title;
+      } catch (error) {
+        console.error('Error renaming conversation from the first message:', error);
       }
     },
 
@@ -204,6 +254,7 @@ export default {
       try {
         this.initializing = true;
         this.error = null;
+        this.notFound = false;
         
         const user = authService.getUser();
         if (!user) {
@@ -238,7 +289,18 @@ export default {
         // Verify if conversationId is valid (not undefined, null or empty string)
         if (routeConversationId && routeConversationId !== 'undefined' && routeConversationId !== 'null') {
           this.conversationId = routeConversationId;
-          // Load message history
+          try {
+            const conversation = await apiService.getConversation(routeConversationId);
+            this.conversationTitle = conversation?.title || '';
+          } catch (error) {
+            if (error.response && (error.response.status === 404 || error.response.status === 403)) {
+              this.notFound = true;
+              this.conversationId = null;
+              this.initializing = false;
+              return;
+            }
+            throw error;
+          }
           await this.loadHistory();
         } else {
           // If no conversationId, create new conversation
@@ -249,6 +311,7 @@ export default {
             
             if (conversation && conversation.id) {
               this.conversationId = conversation.id;
+              this.conversationTitle = conversation.title || this.$t('conversations.new');
               // Usar replace para não adicionar ao histórico de navegação
               await this.$router.replace(`/chat/${this.conversationId}`);
             } else {
@@ -342,6 +405,7 @@ export default {
       const userMessage = this.prompt.trim();
       this.prompt = '';
       this.error = null;
+      await this.maybeRenameFromPrompt(userMessage);
       
       // Add user message
       const userMsgIndex = this.messages.length;
@@ -482,16 +546,44 @@ export default {
   margin-bottom: 1.5rem;
 }
 
+.messages-container,
+.input-container {
+  width: 100%;
+  max-width: 52rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .user-message {
   display: flex;
   justify-content: flex-end;
-  margin-left: auto;
+  width: 100%;
 }
 
 .assistant-message {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   width: 100%;
+}
+
+.chat-welcome {
+  max-width: 52rem;
+  margin: 1rem auto 2rem;
+}
+
+.chat-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.chat-suggestions .v-btn {
+  max-width: 100%;
+  min-height: 32px;
+  height: auto;
+  padding: 0.4rem 0.75rem;
+  white-space: normal;
 }
 
 .user-message-bubble {

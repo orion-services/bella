@@ -324,12 +324,14 @@ public class ConversationResource {
     @RolesAllowed("user")
     @Blocking
     public Response markMessageLiked(@PathParam("conversationId") String conversationId,
-            @PathParam("sequence") int sequence) {
+            @PathParam("sequence") int sequence,
+            @QueryParam("liked") Boolean liked) {
         User user = authenticatedUser();
-        Log.info("Marking message " + sequence + " as liked in conversation " + conversationId);
+        boolean nextLiked = liked == null || liked;
+        Log.info("Setting liked=" + nextLiked + " on message " + sequence + " in conversation " + conversationId);
         try {
             handleOwnership(() -> {
-                conversationUseCase.markAgentMessageLiked(conversationId, user.getOrionUserHash(), sequence);
+                conversationUseCase.setAgentMessageLiked(conversationId, user.getOrionUserHash(), sequence, nextLiked);
                 return null;
             });
         } catch (IllegalArgumentException e) {

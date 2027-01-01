@@ -1,11 +1,10 @@
 <template>
-  <v-container>
+  <v-container class="conversation-page">
     <v-row>
       <v-col cols="12">
         <v-card>
-          <v-card-title class="d-flex align-center">
-            <span>{{ $t('conversations.title') }}</span>
-            <v-spacer></v-spacer>
+          <v-card-title class="conversation-toolbar">
+            <h1 class="text-h5">{{ $t('conversations.title') }}</h1>
             <v-btn 
               type="button"
               color="primary" 
@@ -13,7 +12,7 @@
               :loading="creatingConversation"
               :disabled="creatingConversation"
             >
-              <v-icon left>mdi-plus</v-icon>
+              <v-icon start>mdi-plus</v-icon>
               {{ $t('conversations.new') }}
             </v-btn>
           </v-card-title>
@@ -26,7 +25,7 @@
               class="mb-4"
             ></v-text-field>
 
-            <v-list v-if="conversations.length > 0">
+            <v-list v-if="filteredConversations.length > 0">
               <ConversationItem
                 v-for="conversation in filteredConversations"
                 :key="conversation.id"
@@ -36,6 +35,10 @@
                 @renamed="loadConversations"
               />
             </v-list>
+
+            <v-alert v-else-if="!loading && conversations.length > 0" type="info">
+              {{ $t('conversations.noResults') }}
+            </v-alert>
 
             <v-alert v-else-if="!loading" type="info">
               {{ $t('conversations.empty') }}
@@ -195,4 +198,23 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.conversation-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.conversation-toolbar h1 {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.conversation-page {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+</style>
 

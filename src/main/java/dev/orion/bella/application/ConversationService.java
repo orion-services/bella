@@ -189,6 +189,21 @@ public class ConversationService implements ConversationUseCase {
         repository.save(chat);
     }
 
+    @Override
+    public void setAgentMessageLiked(String conversationId, String orionUserHash, int sequence, boolean liked) {
+        Chat chat = ownedConversation(conversationId, orionUserHash);
+        List<Message> messages = chat.getMessages();
+        if (sequence < 0 || sequence >= messages.size()) {
+            throw new NoSuchElementException("Mensagem não encontrada: " + sequence);
+        }
+        Message message = messages.get(sequence);
+        if (!(message instanceof AgentMessage agentMessage)) {
+            throw new IllegalArgumentException("Somente respostas do agente podem ser curtidas");
+        }
+        agentMessage.setLiked(liked);
+        repository.save(chat);
+    }
+
     /**
      * Stores the assistant reply after the stream finishes. Persistence runs on a
      * worker thread because Hibernate transactions cannot start on the reactive

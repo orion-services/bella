@@ -164,4 +164,21 @@ public interface ConversationUseCase {
      */
     void markAgentMessageLiked(String conversationId, String orionUserHash, int sequence);
 
+    /**
+     * Sets whether an agent reply is liked by the student.
+     *
+     * @param conversationId the conversation id
+     * @param orionUserHash  the Orion Users hash of the caller, for ownership validation
+     * @param sequence       zero-based position of the agent reply
+     * @param liked          {@code true} to like, {@code false} to remove the like
+     * @throws java.util.NoSuchElementException if the conversation or the sequence does not exist
+     * @throws SecurityException                if the conversation belongs to a different owner
+     * @throws IllegalArgumentException         if the sequence is not an agent reply
+     */
+    default void setAgentMessageLiked(String conversationId, String orionUserHash, int sequence, boolean liked) {
+        if (liked) {
+            markAgentMessageLiked(conversationId, orionUserHash, sequence);
+        }
+    }
+
 }

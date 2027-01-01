@@ -11,6 +11,8 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 - Show a not-found page for unknown addresses
 - Give each page its own browser title
 - Add a language switch in the header
+- Keep conversation actions usable on a narrow screen, show a missing-conversation message, and allow removing a like
+- Re-encode `+` in email confirmation links before they reach Orion Users
 
 ## 0.1.1
 

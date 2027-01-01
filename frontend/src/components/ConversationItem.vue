@@ -17,7 +17,7 @@
       @blur="submitRename"
     />
     <v-list-item-title v-else>{{ conversation.title }}</v-list-item-title>
-    <v-list-item-subtitle>
+    <v-list-item-subtitle class="conversation-dates">
       {{ $t('conversations.createdAt') }}: {{ formatDate(conversation.startedAt) }}
       <span v-if="conversation.lastActivity">
         | {{ $t('conversations.lastActivity') }}: {{ formatDate(conversation.lastActivity) }}
@@ -75,7 +75,7 @@ export default {
       if (!dateString) return '';
       const date = new Date(dateString);
       if (Number.isNaN(date.getTime())) return '';
-      return date.toLocaleDateString(dateLocale(this.$i18n.locale), {
+      return date.toLocaleString(dateLocale(this.$i18n.locale), {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -127,4 +127,15 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.conversation-dates {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+</style>
 

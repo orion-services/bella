@@ -5,6 +5,15 @@
 {$DOMAIN} {
 	# Orion Users (login/registration/2FA), same TLS cert/domain as the app itself.
 	# VITE_ORION_USERS_URL in prod must be https://{$DOMAIN}/orion-users (see docker-compose.yml).
+	# Confirmation links that contain "+" in the email arrive with a space
+	# unless the sender encoded it. Put the plus back before Orion Users sees it.
+	@validateEmail path /orion-users/users/validateEmail
+	handle @validateEmail {
+		uri query email {query.email.replace " " "+"}
+		uri strip_prefix /orion-users
+		reverse_proxy orion-users:8080
+	}
+
 	handle_path /orion-users/* {
 		reverse_proxy orion-users:8080
 	}

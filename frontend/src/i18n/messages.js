@@ -117,6 +117,7 @@ const en = {
     new: 'New Conversation',
     search: 'Search conversations',
     empty: "You don't have any conversations yet. Create a new conversation to get started!",
+    noResults: 'No conversations match this search.',
     loading: 'Loading conversations',
     close: 'Close',
     createdAt: 'Created at',
@@ -150,12 +151,23 @@ const en = {
     copyError: 'Could not copy the reply. Please try again.',
     like: 'Like reply',
     liked: 'Reply liked',
-    likeError: 'Could not save your like. Please try again.'
+    unlike: 'Remove like',
+    likeError: 'Could not save your like. Please try again.',
+    notFound: 'This conversation was not found.',
+    backToConversations: 'Back to conversations',
+    welcome: 'Hi, I am Bella. Ask about the courses, the program, or office hours.',
+    suggestRecursion: 'Explain what recursion is',
+    suggestVue: 'Why does my v-for not update the list?',
+    suggestHours: 'What is the workload of PW2?',
+    suggestExam: 'When is the next exam?',
+    suggestMeet: 'I want to book office hours with the professor'
   },
   settings: {
     title: 'Settings',
     twoFactorTitle: 'Two-Factor Authentication',
-    twoFactorSubtitle: 'Configure additional security for your account'
+    twoFactorSubtitle: 'Configure additional security for your account',
+    docsTitle: 'Documentation',
+    docsSubtitle: 'How to use Bella, office hours, and privacy'
   },
   twoFactor: {
     title: 'Two-Factor Authentication',
@@ -314,6 +326,7 @@ const pt = {
     new: 'Nova conversa',
     search: 'Buscar conversas',
     empty: 'Você ainda não tem conversas. Crie uma para começar.',
+    noResults: 'Nenhuma conversa corresponde a esta busca.',
     loading: 'Carregando conversas',
     close: 'Fechar',
     createdAt: 'Criada em',
@@ -347,12 +360,23 @@ const pt = {
     copyError: 'Não foi possível copiar a resposta. Tente de novo.',
     like: 'Curtir resposta',
     liked: 'Resposta curtida',
-    likeError: 'Não foi possível salvar a curtida. Tente de novo.'
+    unlike: 'Desfazer curtida',
+    likeError: 'Não foi possível salvar a curtida. Tente de novo.',
+    notFound: 'Esta conversa não foi encontrada.',
+    backToConversations: 'Voltar para as conversas',
+    welcome: 'Oi, eu sou a Bella. Pergunte sobre as disciplinas, o curso ou o atendimento.',
+    suggestRecursion: 'Explique o que é recursão',
+    suggestVue: 'Por que meu v-for não atualiza a lista?',
+    suggestHours: 'Qual a carga horária de PW2?',
+    suggestExam: 'Quando é a próxima prova?',
+    suggestMeet: 'Quero marcar um atendimento com o professor'
   },
   settings: {
     title: 'Configurações',
     twoFactorTitle: 'Autenticação em dois fatores',
-    twoFactorSubtitle: 'Configure uma proteção extra para a conta'
+    twoFactorSubtitle: 'Configure uma proteção extra para a conta',
+    docsTitle: 'Documentação',
+    docsSubtitle: 'Como usar a Bella, atendimento e privacidade'
   },
   twoFactor: {
     title: 'Autenticação em dois fatores',
