@@ -2,7 +2,12 @@
 
 This file covers the Bella server, the website, WhatsApp, and the documentation. The VS Code extension has its own log in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md). Both start at 0.1.0.
 
-## Unreleased
+## 0.1.3
+
+### Server
+
+- Build Orion Users from the 0.0.9 commit `0c0b396`
+- Publish the server, including the WhatsApp adapter, as 0.1.3
 
 ### Web
 
@@ -16,7 +21,6 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 - Improve keyboard access, contrast, headings, and chat announcements for WCAG 2.2 AA
 - Disable the public phone chat and unsigned WhatsApp webhook, sanitize assistant HTML, and add security headers
 - Publish the student documentation in Portuguese, with first steps, scheduling rules, privacy, and a docs 404 page
-- Build Orion Users from the 0.0.9 commit `0c0b396`
 - Finish two-factor sign-in with the challenge from the password step, renew the 15-minute session, and sign out on Orion Users
 - Send a password reset link instead of a new password, and ask for the current password before changing two-factor settings
 - Sign in to the VS Code extension in the browser with PKCE
