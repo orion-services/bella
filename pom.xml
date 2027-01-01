@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>dev.orion.bella</groupId>
     <artifactId>bella</artifactId>
-    <version>0.1.3</version>
+    <version>0.1.2</version>
     <packaging>quarkus</packaging>
 
     <licenses>

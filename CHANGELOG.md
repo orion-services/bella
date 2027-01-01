@@ -2,12 +2,12 @@
 
 This file covers the Bella server, the website, WhatsApp, and the documentation. The VS Code extension has its own log in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md). Both start at 0.1.0.
 
-## 0.1.3
+## 0.1.2
 
 ### Server
 
 - Build Orion Users from the 0.0.9 commit `0c0b396`
-- Publish the server, including the WhatsApp adapter, as 0.1.3
+- Publish the server, including the WhatsApp adapter, as 0.1.2
 
 ### Web
 

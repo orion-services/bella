@@ -250,6 +250,6 @@ Without GraalVM, build inside a container:
 ./mvnw package -Dnative -Dquarkus.native.container-build=true
 ```
 
-Run it with `./target/bella-0.1.3-runner`.
+Run it with `./target/bella-0.1.2-runner`.
 
 Production for students runs from the `Scaffolding` branch on an EC2 instance in São Paulo (`sa-east-1`) at [bella.orion-services.dev](https://bella.orion-services.dev). The `main` branch deploys to a second instance without a custom domain. See [docs/aws.md](docs/aws.md).
