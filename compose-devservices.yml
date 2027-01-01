@@ -24,7 +24,7 @@ services:
   orion-users:
     image: bella-orion-users:dev
     build:
-      context: https://github.com/orion-services/users.git#0c0b396f23febdbc978fa0fb674ad6a19469dbb1
+      context: https://github.com/orion-services/users.git#2b98241447ce3699909115ec70e53eae74ca0c15
     ports:
       - "${ORION_USERS_HOST_PORT:-8082}:8080"
     environment:

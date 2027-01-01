@@ -217,7 +217,7 @@ docker compose -p bella up -d --build
 ```
 
 Isso sobe toda a stack, incluindo o `orion-users` 0.0.9 (serviço de login/cadastro/2FA,
-construído a partir do commit `0c0b396` de `github.com/orion-services/users`,
+construído a partir do commit `2b98241` de `github.com/orion-services/users`,
 compartilhando o mesmo Postgres do `bella`). O Compose reconstrói `bella` e
 `orion-users` juntos: a API da Bella só aceita JWT com o claim `emailValid`.
 
