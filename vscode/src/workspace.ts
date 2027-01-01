@@ -1,17 +1,10 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { t } from './i18n';
+import { isGitIgnored, isSecretPath } from './secrets';
 
 const INCLUDE = '**/*.{js,ts,jsx,tsx,vue,html,css,scss,java,xml,properties,json,md,sql,yml,yaml,txt,tex}';
 const EXCLUDE = '**/{.git,node_modules,target,dist,build,coverage,.idea,.vscode}/**';
-const SECRET_NAMES = new Set([
-  '.env',
-  '.env.local',
-  'credentials.json',
-  'gcp-oauth.keys.json',
-  'keystore.jks',
-  'keystore.p12'
-]);
 const MAX_FILES = 80;
 const MAX_FILE_CHARS = 40_000;
 const MAX_TOTAL_CHARS = 120_000;
@@ -19,6 +12,7 @@ const MAX_TOTAL_CHARS = 120_000;
 export interface ProjectSnapshot {
   workspaceContext: string;
   activeFile?: string;
+  files: string[];
 }
 
 export async function collectProjectSnapshot(): Promise<ProjectSnapshot> {
@@ -29,7 +23,9 @@ export async function collectProjectSnapshot(): Promise<ProjectSnapshot> {
 
   const files = await vscode.workspace.findFiles(INCLUDE, EXCLUDE, MAX_FILES + 20);
   const unsaved = unsavedContents();
+  const gitignore = await readGitignore(folder);
   const parts: string[] = [];
+  const includedFiles: string[] = [];
   let total = 0;
   let included = 0;
   let truncated = files.length > MAX_FILES;
@@ -41,7 +37,7 @@ export async function collectProjectSnapshot(): Promise<ProjectSnapshot> {
       break;
     }
     const relative = relativePath(folder, uri);
-    if (isSecret(relative)) {
+    if (isSecretPath(relative) || isGitIgnored(relative, gitignore)) {
       continue;
     }
     const content = unsaved.get(uri.toString()) ?? await readFile(uri);
@@ -55,6 +51,7 @@ export async function collectProjectSnapshot(): Promise<ProjectSnapshot> {
       break;
     }
     parts.push(block);
+    includedFiles.push(relative);
     total += block.length;
     included += 1;
     if (clipped.truncated) {
@@ -73,8 +70,20 @@ export async function collectProjectSnapshot(): Promise<ProjectSnapshot> {
 
   return {
     workspaceContext,
-    activeFile: activeRelativePath(folder)
+    activeFile: activeRelativePath(folder),
+    files: includedFiles
   };
+}
+
+export async function confirmProjectSnapshot(snapshot: ProjectSnapshot): Promise<boolean> {
+  const preview = snapshot.files.slice(0, 12).join('\n');
+  const extra = snapshot.files.length > 12 ? `\n… +${snapshot.files.length - 12}` : '';
+  const choice = await vscode.window.showWarningMessage(
+    t('workspace.confirmSend', String(snapshot.files.length)),
+    { modal: true, detail: `${preview}${extra}` },
+    t('workspace.sendFiles')
+  );
+  return choice === t('workspace.sendFiles');
 }
 
 export function parseAsk(input: string): { prompt: string; attachProject: boolean } {
@@ -125,9 +134,14 @@ function activeRelativePath(folder: vscode.WorkspaceFolder): string | undefined 
   return relative.startsWith('..') ? undefined : relative;
 }
 
-function isSecret(relative: string): boolean {
-  const base = path.posix.basename(relative);
-  return SECRET_NAMES.has(base) || base.endsWith('.pem') || base.endsWith('.p12') || base.endsWith('.jks');
+async function readGitignore(folder: vscode.WorkspaceFolder): Promise<string> {
+  try {
+    const uri = vscode.Uri.joinPath(folder.uri, '.gitignore');
+    const bytes = await vscode.workspace.fs.readFile(uri);
+    return Buffer.from(bytes).toString('utf8');
+  } catch {
+    return '';
+  }
 }
 
 function clip(text: string, max: number): { text: string; truncated: boolean } {

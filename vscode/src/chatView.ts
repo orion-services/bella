@@ -1,3 +1,4 @@
+import * as crypto from 'crypto';
 import * as vscode from 'vscode';
 import { chatStrings, uiLocale } from './i18n';
 import { ChatAttachment } from './selection';
@@ -191,7 +192,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider {
     const script = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'media', 'chat.js'));
     const katexStyle = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'media', 'katex', 'katex.min.css'));
     const katexScript = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'media', 'katex', 'katex.min.js'));
-    const nonce = String(Date.now());
+    const nonce = crypto.randomBytes(16).toString('base64');
     const strings = chatStrings();
     return `<!DOCTYPE html>
 <html lang="${escapeHtml(uiLocale())}">

@@ -169,12 +169,14 @@
         "bella.apiUrl": {
           "type": "string",
           "default": "https://bella.orion-services.dev",
-          "description": "%config.apiUrl%"
+          "description": "%config.apiUrl%",
+          "scope": "application"
         },
         "bella.orionUsersUrl": {
           "type": "string",
           "default": "https://bella.orion-services.dev/orion-users",
-          "description": "%config.orionUsersUrl%"
+          "description": "%config.orionUsersUrl%",
+          "scope": "application"
         }
       }
     }
