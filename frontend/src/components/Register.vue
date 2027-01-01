@@ -1,5 +1,5 @@
 <template>
-  <v-container class="fill-height" fluid>
+  <v-container class="fill-height auth-page" fluid>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="8" md="6" lg="4">
         <v-card>
@@ -115,7 +115,7 @@
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn text to="/login">
+            <v-btn text to="/login" class="auth-switch">
               {{ $t('register.hasAccount') }}
             </v-btn>
           </v-card-actions>

@@ -1,5 +1,6 @@
 <template>
   <v-app>
+    <a class="skip-link" href="#main-content">{{ $t('app.skipToContent') }}</a>
     <v-app-bar color="primary" class="app-bar">
       <v-app-bar-title>
         <router-link to="/" class="app-bar-brand" :aria-label="$t('app.home')">
@@ -49,7 +50,7 @@
         <v-icon aria-hidden="true">mdi-logout</v-icon>
       </v-btn>
     </v-app-bar>
-    <v-main class="fill-height" style="height: calc(100vh - 64px); overflow: auto;">
+    <v-main id="main-content" class="fill-height" tabindex="-1" style="height: calc(100vh - 64px); overflow: auto;">
       <router-view style="height: 100%;"></router-view>
     </v-main>
   </v-app>

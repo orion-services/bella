@@ -1,5 +1,5 @@
 <template>
-  <v-container class="fill-height" fluid>
+  <v-container class="fill-height auth-page" fluid>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="8" md="6" lg="4">
         <v-card>
@@ -17,6 +17,7 @@
                 prepend-inner-icon="mdi-email"
                 type="email"
                 autocomplete="email"
+                aria-required="true"
                 :disabled="success"
                 @keydown.enter.prevent="recover"
               ></v-text-field>

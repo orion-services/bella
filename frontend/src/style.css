@@ -1,8 +1,74 @@
 /* Global Styles */
+html,
+body,
+#app,
+.v-application {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   padding: 0;
   font-family: 'Roboto', sans-serif;
+}
+
+.auth-page .v-card,
+.v-container .v-card {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.auth-switch {
+  max-width: 100%;
+  height: auto !important;
+  white-space: normal !important;
+}
+
+.auth-switch .v-btn__content {
+  white-space: normal;
+  text-align: center;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 2000;
+  background: #1a1208;
+  color: #fff;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+:focus-visible {
+  outline: 3px solid #1a1208;
+  outline-offset: 2px;
+}
+
+.v-app-bar .v-btn:focus-visible {
+  outline: 3px solid #1a1208;
+  outline-offset: 2px;
+  background: rgba(26, 18, 8, 0.18);
+}
+
+.v-theme--light .v-label,
+.v-theme--light .v-field-label,
+.v-theme--light .v-messages,
+.v-theme--light .text-medium-emphasis {
+  color: #4a4a4a !important;
+  opacity: 1 !important;
+}
+
+.v-theme--light .conversation-dates,
+.v-theme--light .v-list-item-subtitle {
+  color: #4a4a4a !important;
+  opacity: 1 !important;
 }
 
 .v-container.fill-height {
@@ -21,6 +87,32 @@ body {
   .v-col-lg-4 {
     padding-left: 8px;
     padding-right: 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .v-container,
+  .v-container--fluid {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    max-width: 100% !important;
+  }
+
+  .v-row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .v-col,
+  .v-col-12 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    max-width: 100%;
+  }
+
+  .v-card {
+    max-width: 100%;
+    width: 100%;
   }
 }
 

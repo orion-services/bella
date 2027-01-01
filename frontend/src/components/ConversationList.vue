@@ -25,7 +25,7 @@
               class="mb-4"
             ></v-text-field>
 
-            <v-list v-if="filteredConversations.length > 0">
+            <ul v-if="filteredConversations.length > 0" class="conversation-list">
               <ConversationItem
                 v-for="conversation in filteredConversations"
                 :key="conversation.id"
@@ -34,7 +34,7 @@
                 @select="handleSelect"
                 @renamed="loadConversations"
               />
-            </v-list>
+            </ul>
 
             <v-alert v-else-if="!loading && conversations.length > 0" type="info">
               {{ $t('conversations.noResults') }}
@@ -215,6 +215,12 @@ export default {
 .conversation-page {
   overflow-x: hidden;
   max-width: 100%;
+}
+
+.conversation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 </style>
 

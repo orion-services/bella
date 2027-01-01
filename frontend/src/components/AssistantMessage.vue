@@ -2,6 +2,7 @@
   <div class="assistant-message-block">
     <div
       class="assistant-message-content markdown-content"
+      :lang="replyLang"
       v-html="renderedHtml"
     ></div>
     <div v-if="showCopy" class="assistant-message-actions">
@@ -60,6 +61,13 @@ export default {
   computed: {
     renderedHtml() {
       return renderMarkdown(this.content);
+    },
+    replyLang() {
+      const text = this.content || '';
+      if (/[áàâãéêíóôõúç]|(\bnão\b|\bvocê\b|\bpara\b)/i.test(text)) {
+        return 'pt-BR';
+      }
+      return undefined;
     }
   },
   mounted() {

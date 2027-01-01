@@ -1,53 +1,59 @@
 <template>
-  <v-list-item @click="$emit('select', conversation.id)">
-    <v-text-field
-      v-if="editing"
-      ref="titleField"
-      v-model="newTitle"
-      density="compact"
-      variant="underlined"
-      hide-details
-      single-line
-      autofocus
-      :aria-label="$t('conversations.titleLabel')"
-      :disabled="renaming"
-      @click.stop
-      @keydown.enter.prevent="submitRename"
-      @keydown.esc.prevent="cancelRename"
-      @blur="submitRename"
-    />
-    <v-list-item-title v-else>{{ conversation.title }}</v-list-item-title>
-    <v-list-item-subtitle class="conversation-dates">
-      {{ $t('conversations.createdAt') }}: {{ formatDate(conversation.startedAt) }}
-      <span v-if="conversation.lastActivity">
-        | {{ $t('conversations.lastActivity') }}: {{ formatDate(conversation.lastActivity) }}
-      </span>
-    </v-list-item-subtitle>
-
-    <template #append>
-      <div @click.stop>
-        <v-btn
-          icon
-          variant="text"
-          :aria-label="editing ? $t('conversations.saveTitle') : $t('conversations.rename')"
-          :loading="renaming"
-          @mousedown.prevent
-          @click="editing ? submitRename() : openRename()"
-        >
-          <v-icon>{{ editing ? 'mdi-check' : 'mdi-pencil' }}</v-icon>
-        </v-btn>
-        <v-btn
-          icon
-          variant="text"
-          :aria-label="$t('conversations.delete')"
-          @click="confirmDelete"
-        >
-          <v-icon>mdi-delete</v-icon>
-        </v-btn>
-      </div>
-    </template>
-  </v-list-item>
-  <v-divider></v-divider>
+  <li class="conversation-item">
+    <div class="conversation-main">
+      <v-text-field
+        v-if="editing"
+        ref="titleField"
+        v-model="newTitle"
+        density="compact"
+        variant="underlined"
+        hide-details
+        single-line
+        autofocus
+        :aria-label="$t('conversations.titleLabel')"
+        :disabled="renaming"
+        @click.stop
+        @keydown.enter.prevent="submitRename"
+        @keydown.esc.prevent="cancelRename"
+        @blur="submitRename"
+      />
+      <button
+        v-else
+        type="button"
+        class="conversation-open"
+        @click="$emit('select', conversation.id)"
+      >
+        <span class="conversation-title">{{ conversation.title }}</span>
+        <span class="conversation-dates">
+          {{ $t('conversations.createdAt') }}: {{ formatDate(conversation.startedAt) }}
+          <span v-if="conversation.lastActivity">
+            | {{ $t('conversations.lastActivity') }}: {{ formatDate(conversation.lastActivity) }}
+          </span>
+        </span>
+      </button>
+    </div>
+    <div class="conversation-actions">
+      <v-btn
+        ref="renameButton"
+        icon
+        variant="text"
+        :aria-label="editing ? $t('conversations.saveTitle') : $t('conversations.rename')"
+        :loading="renaming"
+        @mousedown.prevent
+        @click="editing ? submitRename() : openRename()"
+      >
+        <v-icon aria-hidden="true">{{ editing ? 'mdi-check' : 'mdi-pencil' }}</v-icon>
+      </v-btn>
+      <v-btn
+        icon
+        variant="text"
+        :aria-label="$t('conversations.delete')"
+        @click="confirmDelete"
+      >
+        <v-icon aria-hidden="true">mdi-delete</v-icon>
+      </v-btn>
+    </div>
+  </li>
 </template>
 
 <script>
@@ -95,6 +101,9 @@ export default {
     cancelRename() {
       this.editing = false;
       this.newTitle = this.conversation.title || '';
+      this.$nextTick(() => {
+        this.$refs.renameButton?.$el?.focus?.();
+      });
     },
 
     async submitRename() {
@@ -129,13 +138,44 @@ export default {
 </script>
 
 <style scoped>
+.conversation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+}
+
+.conversation-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.conversation-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.conversation-title {
+  font-weight: 500;
+}
+
 .conversation-dates {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
   white-space: normal;
-  overflow: visible;
-  text-overflow: unset;
-  display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: unset;
+}
+
+.conversation-actions {
+  display: flex;
+  flex-shrink: 0;
 }
 </style>
-

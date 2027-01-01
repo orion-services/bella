@@ -43,7 +43,12 @@ const vuetify = createVuetify({
   theme: {
     defaultTheme: initialTheme(),
     themes: {
-      light: { colors: brandColors },
+      light: {
+        colors: brandColors,
+        variables: {
+          'medium-emphasis-opacity': 0.78
+        }
+      },
       dark: {
         colors: {
           ...brandColors,
@@ -108,10 +113,19 @@ app.use(router);
 app.use(i18n);
 app.use(vuetify);
 
+let firstNavigation = true;
 router.afterEach((to) => {
   const key = to.meta.titleKey;
   const page = key ? i18n.global.t(key) : '';
   document.title = page ? `${page} · Bella` : 'Bella';
+  if (firstNavigation) {
+    firstNavigation = false;
+    return;
+  }
+  const main = document.getElementById('main-content');
+  if (main && typeof main.focus === 'function') {
+    main.focus();
+  }
 });
 
 app.mount('#app');

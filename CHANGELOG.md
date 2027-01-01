@@ -13,6 +13,7 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 - Add a language switch in the header
 - Keep conversation actions usable on a narrow screen, show a missing-conversation message, and allow removing a like
 - Re-encode `+` in email confirmation links before they reach Orion Users
+- Improve keyboard access, contrast, headings, and chat announcements for WCAG 2.2 AA
 
 ## 0.1.1
 

@@ -1,5 +1,5 @@
 <template>
-  <v-container class="fill-height" fluid>
+  <v-container class="fill-height auth-page" fluid>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="8" md="6" lg="4">
         <v-card>
@@ -27,6 +27,7 @@
                 :type="showPassword ? 'text' : 'password'"
                 hide-details="auto"
                 autocomplete="current-password"
+                aria-describedby="login-password-hint"
                 @keydown.enter.prevent="login"
               >
                 <template #append-inner>
@@ -48,7 +49,7 @@
                 </v-btn>
               </div>
 
-              <div class="text-caption text-medium-emphasis px-1 mt-2">
+              <div id="login-password-hint" class="text-caption text-medium-emphasis px-1 mt-2">
                 {{ $t('auth.passwordHintLogin') }}
               </div>
 
@@ -102,7 +103,7 @@
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn text to="/register">
+            <v-btn text to="/register" class="auth-switch">
               {{ $t('auth.noAccount') }}
             </v-btn>
           </v-card-actions>

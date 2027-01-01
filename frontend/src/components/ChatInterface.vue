@@ -30,7 +30,15 @@
         <v-progress-circular indeterminate color="primary" aria-hidden="true"></v-progress-circular>
         <div class="mt-2 text-body-2">{{ $t('chat.initializing') }}</div>
       </div>
-      <div v-else-if="!notFound" ref="messagesContent">
+      <div
+        v-else-if="!notFound"
+        ref="messagesContent"
+        role="log"
+        :aria-label="$t('chat.logLabel')"
+        aria-live="polite"
+        aria-relevant="additions text"
+        :aria-busy="isLoading ? 'true' : 'false'"
+      >
         <div v-if="messages.length === 0" class="chat-welcome">
           <p>{{ $t('chat.welcome') }}</p>
           <div class="chat-suggestions">
@@ -83,6 +91,7 @@
     <!-- Message input - Always visible at the bottom -->
     <div class="input-container">
       <v-text-field
+        ref="messageField"
         v-model="prompt"
         :label="$t('chat.messageLabel')"
         outlined
@@ -474,6 +483,9 @@ export default {
           },
           () => {
             this.isLoading = false;
+            this.$nextTick(() => {
+              this.$refs.messageField?.focus?.();
+            });
             // Remove isNew flag from assistant message after animation
             if (this.messages[botMessageIndex]) {
               this.$nextTick(() => {

@@ -1,5 +1,6 @@
 const en = {
   app: {
+    skipToContent: 'Skip to main content',
     home: 'Bella home',
     language: 'Switch language',
     useLightTheme: 'Use light theme',
@@ -155,6 +156,7 @@ const en = {
     likeError: 'Could not save your like. Please try again.',
     notFound: 'This conversation was not found.',
     backToConversations: 'Back to conversations',
+    logLabel: 'Conversation messages',
     welcome: 'Hi, I am Bella. Ask about the courses, the program, or office hours.',
     suggestRecursion: 'Explain what recursion is',
     suggestVue: 'Why does my v-for not update the list?',
@@ -209,6 +211,7 @@ const en = {
 
 const pt = {
   app: {
+    skipToContent: 'Ir para o conteúdo principal',
     home: 'Início da Bella',
     language: 'Trocar idioma',
     useLightTheme: 'Usar tema claro',
@@ -364,6 +367,7 @@ const pt = {
     likeError: 'Não foi possível salvar a curtida. Tente de novo.',
     notFound: 'Esta conversa não foi encontrada.',
     backToConversations: 'Voltar para as conversas',
+    logLabel: 'Mensagens da conversa',
     welcome: 'Oi, eu sou a Bella. Pergunte sobre as disciplinas, o curso ou o atendimento.',
     suggestRecursion: 'Explique o que é recursão',
     suggestVue: 'Por que meu v-for não atualiza a lista?',
