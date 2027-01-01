@@ -199,8 +199,8 @@ export const orionUsersService = {
     return response.status;
   },
 
-  // Atualizar configurações 2FA. A senha atual confirma a alteração.
-  async update2FASettings(email, require2FAForBasicLogin, require2FAForSocialLogin, token, password) {
+  // Atualizar configurações 2FA. A senha atual ou um código TOTP confirma a alteração.
+  async update2FASettings(email, require2FAForBasicLogin, require2FAForSocialLogin, token, password, totpCode) {
     const formData = new URLSearchParams();
     formData.append('email', email);
     if (require2FAForBasicLogin !== undefined) {
@@ -211,6 +211,9 @@ export const orionUsersService = {
     }
     if (password) {
       formData.append('password', password);
+    }
+    if (totpCode) {
+      formData.append('totpCode', totpCode);
     }
 
     const response = await orionUsersApi.post('/users/2fa/settings', formData, {

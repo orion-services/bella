@@ -53,7 +53,9 @@ public class SpaFallbackResource {
             if (in == null) {
                 return Response.status(Response.Status.NOT_FOUND).build();
             }
-            return Response.ok(in.readAllBytes()).build();
+            return Response.ok(in.readAllBytes())
+                    .header("Cache-Control", "no-cache")
+                    .build();
         } catch (IOException e) {
             Log.error("Failed to read META-INF/resources/index.html for SPA fallback", e);
             return Response.serverError().build();

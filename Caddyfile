@@ -39,6 +39,13 @@
 
 	encode gzip
 
+	# O HTML da SPA mantém o mesmo endereço depois do deploy. Sem revalidação o
+	# navegador continua com o frontend antigo, que não envia a senha do 2FA.
+	@hashedAssets path /assets/*
+	header @hashedAssets Cache-Control "public, max-age=31536000, immutable"
+	@spaHtml not path /assets/*
+	header @spaHtml Cache-Control "no-cache"
+
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"

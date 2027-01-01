@@ -102,13 +102,14 @@
                   :label="$t('twoFactor.requireSocial')"
                 ></v-checkbox>
 
+                <p class="mb-2">{{ $t('twoFactor.confirmHint') }}</p>
+
                 <v-text-field
                   v-model="settingsPassword"
                   :label="$t('twoFactor.confirmPassword')"
-                  required
                   prepend-inner-icon="mdi-lock"
                   :type="showSettingsPassword ? 'text' : 'password'"
-                  :rules="passwordRules"
+                  :rules="settingsPasswordRules"
                   autocomplete="current-password"
                 >
                   <template #append-inner>
@@ -124,8 +125,18 @@
                   </template>
                 </v-text-field>
 
+                <v-text-field
+                  v-model="settingsTotp"
+                  :label="$t('twoFactor.confirmTotp')"
+                  prepend-inner-icon="mdi-shield-lock"
+                  maxlength="6"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  :rules="settingsTotpRules"
+                ></v-text-field>
+
                 <v-btn
-                  :disabled="!settingsFormValid || loadingSettings"
+                  :disabled="!canSaveSettings || loadingSettings"
                   :loading="loadingSettings"
                   color="primary"
                   @click="updateSettings"
@@ -144,18 +155,27 @@
 <script>
 import { orionUsersService, extractOrionErrorMessage } from '../services/orionUsers';
 import { authService } from '../services/auth';
+import { ensureFreshToken } from '../services/session';
+import {
+  canConfirmTwoFactorSettings,
+  twoFactorSettingsFromUser,
+  withoutTwoFactorSecrets
+} from '../services/twoFactor';
+
+const CONFIRM_REQUIRED_MESSAGE = 'Current password or TOTP code required';
 
 export default {
   name: 'TwoFactorSettings',
   data() {
     return {
-      twoFAEnabled: false, // TODO: Check actual 2FA status
+      twoFAEnabled: false,
       qrFormValid: false,
       validateFormValid: false,
       settingsFormValid: false,
       qrEmail: '',
       qrPassword: '',
       settingsPassword: '',
+      settingsTotp: '',
       showPassword: false,
       showSettingsPassword: false,
       qrCodeUrl: null,
@@ -170,10 +190,7 @@ export default {
     };
   },
   mounted() {
-    const user = authService.getUser();
-    if (user?.email) {
-      this.qrEmail = user.email;
-    }
+    this.loadAccountSettings();
   },
   computed: {
     emailRules() {
@@ -192,9 +209,54 @@ export default {
         v => !!v || this.$t('validation.codeRequired'),
         v => (v && v.length === 6) || this.$t('validation.codeLength')
       ];
+    },
+    settingsPasswordRules() {
+      return [
+        v => canConfirmTwoFactorSettings(v, this.settingsTotp) || this.$t('twoFactor.confirmRequired')
+      ];
+    },
+    settingsTotpRules() {
+      return [
+        v => !v || v.length === 6 || this.$t('validation.codeLength'),
+        v => canConfirmTwoFactorSettings(this.settingsPassword, v) || this.$t('twoFactor.confirmRequired')
+      ];
+    },
+    canSaveSettings() {
+      return canConfirmTwoFactorSettings(this.settingsPassword, this.settingsTotp);
     }
   },
   methods: {
+    loadAccountSettings() {
+      const user = authService.getUser();
+      if (user?.email) {
+        this.qrEmail = user.email;
+      }
+      const settings = twoFactorSettingsFromUser(user);
+      this.twoFAEnabled = settings.enabled;
+      this.require2FAForBasicLogin = settings.require2FAForBasicLogin;
+      this.require2FAForSocialLogin = settings.require2FAForSocialLogin;
+    },
+
+    rememberAccount(user) {
+      if (!user) {
+        return;
+      }
+      const current = authService.getUser() || {};
+      authService.setUser({
+        ...current,
+        ...withoutTwoFactorSecrets(user),
+        id: current.id || user.hash || user.email
+      });
+    },
+
+    settingsErrorMessage(error) {
+      const message = extractOrionErrorMessage(error);
+      if (message === CONFIRM_REQUIRED_MESSAGE) {
+        return this.$t('twoFactor.confirmRequired');
+      }
+      return message || this.$t('twoFactor.settingsError');
+    },
+
     async generateQRCode() {
       const { valid } = await this.$refs.qrForm.validate();
       if (!valid) {
@@ -236,7 +298,7 @@ export default {
 
         if (response.authentication && response.authentication.token) {
           authService.saveAuthentication(response.authentication);
-          // 2FA enabled successfully
+          this.rememberAccount(response.authentication.user);
           this.twoFAEnabled = true;
           this.message = this.$t('twoFactor.enabledSuccess');
           this.messageType = 'success';
@@ -256,8 +318,9 @@ export default {
     },
 
     async updateSettings() {
-      const { valid } = await this.$refs.settingsForm.validate();
-      if (!valid) {
+      if (!this.canSaveSettings) {
+        this.message = this.$t('twoFactor.confirmRequired');
+        this.messageType = 'error';
         return;
       }
 
@@ -265,24 +328,34 @@ export default {
       this.message = null;
 
       try {
-        const token = authService.getToken();
+        const token = await ensureFreshToken();
         const user = authService.getUser();
         const email = user?.email || this.qrEmail;
+        if (!token || !email) {
+          this.message = this.$t('twoFactor.settingsError');
+          this.messageType = 'error';
+          return;
+        }
 
-        await orionUsersService.update2FASettings(
+        const updated = await orionUsersService.update2FASettings(
           email,
           this.require2FAForBasicLogin,
           this.require2FAForSocialLogin,
           token,
-          this.settingsPassword
+          this.settingsPassword,
+          this.settingsTotp
         );
 
+        this.rememberAccount(updated);
         this.settingsPassword = '';
+        this.settingsTotp = '';
         this.message = this.$t('twoFactor.settingsSaved');
         this.messageType = 'success';
+        await this.$nextTick();
+        this.$refs.settingsForm?.resetValidation();
       } catch (error) {
         console.error('Error updating settings:', error);
-        this.message = extractOrionErrorMessage(error) || this.$t('twoFactor.settingsError');
+        this.message = this.settingsErrorMessage(error);
         this.messageType = 'error';
       } finally {
         this.loadingSettings = false;
@@ -291,4 +364,3 @@ export default {
   }
 };
 </script>
-

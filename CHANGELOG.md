@@ -26,6 +26,7 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 - Render the documentation diagrams under the site security headers
 - Finish two-factor sign-in with the challenge from the password step, renew the 15-minute session, and sign out on Orion Users
 - Send a password reset link instead of a new password, and ask for the current password before changing two-factor settings
+- Load the saved two-factor status, send the current password or an authenticator code when saving those settings, and revalidate the website HTML after a deploy
 - Sign in to the VS Code extension in the browser with PKCE
 
 ## 0.1.1

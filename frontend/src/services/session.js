@@ -1,3 +1,5 @@
+import { withoutTwoFactorSecrets } from './twoFactor.js';
+
 const TOKEN_KEY = 'jwt_token';
 const REFRESH_KEY = 'refresh_token';
 const USER_KEY = 'user_data';
@@ -37,7 +39,7 @@ export function readStoredUser() {
 
 export function saveUser(user) {
   if (user) {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    localStorage.setItem(USER_KEY, JSON.stringify(withoutTwoFactorSecrets(user)));
   }
 }
 
@@ -64,7 +66,10 @@ export function saveAuthentication(authentication) {
     localStorage.removeItem(EXPIRES_KEY);
   }
   const user = authentication.user
-    ? { ...authentication.user, id: authentication.user.hash || authentication.user.email }
+    ? {
+        ...withoutTwoFactorSecrets(authentication.user),
+        id: authentication.user.hash || authentication.user.email
+      }
     : null;
   if (user) {
     saveUser(user);
