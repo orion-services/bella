@@ -121,9 +121,9 @@ services:
 
   orion-users:
     build:
-      # Orion Users 0.0.9 (commit 2b98241). Pin the SHA so a later push to
+      # Orion Users 0.0.9 (commit fb50408). Pin the SHA so a later push to
       # users/main cannot change login during the semester.
-      context: https://github.com/orion-services/users.git#2b98241447ce3699909115ec70e53eae74ca0c15
+      context: https://github.com/orion-services/users.git#fb5040861e4c40e1b4eb72e0a06389146926d865
     restart: unless-stopped
     ports:
       # Direct host access — convenient for local dev (VITE_ORION_USERS_URL=

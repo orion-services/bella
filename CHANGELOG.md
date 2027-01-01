@@ -6,7 +6,7 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 
 ### Server
 
-- Build Orion Users from the 0.0.9 commit `2b98241`, which keeps the VS Code login form under `/orion-users`
+- Build Orion Users from the 0.0.9 commit `fb50408`, which keeps the VS Code login form under `/orion-users` and updates the confirmation and login pages
 - Publish the server, including the WhatsApp adapter, as 0.1.2
 
 ### Web
