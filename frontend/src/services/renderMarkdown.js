@@ -1,6 +1,7 @@
 import { marked } from 'marked';
 import hljs from 'highlight.js';
 import katex from 'katex';
+import DOMPurify from 'isomorphic-dompurify';
 
 const baseRenderer = new marked.Renderer();
 
@@ -49,7 +50,7 @@ export function renderMarkdown(text) {
     const code = shieldCode(normalized);
     const math = extractMath(code.text);
     const markdown = restoreCode(math.text, code.blocks);
-    return injectMath(marked.parse(markdown), math.blocks);
+    return sanitize(injectMath(marked.parse(markdown), math.blocks));
   } catch (error) {
     console.error('Error rendering markdown:', error);
     return escapeHtml(text);
@@ -118,6 +119,14 @@ function injectMath(html, blocks) {
       const raw = block.display ? `$$${block.formula}$$` : `$${block.formula}$`;
       return escapeHtml(raw);
     }
+  });
+}
+
+function sanitize(html) {
+  return DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true, mathMl: true, svg: true },
+    ADD_ATTR: ['target', 'rel'],
+    ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i
   });
 }
 

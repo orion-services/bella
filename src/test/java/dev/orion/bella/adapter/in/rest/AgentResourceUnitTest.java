@@ -1,10 +1,10 @@
 package dev.orion.bella.adapter.in.rest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-import java.util.List;
+import jakarta.ws.rs.WebApplicationException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,9 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import dev.orion.bella.domain.model.ReplyStream;
 import dev.orion.bella.domain.port.in.ChatUseCase;
-import io.smallrye.mutiny.Multi;
 
 /**
  * Plain unit tests for {@link BellaResource}, without booting Quarkus.
@@ -48,14 +46,13 @@ class AgentResourceUnitTest {
      * streams back its response unchanged.
      */
     @Test
-    void chat_delegatesToChatUseCaseWithSubmittedParameters() {
-        when(chatUseCase.chat("5511999999999", "oi")).thenReturn(ReplyStream.of("re", "sposta"));
+    void chat_isDisabled() {
+        WebApplicationException error = org.junit.jupiter.api.Assertions.assertThrows(
+                WebApplicationException.class,
+                () -> agentResource.chat("5511999999999", "oi"));
 
-        List<String> chunks = agentResource.chat("5511999999999", "oi")
-                .collect().asList().await().indefinitely();
-
-        assertEquals(List.of("re", "sposta"), chunks);
-        verify(chatUseCase).chat("5511999999999", "oi");
+        assertEquals(404, error.getResponse().getStatus());
+        verify(chatUseCase, never()).chat("5511999999999", "oi");
     }
 
 }

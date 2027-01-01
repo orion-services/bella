@@ -12,6 +12,14 @@ test('keeps bold and lists as markdown', () => {
   assert.match(html, /<li>dois<\/li>/);
 });
 
+test('strips script and javascript links', () => {
+  const html = renderMarkdown('<script>alert(1)</script>\n\n[bad](javascript:alert(1))\n\n[ok](https://example.com)');
+
+  assert.doesNotMatch(html, /<script/i);
+  assert.doesNotMatch(html, /javascript:/i);
+  assert.match(html, /https:\/\/example.com/);
+});
+
 test('opens links in a new tab', () => {
   const html = renderMarkdown('[site](https://cpw2.rpmhub.dev)');
 

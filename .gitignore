@@ -49,6 +49,7 @@ gcp-oauth.keys.json
 /.quarkus/cli/plugins/
 # TLS Certificates
 .certs/
+src/main/resources/keystore.jks
 
 # Jekyll documentation site
 docs/_site/

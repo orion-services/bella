@@ -69,6 +69,10 @@ public class WhatsAppWebhookResource {
     @ConfigProperty(name = "whatsapp.app-secret")
     Optional<String> appSecret;
 
+    /** When false, the webhook answers 404 and does not process messages. */
+    @ConfigProperty(name = "whatsapp.enabled", defaultValue = "false")
+    boolean whatsappEnabled;
+
     /**
      * Constructs the resource with all required ports.
      *
@@ -95,6 +99,9 @@ public class WhatsAppWebhookResource {
             @QueryParam("hub.mode") String mode,
             @QueryParam("hub.verify_token") String token,
             @QueryParam("hub.challenge") String challenge) {
+        if (!whatsappEnabled || verifyToken == null || verifyToken.isBlank()) {
+            return Response.status(404).build();
+        }
         if ("subscribe".equals(mode) && verifyToken.equals(token) && challenge != null) {
             return Response.ok(challenge).build();
         }
@@ -112,6 +119,9 @@ public class WhatsAppWebhookResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response receiveWebhook(String rawBody, @HeaderParam("X-Hub-Signature-256") String signature) {
+        if (!whatsappEnabled) {
+            return Response.status(404).build();
+        }
         if (!isValidSignature(rawBody, signature)) {
             Log.warn("Invalid signature on WhatsApp webhook");
             return Response.status(403).build();
@@ -201,8 +211,8 @@ public class WhatsAppWebhookResource {
     private boolean isValidSignature(String rawBody, String signature) {
         String secret = appSecret.orElse("");
         if (secret.isBlank()) {
-            Log.warn("whatsapp.app-secret not configured - webhook signature validation disabled");
-            return true;
+            Log.warn("whatsapp.app-secret not configured - webhook rejected");
+            return false;
         }
         if (signature == null || !signature.startsWith("sha256=")) {
             return false;

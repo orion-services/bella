@@ -260,7 +260,7 @@ public class ConversationResource {
         try {
             user = authenticatedUser();
         } catch (WebApplicationException e) {
-            return Multi.createFrom().item("Token de autenticação não encontrado");
+            throw e;
         }
         MessageSource source = chatbotSource(request.source);
         Log.info("Chatbot POST - Conversation: " + request.conversationId);
@@ -275,8 +275,7 @@ public class ConversationResource {
                         return Multi.createFrom().item(msg);
                     });
         } catch (SecurityException | NoSuchElementException e) {
-            String msg = e instanceof SecurityException ? "Acesso negado à conversa" : "Conversa não encontrada";
-            return Multi.createFrom().item(msg);
+            throw new WebApplicationException("Conversa não encontrada", Response.Status.NOT_FOUND);
         }
     }
 
@@ -351,10 +350,8 @@ public class ConversationResource {
     private <T> T handleOwnership(java.util.function.Supplier<T> operation) {
         try {
             return operation.get();
-        } catch (NoSuchElementException e) {
-            throw new WebApplicationException(e.getMessage(), Response.Status.NOT_FOUND);
-        } catch (SecurityException e) {
-            throw new WebApplicationException(e.getMessage(), Response.Status.FORBIDDEN);
+        } catch (NoSuchElementException | SecurityException e) {
+            throw new WebApplicationException("Conversa não encontrada", Response.Status.NOT_FOUND);
         }
     }
 

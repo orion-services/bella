@@ -76,7 +76,9 @@ public class BellaResource {
                     "Informe um telefone válido para o Brasil, com DDD.",
                     Response.Status.BAD_REQUEST);
         }
-        return MutinyReplyStreams.toMulti(chatUseCase.chat(normalizedPhoneNumber, message));
+        throw new WebApplicationException(
+                "Este endpoint de chat por telefone está desativado.",
+                Response.Status.NOT_FOUND);
     }
 
 }
