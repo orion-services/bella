@@ -4,7 +4,7 @@
       <v-col cols="12" sm="8" md="6" lg="4">
         <v-card>
           <v-card-title class="text-h5 text-center pa-4">
-            {{ $t('recover.title') }}
+            <h1 class="text-h5">{{ $t('recover.title') }}</h1>
           </v-card-title>
           <v-card-text>
             <p class="mb-4">{{ $t('recover.intro') }}</p>
@@ -16,6 +16,7 @@
                 required
                 prepend-inner-icon="mdi-email"
                 type="email"
+                autocomplete="email"
                 :disabled="success"
                 @keydown.enter.prevent="recover"
               ></v-text-field>
@@ -78,7 +79,8 @@ export default {
       if (this.loading || this.success) {
         return;
       }
-      if (!this.$refs.form.validate()) {
+      const { valid } = await this.$refs.form.validate();
+      if (!valid) {
         return;
       }
 
@@ -90,7 +92,12 @@ export default {
         this.success = true;
       } catch (error) {
         console.error('Error recovering password:', error);
-        this.error = extractOrionErrorMessage(error) || this.$t('recover.error');
+        // Always show the same success copy so the form does not reveal whether the email exists.
+        if (error.response && error.response.status >= 400 && error.response.status < 500) {
+          this.success = true;
+        } else {
+          this.error = extractOrionErrorMessage(error) || this.$t('recover.error');
+        }
       } finally {
         this.loading = false;
       }

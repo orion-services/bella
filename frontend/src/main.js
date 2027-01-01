@@ -61,6 +61,14 @@ const pinia = createPinia();
 // Guard de autenticação
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
+
+  if (to.name === 'Landing') {
+    const token = localStorage.getItem('jwt_token');
+    if (token || authStore.isAuthenticated) {
+      next('/conversations');
+      return;
+    }
+  }
   
   // Verificar se a rota requer autenticação
   if (to.meta.requiresAuth) {
@@ -99,6 +107,12 @@ app.use(pinia);
 app.use(router);
 app.use(i18n);
 app.use(vuetify);
+
+router.afterEach((to) => {
+  const key = to.meta.titleKey;
+  const page = key ? i18n.global.t(key) : '';
+  document.title = page ? `${page} · Bella` : 'Bella';
+});
 
 app.mount('#app');
 

@@ -2,6 +2,16 @@
 
 This file covers the Bella server, the website, WhatsApp, and the documentation. The VS Code extension has its own log in [`vscode/CHANGELOG.md`](vscode/CHANGELOG.md). Both start at 0.1.0.
 
+## Unreleased
+
+### Web
+
+- Show a landing page at `/` with what Bella is and links to sign in, register, and the documentation
+- Use the same password rules on sign-in and registration
+- Show a not-found page for unknown addresses
+- Give each page its own browser title
+- Add a language switch in the header
+
 ## 0.1.1
 
 ### Server

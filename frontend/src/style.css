@@ -5,6 +5,25 @@ body {
   font-family: 'Roboto', sans-serif;
 }
 
+.v-container.fill-height {
+  overflow-y: auto;
+}
+
+.v-btn--disabled.bg-primary,
+.v-btn--disabled.text-primary {
+  opacity: 1 !important;
+  color: rgba(26, 18, 8, 0.72) !important;
+}
+
+@media (max-width: 600px) {
+  .v-col-sm-8,
+  .v-col-md-6,
+  .v-col-lg-4 {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
 .markdown-content h1,
 .markdown-content h2,
 .markdown-content h3,

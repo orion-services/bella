@@ -4,7 +4,7 @@
       <v-col cols="12" sm="8" md="6" lg="4">
         <v-card>
           <v-card-title class="text-h5 text-center pa-4">
-            {{ $t('register.title') }}
+            <h1 class="text-h5">{{ $t('register.title') }}</h1>
           </v-card-title>
           <v-card-text>
             <v-form ref="form" v-model="valid" lazy-validation @submit.prevent="register">
@@ -14,6 +14,7 @@
                 :label="$t('register.name')"
                 required
                 prepend-inner-icon="mdi-account"
+                autocomplete="name"
               ></v-text-field>
 
               <v-text-field
@@ -23,6 +24,7 @@
                 required
                 prepend-inner-icon="mdi-email"
                 type="email"
+                autocomplete="email"
               ></v-text-field>
 
               <v-text-field
@@ -34,6 +36,8 @@
                 :type="showPassword ? 'text' : 'password'"
                 :hint="$t('register.passwordHint')"
                 persistent-hint
+                autocomplete="new-password"
+                class="mb-4"
               >
                 <template #append-inner>
                   <v-btn
@@ -54,17 +58,31 @@
                 :label="$t('register.confirmPassword')"
                 required
                 prepend-inner-icon="mdi-lock-check"
-                :type="showPassword ? 'text' : 'password'"
+                :type="showConfirmPassword ? 'text' : 'password'"
+                autocomplete="new-password"
                 @keydown.enter.prevent="register"
-              ></v-text-field>
+              >
+                <template #append-inner>
+                  <v-btn
+                    icon
+                    variant="text"
+                    size="small"
+                    :aria-label="showConfirmPassword ? $t('auth.hidePassword') : $t('auth.showPassword')"
+                    @click="showConfirmPassword = !showConfirmPassword"
+                  >
+                    <v-icon aria-hidden="true">{{ showConfirmPassword ? 'mdi-eye' : 'mdi-eye-off' }}</v-icon>
+                  </v-btn>
+                </template>
+              </v-text-field>
 
               <v-alert v-if="error" type="error" class="mt-4">
                 {{ error }}
               </v-alert>
 
+              <p v-if="!valid" class="text-caption mt-2 mb-0">{{ $t('register.submitHint') }}</p>
               <v-btn
                 type="submit"
-                :disabled="!valid || loading"
+                :disabled="loading"
                 :loading="loading"
                 color="primary"
                 block
@@ -109,6 +127,7 @@
 
 <script>
 import { orionUsersService, extractOrionErrorMessage, pendingRegistration } from '../services/orionUsers';
+import { passwordRules as sharedPasswordRules } from '../services/passwordPolicy';
 import { authService } from '../services/auth';
 import { useAuthStore } from '../stores/auth';
 
@@ -124,6 +143,7 @@ export default {
       password: '',
       confirmPassword: '',
       showPassword: false,
+      showConfirmPassword: false,
       loading: false,
       loadingGoogle: false,
       error: null,
@@ -145,16 +165,8 @@ export default {
         v => /.+@.+\..+/.test(v) || this.$t('validation.emailInvalid')
       ];
     },
-    // Keep these in sync with Orion Users' server-side password policy
-    // (min 8 chars, uppercase, lowercase, special char — no digit required).
     passwordRules() {
-      return [
-        v => !!v || this.$t('validation.passwordRequired'),
-        v => !v || (v && v.length >= 8) || this.$t('validation.passwordMin'),
-        v => !v || (v && /[A-Z]/.test(v)) || this.$t('validation.passwordUpper'),
-        v => !v || (v && /[a-z]/.test(v)) || this.$t('validation.passwordLower'),
-        v => !v || (v && /[^A-Za-z0-9]/.test(v)) || this.$t('validation.passwordSpecial')
-      ];
+      return sharedPasswordRules((key) => this.$t(key));
     },
     confirmPasswordRules() {
       return [
@@ -176,7 +188,8 @@ export default {
       if (this.loading) {
         return;
       }
-      if (!this.$refs.form.validate()) {
+      const { valid } = await this.$refs.form.validate();
+      if (!valid) {
         return;
       }
 

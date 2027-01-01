@@ -4,7 +4,7 @@
       <v-col cols="12" sm="8" md="6" lg="4">
         <v-card>
           <v-card-title class="text-h5 text-center pa-4">
-            {{ $t('confirmEmail.title') }}
+            <h1 class="text-h5">{{ $t('confirmEmail.title') }}</h1>
           </v-card-title>
           <v-card-text>
             <p class="mb-4">{{ introText }}</p>
@@ -90,7 +90,8 @@ export default {
       if (this.loading || this.success) {
         return;
       }
-      if (!this.$refs.form.validate()) {
+      const { valid } = await this.$refs.form.validate();
+      if (!valid) {
         return;
       }
 
