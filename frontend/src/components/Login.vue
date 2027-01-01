@@ -101,7 +101,10 @@
               </template>
             </v-form>
           </v-card-text>
-          <v-card-actions>
+          <v-card-actions class="auth-actions">
+            <v-btn variant="text" href="/docs/" target="_blank" rel="noopener noreferrer">
+              {{ $t('landing.docs') }}
+            </v-btn>
             <v-spacer></v-spacer>
             <v-btn text to="/register" class="auth-switch">
               {{ $t('auth.noAccount') }}

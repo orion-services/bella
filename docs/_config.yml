@@ -1,4 +1,7 @@
-title: Orion Bellatrix
+title: Orion Bella
+lang: pt-BR
+exclude:
+  - aws.md
 theme: just-the-docs
 
 logo: "/assets/images/logo.png"

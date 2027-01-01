@@ -1,113 +1,130 @@
 ---
 layout: default
-title: Home
+title: Início
 nav_order: 1
 ---
 
-# Orion Bellatrix
+# Orion Bella
 
 <div class="bella-hero">
-<img src="{{ '/assets/images/logo.png' | relative_url }}" alt="Bella mascot" />
-<p>Bella is the study companion of professor Rodrigo Prestes Machado, in the Sistemas para Internet program at IFRS, Porto Alegre campus. She helps you learn Construção de Páginas Web II, Programação para Web II, and Validação e Verificação de Sistemas, find official answers about the program, and book office hours. She guides the work. She does not hand over a finished solution.</p>
+<img src="{{ '/assets/images/logo.png' | relative_url }}" alt="Mascote da Bella" />
+<p>A Bella é a companheira de estudos do professor Rodrigo Prestes Machado, no curso de Sistemas para Internet do IFRS, campus Porto Alegre. Ela ajuda a aprender Construção de Páginas Web II, Programação para Web II e Validação e Verificação de Sistemas, a encontrar respostas oficiais sobre o curso e a marcar atendimento. Ela guia o trabalho. Ela não entrega a solução pronta.</p>
 </div>
 
-Open Bella at [https://bella.orion-services.dev](https://bella.orion-services.dev).
+Abra a Bella em [https://bella.orion-services.dev](https://bella.orion-services.dev).
 
 <div class="bella-cta" markdown="1">
-  [Open Bella](https://bella.orion-services.dev){: .btn .btn-primary }
+  [Abrir a Bella](https://bella.orion-services.dev){: .btn .btn-primary }
+  [Primeiros passos]({% link features/getting-started.md %}){: .btn }
   [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=orion-services.bella-vscode){: .btn }
-  [Open VSX](https://open-vsx.org/extension/orion-services/bella-vscode){: .btn }
 </div>
 
-## Start in the place you already study
+## Comece no lugar em que você já estuda
 
 <div class="bella-channels">
 <div class="bella-card">
-<p><strong>Website</strong></p>
-<p>Sign in, open a conversation, and study in the browser.</p>
+<p><strong>Site</strong></p>
+<p>Crie uma conta, confirme o e-mail e estude no navegador.</p>
 </div>
 <div class="bella-card">
 <p><strong>VS Code</strong></p>
-<p>Keep the chat beside your code. Attach the project or a selected excerpt when Bella needs to see it.</p>
+<p>Mantenha o chat ao lado do código. Anexe o projeto ou um trecho quando a Bella precisar ver.</p>
 </div>
 <div class="bella-card">
-<p><strong>Study with a plan</strong></p>
-<p>On an exercise, Bella builds a plan with you and asks the next useful question.</p>
+<p><strong>Estudo com um plano</strong></p>
+<p>Em um exercício, a Bella monta o plano com você e faz a próxima pergunta útil.</p>
 </div>
 </div>
 
-## How it works
+## Como funciona
 
 ```mermaid
-flowchart LR
-  student[Student]
-  web[Website]
-  whatsapp[WhatsApp]
+flowchart TB
+  accTitle: Como a Bella encaminha uma pergunta
+  accDescr: O aluno usa o site ou o VS Code. Um classificador envia a pergunta para a tutora de programação ou para a assistente do curso.
+  student[Aluno]
+  web[Site]
   vscode[VS Code]
-  router[Classifier]
-  teacher[Programming tutor]
-  admin[Course assistant]
+  router[Classificador]
+  teacher[Tutora de programação]
+  admin[Assistente do curso]
   student --> web
-  student --> whatsapp
   student --> vscode
   web --> router
-  whatsapp --> router
   vscode --> router
   router --> teacher
   router --> admin
 ```
 
-WhatsApp appears in this flow because the channel exists in the system. It is not in use right now.
+1. Você pergunta no site ou no VS Code.
+2. A Bella lê a mensagem.
+3. A pergunta vai para a tutora de programação ou para a assistente do curso.
 
-## Study with a plan
+O WhatsApp existe no código, mas não está disponível para os alunos.
 
-When you bring an exercise, Bella does not skip to the answer. She helps you build a plan, one step at a time:
+## Estudo com um plano
+
+Quando você traz um exercício, a Bella não pula para a resposta. Ela ajuda a montar um plano, um passo de cada vez:
 
 ```mermaid
-flowchart LR
-  understand[Understand the problem]
-  split[Break it into steps]
-  testPlan[Plan how to test]
-  follow[Follow the attempt]
-  review[Evaluate the result]
+flowchart TB
+  accTitle: Plano de estudo de um exercício
+  accDescr: Entender o problema, dividir em passos, planejar o teste, acompanhar a tentativa e avaliar o resultado.
+  understand[Entender o problema]
+  split[Dividir em passos]
+  testPlan[Planejar o teste]
+  follow[Acompanhar a tentativa]
+  review[Avaliar o resultado]
   understand --> split
   split --> testPlan
   testPlan --> follow
   follow --> review
 ```
 
-She asks what the problem wants, how you would split it, and how you will know a step works. If you get stuck, she gives a more concrete hint. The learning stays with you.
+1. Entender o problema.
+2. Dividir em passos.
+3. Planejar o teste.
+4. Acompanhar a tentativa.
+5. Avaliar o resultado.
 
-## See Bella in action
+Ela pergunta o que o problema pede, como você dividiria e como vai saber que um passo funciona. Se você travar, ela dá uma dica mais concreta. O aprendizado fica com você.
+
+## Veja a Bella em ação
 
 <div class="bella-shots">
   <figure>
-    <img src="{{ '/screenshots/login.png' | relative_url }}" alt="Sign in to Bella" />
-    <figcaption>Sign in and start a conversation</figcaption>
+    <a target="_blank" rel="noopener noreferrer" href="{{ '/screenshots/login.png' | relative_url }}">
+      <img src="{{ '/screenshots/login.png' | relative_url }}" alt="Tela de entrar na Bella" />
+    </a>
+    <figcaption>Entre com a conta que você criou</figcaption>
   </figure>
   <figure>
-    <img src="{{ '/screenshots/conversations.png' | relative_url }}" alt="Saved conversations" />
-    <figcaption>Come back to the same conversations</figcaption>
+    <a target="_blank" rel="noopener noreferrer" href="{{ '/screenshots/conversations.png' | relative_url }}">
+      <img src="{{ '/screenshots/conversations.png' | relative_url }}" alt="Lista de conversas salvas" />
+    </a>
+    <figcaption>Volte às mesmas conversas</figcaption>
   </figure>
   <figure>
-    <img src="{{ '/screenshots/chat.png' | relative_url }}" alt="Chat with Bella" />
-    <figcaption>Ask, read, and keep studying</figcaption>
+    <a target="_blank" rel="noopener noreferrer" href="{{ '/screenshots/chat.png' | relative_url }}">
+      <img src="{{ '/screenshots/chat.png' | relative_url }}" alt="Conversa com a Bella" />
+    </a>
+    <figcaption>Pergunte, leia e continue estudando</figcaption>
   </figure>
 </div>
 
 <figure class="bella-shot-wide">
-  <img src="{{ '/screenshots/vscode-chat.png' | relative_url }}" alt="Bella chat in the VS Code secondary sidebar" />
-  <figcaption>Chat with Bella in the VS Code sidebar</figcaption>
+  <a target="_blank" rel="noopener noreferrer" href="{{ '/screenshots/vscode-chat.png' | relative_url }}">
+    <img src="{{ '/screenshots/vscode-chat.png' | relative_url }}" alt="Chat da Bella na barra lateral do VS Code" />
+  </a>
+  <figcaption>Converse com a Bella na barra lateral do VS Code. Clique na imagem para ampliar.</figcaption>
 </figure>
 
-## Why students use her
+## Por que os alunos usam
 
-**Learning without shortcuts.** Ask for an explanation, the cause of an error, or practice. On graded work, she stays with the reasoning.
+**Aprender sem atalho.** Peça uma explicação, a causa de um erro ou um exercício. Em trabalho avaliado, ela fica no raciocínio.
 
-**Answers they can trust.** Retrieval-augmented generation (RAG) searches the professor's official course pages, [cpw2.rpmhub.dev](https://cpw2.rpmhub.dev), [pw2.rpmhub.dev](https://pw2.rpmhub.dev), and [vvs.rpmhub.dev](https://vvs.rpmhub.dev). Dates, workload, and rules come from the official program documents.
+**Respostas em que dá para confiar.** A busca nos documentos oficiais usa as páginas do professor, [cpw2.rpmhub.dev](https://cpw2.rpmhub.dev), [pw2.rpmhub.dev](https://pw2.rpmhub.dev) e [vvs.rpmhub.dev](https://vvs.rpmhub.dev). Datas, carga horária e regras vêm dos documentos oficiais do curso.
 
-**Office hours in the same chat.** Book, look up, move, or cancel a Google Meet with the professor.
+**Atendimento na mesma conversa.** Marque, consulte, remarque ou cancele um Google Meet com o professor.
 
-Bella runs as a course service for this program: a web app, a VS Code extension, and assistants that search the right course or program material for each question.
-
-The [Features]({% link features/features.md %}) pages show each part of that experience.
+As páginas de [Funcionalidades]({% link features/features.md %}) mostram cada parte dessa experiência. Se for a primeira vez, comece pelos [primeiros passos]({% link features/getting-started.md %}).

@@ -1,20 +1,22 @@
 ---
 layout: default
-title: Features
+title: Funcionalidades
 has_children: true
 nav_order: 2
 ---
 
-# Features
+# Funcionalidades
 
-Bella is one conversation. You study the courses, ask about the program, and book office hours without leaving the chat.
+A Bella é uma conversa só. Você estuda as disciplinas, pergunta sobre o curso e marca atendimento sem sair do chat.
 
-| Feature | What you get |
+| Funcionalidade | O que você encontra |
 | --- | --- |
-| [Programming tutor]({% link features/programming-tutor.md %}) | Help with the three courses, including a study plan for exercises. |
-| [Administrative assistant]({% link features/administrative-assistant.md %}) | Official answers about the program and the professor. |
-| [Web chat]({% link features/web-chat.md %}) | Conversations on [bella.orion-services.dev](https://bella.orion-services.dev). |
-| [VS Code]({% link features/vscode.md %}) | The same chat beside your code, from the Marketplace or Open VSX. |
-| [WhatsApp]({% link features/whatsapp.md %}) | Channel present in the code. Bella is not using it at the moment. |
-| [Authentication]({% link features/authentication.md %}) | Sign in with your course account. |
-| [Scheduling]({% link features/scheduling.md %}) | Book a Google Meet with the professor. |
+| [Primeiros passos]({% link features/getting-started.md %}) | Criar a conta, confirmar o e-mail e abrir a primeira conversa. |
+| [Tutora de programação]({% link features/programming-tutor.md %}) | Ajuda nas três disciplinas, com um plano de estudo para exercícios. |
+| [Assistente administrativa]({% link features/administrative-assistant.md %}) | Respostas oficiais sobre o curso e o professor. |
+| [Chat no site]({% link features/web-chat.md %}) | Conversas em [bella.orion-services.dev](https://bella.orion-services.dev). |
+| [VS Code]({% link features/vscode.md %}) | O mesmo chat ao lado do código. |
+| [Autenticação]({% link features/authentication.md %}) | Conta criada por você, com e-mail e senha. |
+| [Atendimento]({% link features/scheduling.md %}) | Google Meet com o professor. |
+| [Privacidade]({% link features/privacy.md %}) | O que fica guardado e quais serviços externos entram. |
+| [Perguntas frequentes]({% link features/faq.md %}) | Confirmação, senha, 2FA e quando a Bella demora. |

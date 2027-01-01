@@ -20,6 +20,11 @@ body {
   box-sizing: border-box;
 }
 
+.auth-actions {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
 .auth-switch {
   max-width: 100%;
   height: auto !important;

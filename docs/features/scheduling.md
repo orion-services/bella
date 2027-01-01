@@ -1,16 +1,29 @@
 ---
 layout: default
-title: Scheduling
-parent: Features
-nav_order: 6
+title: Atendimento
+parent: Funcionalidades
+nav_order: 8
 ---
 
-# Scheduling
+# Atendimento
 
-Book, look up, move, or cancel an online meeting with the professor from the same chat. Bella reads the free slots. She does not send you to Discord or email to check the agenda.
+Marque, consulte, remarque ou cancele um atendimento online com o professor na mesma conversa.
 
-Every meeting is a Google Meet. The days, hours, duration, time zone, and minimum notice come from the scheduling configuration of that Bella server. Bella offers a slot only when the calendar shows it free, and she shows the free slots that apply when you book.
+Nesta instalação, as regras são:
 
-Ask for office hours, pick a free slot, and Bella sends the Meet link. On the website, the invitation goes to the email of the signed-in account.
+- sextas-feiras, das 15:00 às 17:00, horário de Brasília
+- reuniões de 60 minutos
+- pelo menos 24 horas de antecedência para marcar
+- pelo menos 2 horas de antecedência para remarcar ou cancelar
+- a Bella só oferece um horário livre no Google Calendar do professor
 
-Questions about class dates, exams, and official deadlines stay with the [administrative assistant]({% link features/administrative-assistant.md %}).
+O convite vai para o e-mail da conta com que você entrou. O evento fica no Google Calendar do professor e inclui o link do Google Meet.
+
+Exemplos:
+
+- “Quero marcar um atendimento com o professor.”
+- “Quais horários eu tenho marcados?”
+- “Pode remarcar meu atendimento?”
+- “Quero cancelar o atendimento.”
+
+Perguntas sobre datas de aula, provas e prazos oficiais ficam com a [assistente administrativa]({% link features/administrative-assistant.md %}).

@@ -31,6 +31,10 @@
 		root * /srv/docs
 		try_files {path} {path}.html {path}/index.html
 		file_server
+		handle_errors {
+			rewrite * /404.html
+			file_server
+		}
 	}
 
 	handle {

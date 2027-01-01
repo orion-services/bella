@@ -2,6 +2,7 @@
 layout: default
 title: AWS deploy
 nav_exclude: true
+published: false
 render_with_liquid: false
 ---
 
