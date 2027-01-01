@@ -5,7 +5,8 @@ import {
   unvalidatedEmailMessage,
   EMAIL_NOT_VALIDATED_KEY,
   isEmailNotValidatedError,
-  pendingRegistration
+  pendingRegistration,
+  isRateLimitedError
 } from './orionUsers.js';
 
 test('asks the user to validate the email when the account is still unconfirmed', () => {
@@ -72,6 +73,11 @@ test('treats createAuthenticate without a token as a pending registration', () =
     }),
     true
   );
+});
+
+test('treats HTTP 429 as a rate-limited login attempt', () => {
+  assert.equal(isRateLimitedError({ response: { status: 429 } }), true);
+  assert.equal(isRateLimitedError({ response: { status: 401 } }), false);
 });
 
 test('does not treat a completed login as a pending registration', () => {

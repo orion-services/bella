@@ -33,6 +33,7 @@
   "qna": "marketplace",
   "activationEvents": [
     "onStartupFinished",
+    "onUri",
     "onView:bella.chat",
     "onCommand:bella.login",
     "onCommand:bella.ask",

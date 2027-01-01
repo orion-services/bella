@@ -68,8 +68,9 @@ router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
 
   if (to.name === 'Landing') {
-    const token = localStorage.getItem('jwt_token');
-    if (token || authStore.isAuthenticated) {
+    const access = localStorage.getItem('jwt_token');
+    const refresh = localStorage.getItem('refresh_token');
+    if (access || refresh || authStore.isAuthenticated) {
       next('/conversations');
       return;
     }
@@ -79,7 +80,8 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresAuth) {
     // Verificar token no localStorage também (pode estar mais atualizado)
     const token = localStorage.getItem('jwt_token');
-    const hasToken = !!token;
+    const refresh = localStorage.getItem('refresh_token');
+    const hasToken = !!(token || refresh);
     
     // Se não há token e store não está autenticado, redirecionar para login
     if (!hasToken && !authStore.isAuthenticated) {
@@ -87,7 +89,7 @@ router.beforeEach((to, from, next) => {
       next('/login');
     } else {
       // Sincronizar store se necessário
-      if (hasToken && !authStore.isAuthenticated) {
+      if (token && !authStore.isAuthenticated) {
         authStore.setToken(token);
         const userData = localStorage.getItem('user_data');
         if (userData) {

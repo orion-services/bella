@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
+import { accessTokenExpiresAt } from './pkce';
 
 const TOKEN_KEY = 'bella.jwt';
+const REFRESH_KEY = 'bella.refresh';
 const USER_KEY = 'bella.user';
 const CONVERSATION_KEY = 'bella.conversationId';
 
@@ -23,6 +25,34 @@ export class SessionStore {
     await this.context.secrets.store(TOKEN_KEY, token);
   }
 
+  async getRefreshToken(): Promise<string | undefined> {
+    return this.context.secrets.get(REFRESH_KEY);
+  }
+
+  async setRefreshToken(token: string): Promise<void> {
+    await this.context.secrets.store(REFRESH_KEY, token);
+  }
+
+  async hasSession(): Promise<boolean> {
+    return Boolean((await this.getToken()) || (await this.getRefreshToken()));
+  }
+
+  async accessTokenNeedsRefresh(): Promise<boolean> {
+    const refresh = await this.getRefreshToken();
+    if (!refresh) {
+      return false;
+    }
+    const token = await this.getToken();
+    if (!token) {
+      return true;
+    }
+    const expiresAt = accessTokenExpiresAt(token);
+    if (!expiresAt) {
+      return false;
+    }
+    return expiresAt - Date.now() <= 60_000;
+  }
+
   async getUser(): Promise<BellaUser | undefined> {
     const raw = await this.context.secrets.get(USER_KEY);
     if (!raw) {
@@ -41,6 +71,7 @@ export class SessionStore {
 
   async clear(): Promise<void> {
     await this.context.secrets.delete(TOKEN_KEY);
+    await this.context.secrets.delete(REFRESH_KEY);
     await this.context.secrets.delete(USER_KEY);
   }
 

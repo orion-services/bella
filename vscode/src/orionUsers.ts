@@ -1,40 +1,73 @@
 import { orionUsersUrl } from './config';
 import { t } from './i18n';
 import { BellaUser } from './session';
+import { userFromAccessToken } from './pkce';
 
-export interface LoginResult {
-  token?: string;
+export interface TokenResult {
+  token: string;
+  refreshToken: string;
   user?: BellaUser;
-  requires2FA: boolean;
 }
 
-export async function login(email: string, password: string): Promise<LoginResult> {
-  const data = await postForm('/users/login', { email, password });
-  return toLoginResult(data);
+export async function exchangeAuthorizationCode(
+  code: string,
+  verifier: string,
+  redirectUri: string
+): Promise<TokenResult> {
+  const data = await postForm('/oauth/token', {
+    grant_type: 'authorization_code',
+    client_id: 'bella-vscode',
+    redirect_uri: redirectUri,
+    code,
+    code_verifier: verifier
+  });
+  return toTokenResult(data);
 }
 
-export async function loginWith2FA(email: string, code: string): Promise<LoginResult> {
-  const data = await postForm('/users/login/2fa', { email, code });
-  return toLoginResult(data);
+export async function refreshAccessToken(refreshToken: string): Promise<TokenResult> {
+  const data = await postForm('/users/refresh', { refreshToken });
+  const token = data?.authentication?.token as string | undefined;
+  const nextRefresh = data?.authentication?.refreshToken as string | undefined;
+  if (!token || !nextRefresh) {
+    throw new Error(t('auth.loginFailed'));
+  }
+  const rawUser = data?.authentication?.user;
+  const user = rawUser
+    ? { ...rawUser, id: rawUser.hash || rawUser.email }
+    : userFromAccessToken(token);
+  return { token, refreshToken: nextRefresh, user };
+}
+
+export async function revokeSession(accessToken: string | undefined, refreshToken: string | undefined): Promise<void> {
+  if (!accessToken && !refreshToken) {
+    return;
+  }
+  const body = new URLSearchParams();
+  if (refreshToken) {
+    body.append('refreshToken', refreshToken);
+  }
+  const headers: Record<string, string> = { 'Content-Type': 'application/x-www-form-urlencoded' };
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
+  try {
+    await fetch(`${orionUsersUrl()}/users/logout`, { method: 'POST', headers, body });
+  } catch {
+    // Local sign-out still proceeds if Orion Users cannot be reached.
+  }
 }
 
 export function unvalidatedEmail(user: BellaUser | undefined): boolean {
   return user?.emailValid === false;
 }
 
-function toLoginResult(data: any): LoginResult {
-  if (data?.requires2FA) {
-    return { requires2FA: true };
+function toTokenResult(data: any): TokenResult {
+  const token = data?.access_token as string | undefined;
+  const refreshToken = data?.refresh_token as string | undefined;
+  if (!token || !refreshToken) {
+    throw new Error(t('auth.loginFailed'));
   }
-  const token = data?.authentication?.token as string | undefined;
-  const rawUser = data?.authentication?.user;
-  const user = rawUser
-    ? {
-        ...rawUser,
-        id: rawUser.hash || rawUser.email
-      }
-    : undefined;
-  return { token, user, requires2FA: false };
+  return { token, refreshToken, user: userFromAccessToken(token) };
 }
 
 async function postForm(path: string, fields: Record<string, string>): Promise<any> {
@@ -52,6 +85,9 @@ async function postForm(path: string, fields: Record<string, string>): Promise<a
     const message = extractOrionError(data);
     if (response.status === 403 || message === 'Email not validated') {
       throw new Error(t('auth.confirmEmail'));
+    }
+    if (response.status === 429) {
+      throw new Error(t('auth.tooManyAttempts'));
     }
     throw new Error(message || t('auth.loginFailedStatus', response.status));
   }

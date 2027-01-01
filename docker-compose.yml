@@ -121,9 +121,9 @@ services:
 
   orion-users:
     build:
-      # Orion Users 0.0.8 (commit 446a639). Pin the SHA so a later push to
+      # Orion Users 0.0.9 (commit 0c0b396). Pin the SHA so a later push to
       # users/main cannot change login during the semester.
-      context: https://github.com/orion-services/users.git#446a639709e67bc8b2f9113dfd8ad5b8a3a535f0
+      context: https://github.com/orion-services/users.git#0c0b396f23febdbc978fa0fb674ad6a19469dbb1
     restart: unless-stopped
     ports:
       # Direct host access — convenient for local dev (VITE_ORION_USERS_URL=
@@ -149,6 +149,10 @@ services:
       # Dev default points to Orion's published port. Production must override
       # this with https://${DOMAIN}/orion-users/users/validateEmail.
       USERS_EMAIL_VALIDATION_URL: ${ORION_USERS_EMAIL_VALIDATION_URL:-http://localhost:8082/users/validateEmail}
+      # Packaged Orion Users runs the prod profile, whose CORS allowlist is empty
+      # unless this is set. The browser origin is the Bella site, not the users URL.
+      USERS_CORS_ORIGINS: ${USERS_CORS_ORIGINS:-https://${DOMAIN}}
+      USERS_PASSWORD_RESET_URL: ${ORION_USERS_PASSWORD_RESET_URL:-https://${DOMAIN}/orion-users/users/resetPassword}
     depends_on:
       postgres:
         condition: service_healthy

@@ -18,12 +18,13 @@ Project attach and selection attach are mutually exclusive on one turn.
 
 Sign-in uses Orion Users, not a VS Code account.
 
-1. `POST {orionUsersUrl}/users/login` with `application/x-www-form-urlencoded` email and password.
-2. If the account requires two-factor authentication, `POST {orionUsersUrl}/users/login/2fa` with the email and the six-digit code.
-3. The JWT and the user record are stored with `ExtensionContext.secrets` under `bella.jwt` and `bella.user`.
-4. Later Bella requests send `Authorization: Bearer <jwt>`.
+1. The extension opens `{orionUsersUrl}/oauth/authorize` in the browser with PKCE (`S256`), client `bella-vscode`, and redirect `vscode://orion-services.bella-vscode/callback`.
+2. The student signs in on that page, including the six-digit code when the account requires it.
+3. The extension exchanges the returned code at `POST {orionUsersUrl}/oauth/token`.
+4. The access token, the refresh token, and the user record are stored with `ExtensionContext.secrets` under `bella.jwt`, `bella.refresh`, and `bella.user`.
+5. Later Bella requests send `Authorization: Bearer <jwt>`. The access token lasts 15 minutes. The extension renews it with `POST {orionUsersUrl}/users/refresh`.
 
-A `401` from the Bella API clears the local session and asks the student to sign in again. If Orion Users returns HTTP 403 because the email is still pending, the extension asks the student to confirm the address on the website. Registration, email confirmation, and password recovery stay on the website. The extension does not implement those flows.
+A `401` from the Bella API tries that refresh once. If the refresh fails, the extension clears the local session and asks the student to sign in again. Sign-out calls `POST {orionUsersUrl}/users/logout`. Registration, email confirmation, and password recovery stay on the website. The extension does not implement those flows.
 
 The user id sent to Bella is the Orion Users `hash` when present, otherwise the email.
 
