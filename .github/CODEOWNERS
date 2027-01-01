@@ -1,0 +1,3 @@
+# Default owner for every path. GitHub requests this review on pull requests
+# whose base branch already contains this file.
+* @rodrigoprestesmachado
