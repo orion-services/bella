@@ -1,7 +1,7 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import { createVuetify } from 'vuetify';
-import { en, pt } from 'vuetify/locale';
+import { en, es, pt } from 'vuetify/locale';
 import 'vuetify/styles';
 import '@mdi/font/css/materialdesignicons.css';
 import './style.css';
@@ -38,7 +38,7 @@ const vuetify = createVuetify({
   locale: {
     locale,
     fallback: 'en',
-    messages: { pt, en }
+    messages: { pt, en, es }
   },
   theme: {
     defaultTheme: initialTheme(),

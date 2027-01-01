@@ -36,6 +36,6 @@ nav_order: 1
   </figure>
 </div>
 
-A interface segue o idioma do navegador e também tem um botão **PT/EN** no cabeçalho. O link **Documentação** aparece no login, no cadastro e nas configurações.
+A interface segue o idioma do navegador e também tem um seletor **PT/EN/ES** no cabeçalho. O link **Documentação** aparece no login, no cadastro e nas configurações.
 
 Se o e-mail tiver um `+`, o link de confirmação precisa manter esse sinal. Se o link falhar, troque o espaço do e-mail por `%2B` ou peça um novo e-mail de confirmação.

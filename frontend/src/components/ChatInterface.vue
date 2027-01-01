@@ -135,10 +135,10 @@ export default {
     },
     suggestions() {
       return [
-        this.$t('chat.suggestRecursion'),
-        this.$t('chat.suggestVue'),
-        this.$t('chat.suggestHours'),
-        this.$t('chat.suggestExam'),
+        this.$t('chat.suggestPromise'),
+        this.$t('chat.suggestReactive'),
+        this.$t('chat.suggestUnitTests'),
+        this.$t('chat.suggestBibliography'),
         this.$t('chat.suggestMeet')
       ];
     }

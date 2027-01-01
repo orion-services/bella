@@ -9,14 +9,28 @@
         </router-link>
       </v-app-bar-title>
       <v-spacer></v-spacer>
-      <v-btn
-        variant="text"
-        class="locale-btn"
-        :aria-label="$t('app.language')"
-        @click="toggleLocale"
-      >
-        {{ localeLabel }}
-      </v-btn>
+      <v-menu>
+        <template #activator="{ props }">
+          <v-btn
+            v-bind="props"
+            variant="text"
+            class="locale-btn"
+            :aria-label="$t('app.language')"
+          >
+            {{ localeLabel }}
+          </v-btn>
+        </template>
+        <v-list density="compact">
+          <v-list-item
+            v-for="option in localeOptions"
+            :key="option.code"
+            :active="option.code === $i18n.locale"
+            @click="chooseLocale(option.code)"
+          >
+            <v-list-item-title>{{ option.label }}</v-list-item-title>
+          </v-list-item>
+        </v-list>
+      </v-menu>
       <v-btn
         icon
         :aria-label="isDark ? $t('app.useLightTheme') : $t('app.useDarkTheme')"
@@ -79,7 +93,14 @@ export default {
       return this.theme.global.current.value.dark;
     },
     localeLabel() {
-      return this.$i18n.locale === 'pt' ? 'EN' : 'PT';
+      return String(this.$i18n.locale || 'en').toUpperCase();
+    },
+    localeOptions() {
+      return [
+        { code: 'pt', label: 'Português' },
+        { code: 'en', label: 'English' },
+        { code: 'es', label: 'Español' }
+      ];
     }
   },
   methods: {
@@ -88,8 +109,7 @@ export default {
       this.theme.global.name.value = next;
       localStorage.setItem('bella-theme', next);
     },
-    toggleLocale() {
-      const next = this.$i18n.locale === 'pt' ? 'en' : 'pt';
+    chooseLocale(next) {
       setLocale(next);
       document.documentElement.lang = htmlLang(next);
       if (this.$vuetify?.locale) {

@@ -1,5 +1,5 @@
 import { createI18n } from 'vue-i18n';
-import { browserLocale } from './locale';
+import { browserLocale, isSupportedLocale } from './locale';
 import { messages } from './messages';
 
 const STORAGE_KEY = 'bella-locale';
@@ -7,7 +7,7 @@ const STORAGE_KEY = 'bella-locale';
 function storedLocale() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'pt' || saved === 'en') {
+    if (isSupportedLocale(saved)) {
       return saved;
     }
   } catch {
@@ -28,10 +28,10 @@ export const i18n = createI18n({
 /**
  * Switches the interface language and remembers the choice.
  *
- * @param {'pt' | 'en'} next
+ * @param {'pt' | 'en' | 'es'} next
  */
 export function setLocale(next) {
-  if (next !== 'pt' && next !== 'en') {
+  if (!isSupportedLocale(next)) {
     return;
   }
   i18n.global.locale = next;

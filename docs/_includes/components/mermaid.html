@@ -1,0 +1,7 @@
+{% comment %}
+  Load Mermaid from a same-origin module. The theme default is an inline script,
+  which the site Content-Security-Policy blocks.
+{% endcomment %}
+{% if site.mermaid %}
+<script type="module" src="{{ '/assets/js/mermaid.js' | relative_url }}"></script>
+{% endif %}

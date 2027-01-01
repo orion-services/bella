@@ -15,13 +15,15 @@ This file covers the Bella server, the website, WhatsApp, and the documentation.
 - Use the same password rules on sign-in and registration
 - Show a not-found page for unknown addresses
 - Give each page its own browser title
-- Add a language switch in the header
+- Add a language switch in the header for Portuguese, English, and Spanish
+- Update the empty-chat suggestions to promise, reactive programming, unit tests, PW2 bibliography, and office hours
 - Keep conversation actions usable on a narrow screen, show a missing-conversation message, and allow removing a like
 - Re-encode `+` in email confirmation links before they reach Orion Users
 - Improve keyboard access, contrast, headings, and chat announcements for WCAG 2.2 AA
 - Disable the public phone chat and unsigned WhatsApp webhook, sanitize assistant HTML, and add security headers
 - Keep the website loading under the new security headers
 - Publish the student documentation in Portuguese, with first steps, scheduling rules, privacy, and a docs 404 page
+- Render the documentation diagrams under the site security headers
 - Finish two-factor sign-in with the challenge from the password step, renew the 15-minute session, and sign out on Orion Users
 - Send a password reset link instead of a new password, and ask for the current password before changing two-factor settings
 - Sign in to the VS Code extension in the browser with PKCE
