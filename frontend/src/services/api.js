@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { i18n } from '../i18n';
+import { clearSession, ensureFreshToken, refreshSession } from './session';
 
 function t(key, params) {
   return i18n.global.t(key, params);
@@ -33,10 +34,10 @@ function sseDataPayload(line) {
   return m ? m[1] : null;
 }
 
-// Interceptor para adicionar token JWT
+// Interceptor para adicionar token JWT, renovando-o antes do vencimento
 api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('jwt_token');
+  async (config) => {
+    const token = await ensureFreshToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -50,11 +51,18 @@ api.interceptors.request.use(
 // Interceptor para tratar erros de autenticação
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response && error.response.status === 401) {
-      // Token inválido ou expirado
-      localStorage.removeItem('jwt_token');
-      localStorage.removeItem('user_data');
+  async (error) => {
+    const original = error.config;
+    if (error.response && error.response.status === 401 && original && !original._retried) {
+      original._retried = true;
+      const refreshed = await refreshSession();
+      if (refreshed) {
+        const token = localStorage.getItem('jwt_token');
+        original.headers = original.headers || {};
+        original.headers.Authorization = `Bearer ${token}`;
+        return api.request(original);
+      }
+      clearSession();
       window.location.href = '/login';
     }
     return Promise.reject(error);
@@ -128,7 +136,7 @@ export const apiService = {
 
   // Chatbot SSE (usando fetch com stream)
   async createChatbotStream(conversationId, prompt, onMessage, onError, onComplete) {
-    const token = localStorage.getItem('jwt_token');
+    const token = await ensureFreshToken();
     if (!token) {
       onError(new Error(t('api.authTokenMissing')));
       return;

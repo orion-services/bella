@@ -59,6 +59,7 @@
 <script>
 import { useTheme } from 'vuetify';
 import { useAuthStore } from './stores/auth';
+import { authService } from './services/auth';
 import { setLocale } from './i18n';
 import { htmlLang } from './i18n/locale';
 import appIcon from './assets/icon2.png';
@@ -98,8 +99,9 @@ export default {
       const page = key ? this.$t(key) : '';
       document.title = page ? `${page} · Bella` : 'Bella';
     },
-    logout() {
+    async logout() {
       const authStore = useAuthStore();
+      await authService.logout();
       authStore.logout();
       this.$router.push('/login');
     }

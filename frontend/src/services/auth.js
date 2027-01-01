@@ -1,43 +1,45 @@
-// Authentication service
-const TOKEN_KEY = 'jwt_token';
-const USER_KEY = 'user_data';
+import {
+  clearSession,
+  getAccessToken,
+  hasSession,
+  readStoredUser,
+  revokeSession,
+  saveAuthentication,
+  saveUser
+} from './session';
 
 export const authService = {
-  // Salvar token JWT
   setToken(token) {
-    localStorage.setItem(TOKEN_KEY, token);
+    if (token) {
+      localStorage.setItem('jwt_token', token);
+    }
   },
 
-  // Obter token JWT
   getToken() {
-    return localStorage.getItem(TOKEN_KEY);
+    return getAccessToken();
   },
 
-  // Remover token
+  saveAuthentication(authentication) {
+    return saveAuthentication(authentication);
+  },
+
   removeToken() {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    clearSession();
   },
 
-  // Verificar se está autenticado
   isAuthenticated() {
-    return !!this.getToken();
+    return hasSession();
   },
 
-  // Salvar dados do usuário
   setUser(user) {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    saveUser(user);
   },
 
-  // Obter dados do usuário
   getUser() {
-    const userStr = localStorage.getItem(USER_KEY);
-    return userStr ? JSON.parse(userStr) : null;
+    return readStoredUser();
   },
 
-  // Logout
-  logout() {
-    this.removeToken();
+  async logout() {
+    await revokeSession();
   }
 };
-

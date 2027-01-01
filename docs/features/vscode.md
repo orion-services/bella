@@ -30,7 +30,7 @@ A extensão pede VS Code 1.106 ou mais novo.
 
 3. Crie a conta no [site da Bella](https://bella.orion-services.dev) e confirme o e-mail.
 4. Se a barra da Bella não aparecer, abra a barra lateral secundária: **Exibir > Aparência > Barra lateral secundária**, ou o ícone da Bella na barra de atividades.
-5. Clique em **Sign in** / **Entrar**. O VS Code pede o e-mail, a senha e, se a conta tiver dois fatores, o código de 6 dígitos.
+5. Clique em **Sign in** / **Entrar**. O navegador abre a página do Orion Users. Entre com o e-mail e a senha e, se a conta pedir, com o código de 6 dígitos. Depois o navegador devolve a sessão ao VS Code.
 6. Se o e-mail ainda não foi confirmado, a extensão pede para confirmar a conta no site da Bella. Depois disso, entre de novo.
 
 Os endereços do servidor precisam usar HTTPS. `http://localhost` e `http://127.0.0.1` também são aceitos. Esses endereços ficam nas configurações do usuário. Se a pasta do projeto tentar mudá-los, a extensão ignora o endereço do workspace e avisa.

@@ -35,7 +35,7 @@ flowchart LR
   router --> admin
 ```
 
-The website is a Vue 3 app with Vuetify. The VS Code extension has its own chat in the editor sidebar. Students install it from the Visual Studio Marketplace or Open VSX; the sources and the store README live in [`vscode/`](vscode/README.md). Sign in uses [Orion Users](https://github.com/orion-services/users) 0.0.8, with email and password, and two-factor authentication. After registration, the student confirms the email before opening conversations. The server is Quarkus.
+The website is a Vue 3 app with Vuetify. The VS Code extension has its own chat in the editor sidebar. Students install it from the Visual Studio Marketplace or Open VSX; the sources and the store README live in [`vscode/`](vscode/README.md). Sign in uses [Orion Users](https://github.com/orion-services/users) 0.0.9, with email and password, and two-factor authentication. After registration, the student confirms the email before opening conversations. The server is Quarkus.
 
 <p align="center">
   <img src="docs/screenshots/login.png" width="220" alt="Sign in" />
@@ -210,7 +210,7 @@ You need Java 25, Docker, and an OpenAI API key. Docker starts Orion Users and t
 ./mvnw quarkus:dev
 ```
 
-The first start builds Orion Users 0.0.8 and can take several minutes. Later starts reuse that image. Open <http://localhost:8080>. Quarkus builds the Vue app on startup and serves it. You do not need a separate `npm run dev` for normal use.
+The first start builds Orion Users 0.0.9 and can take several minutes. Later starts reuse that image. Open <http://localhost:8080>. Quarkus builds the Vue app on startup and serves it. You do not need a separate `npm run dev` for normal use.
 
 Development uses the same OpenAI models as production. The teacher, the classifier, the prompt-injection detector and the administrative agent use `gpt-6-luna`. The teacher keeps the default chat model, and the other services keep the named `simple` model, so either slot can switch to a different model later. Embeddings use `text-embedding-3-small`. If a local Postgres database still has an embeddings table from the previous 384 dimension model, drop that table once. Startup can then recreate it at 1536 dimensions.
 
