@@ -108,6 +108,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   context.subscriptions.push(
     vscode.commands.registerCommand('bella.login', async () => {
+      if (!(await confirmServerUrls())) {
+        return;
+      }
       const ok = await loginWithDialogs(session);
       chat.setLoggedIn(ok);
       if (ok) {
@@ -351,6 +354,9 @@ async function ensureLoggedIn(
     chat.setLoggedIn(true);
     return true;
   }
+  if (!(await confirmServerUrls())) {
+    return false;
+  }
   const ok = await loginWithDialogs(session);
   chat.setLoggedIn(ok);
   if (ok) {
@@ -539,6 +545,9 @@ async function handleError(
     await logout(session);
     chat.setLoggedIn(false);
     vscode.window.showWarningMessage(t('error.sessionExpired'));
+    if (!(await confirmServerUrls())) {
+      return;
+    }
     const ok = await loginWithDialogs(session);
     chat.setLoggedIn(ok);
     if (ok) {

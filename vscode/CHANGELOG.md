@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Require HTTPS for the Bella and Orion Users URLs, except localhost
-- Ask before using a server URL that comes from the workspace
+- Ignore a server URL that comes from the workspace and keep the user setting
 - Skip secret files and `.gitignore` matches when attaching the project, and show the file list before sending
 - Use a random nonce in the chat Content Security Policy
 

@@ -61,6 +61,5 @@
   "workspace.confirmSend": "¿Enviar {0} archivos del proyecto a Bella?",
   "workspace.sendFiles": "Enviar archivos",
   "config.insecureUrl": "Bella solo acepta URLs HTTPS, o HTTP en localhost.",
-  "config.workspaceUrl": "Este espacio de trabajo quiere que Bella use {0}. Continúa solo si confías en este proyecto.",
-  "config.useWorkspaceUrl": "Usar esta URL"
+  "config.workspaceUrlIgnored": "Este espacio de trabajo intentó cambiar el servidor de Bella a {0}. Esa dirección se ignoró."
 }
