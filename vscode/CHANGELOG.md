@@ -1,6 +1,6 @@
 # Change Log
 
-## 0.1.3
+## 0.1.2
 
 - Require HTTPS for the Bella and Orion Users URLs, except localhost
 - Ignore a server URL that comes from the workspace and keep the user setting

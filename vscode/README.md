@@ -111,7 +111,7 @@ Search for **Bella** by publisher **orion-services** in the Extensions view, on 
 
 To install a local package:
 
-1. Build `bella-vscode-0.1.3.vsix`.
+1. Build `bella-vscode-0.1.2.vsix`.
 2. Run **Extensions: Install from VSIX...**.
 3. Reload the window if asked.
 
